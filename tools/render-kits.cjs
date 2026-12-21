@@ -55,7 +55,7 @@ const bake=()=>{
   p.on('pageerror',e=>console.error(e))
   p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,300))})
   await p.addInitScript(()=>{const request=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=fn=>document.querySelector('#home')?.hidden===false&&fn.length===1?0:request(fn)})
-  await p.route('**/game.js',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(root,'game.js'),'utf8')
+  await p.route(/\/game\.js(?:\?.*)?$/,r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(root,'game.js'),'utf8')
    .replace('powerPreference: "high-performance", alpha: false','powerPreference: "high-performance", alpha: true')
    .replace('return {catalog,defaults,has,pro,part,capacity,modeIs',()=> 'window.prepareArt='+(process.env.GLOVE?require('./glove.cjs'):bake).toString()+';return {catalog,defaults,has,pro,part,capacity,modeIs')}))
   await p.goto(process.argv[2],{timeout:120000})

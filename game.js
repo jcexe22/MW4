@@ -12040,7 +12040,13 @@ site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 si
     let t = J(n);
     if (!t) throw Error("Missing game surface " + n);
     let i = new Image();
-    if (i.decoding = "async", i.src = t.dataset.file || ("data:image/" + t.dataset.fmt + ";base64," + t.textContent), await i.decode(), e && i.width > e) {
+    // A rejected decode() need not mean an image failed to load in Firefox.
+    await new Promise((resolve,reject) => {
+      i.onload = resolve
+      i.onerror = () => reject(new Error("Could not load " + n))
+      i.src = t.dataset.file || ("data:image/" + t.dataset.fmt + ";base64," + t.textContent)
+    })
+    if (e && i.width > e) {
       let s = e, r = Math.round(i.height * e / i.width), a = Kn(s, r), o = a.getContext("2d", { alpha: true });
       return o.imageSmoothingQuality = "high", o.drawImage(i, 0, 0, s, r), i.removeAttribute("src"), a;
     }
@@ -13213,9 +13219,11 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   function js() {
     hi = Math.max(1, innerWidth), ui = Math.max(1, innerHeight);
     let n = Ge.quality === "Ultra" || Ge.quality === "Auto" && hi * ui * devicePixelRatio ** 2 >= 6500000 && !Yd ? 2 : Ge.quality === "High" ? 1.45 : 1.23, e = Math.min(devicePixelRatio || 1, n, Math.sqrt(8294400 / (hi * ui))), t = Ge.quality === "Auto" ? Hr : Ge.quality === "Performance" ? 0.72 : 1;
+    beginViewCheck()
     if (Cn) {
       let s = Math.min(1, (Ge.quality === "Ultra" ? 1344 : Ge.quality === "High" ? 1120 : Ge.quality === "Performance" ? 640 : 864) / hi, 760 / ui);
-      gt.width = 2 * Math.ceil(hi * s / 2), gt.height = 2 * Math.ceil(ui * s / 2);
+      xc.canvas.width = 2 * Math.ceil(hi * s / 2)
+      xc.canvas.height = 2 * Math.ceil(ui * s / 2)
     } else Pt.setSize(Math.round(hi * e * t), Math.round(ui * e * t), false);
     let i = Math.min(devicePixelRatio || 1, 1.8);
     Ct.width = Math.round(hi * i), Ct.height = Math.round(ui * i);
@@ -13344,7 +13352,17 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     for (let d of Ke) d.model.base.visible = d !== n && Dt(n, d) > 0.42;
     Pt.render(_n, Et), n.hp > 0 && !n.prop && !n.meleeOnly && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za), District.clearPaint()), Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
   }
-  function Kr(n) { District.render(n, drawView); }
+  function Kr(n) {
+    if (repairingView) return
+    if (Cn) return District.render(n, drawView)
+    const alive = rt[0]?.hp > 0
+    if (alive !== previousLife) beginViewCheck()
+    previousLife = alive
+    try {
+      District.render(n, drawView)
+      checkView()
+    } catch (error) { void recoverView(error) }
+  }
   function drawView(n) {
     if (Cn) return $y(n);
     Tp(n);
@@ -13355,22 +13373,34 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   var Ic = {}, Ys = {}, Ap = [], Or = null, Gd, Hd, Cp, Rp = [];
   async function qy() {
+    let backup
     let n = ["pilot00", "pilot10"];
     if (!J("harbour").naturalWidth) n.push("menu00", "menu10", "menu20");
     for (let e = 0; e < 3; e++) for (let t = 0; t < 4; t++) n.push("hand" + e + t);
     for (let e = 0; e < n.length; e += 3) await Promise.all(n.slice(e, e + 3).map(async (t) => {
-      Ic[t] = await Mc("compat-" + t);
+      try {
+        Ic[t] = await Mc("compat-" + t)
+      } catch {
+        if (t.startsWith('menu')) return
+        const sprites = await (backup ||= Mc('compat-backup'))
+        const pilot=t.startsWith('pilot'), id=+t.at(-2)
+        const c=Kn(pilot?2240:640,pilot?1120:360)
+        if (pilot) c.getContext('2d').drawImage(sprites,0,id*560,1120,560,0,0,2240,1120)
+        else c.getContext('2d').drawImage(sprites,1120,id*360,640,360,0,0,640,360)
+        Ic[t]=c
+      }
     }));
     for (let e = 0; e < 2; e++) {
       let t = Ic["pilot" + e + "0"], i = Kn(t.width, t.height).getContext("2d");
-      i.drawImage(t, 0, 0), Ap.push(new Uint32Array(i.getImageData(0, 0, t.width, t.height).data.buffer));
+      i.drawImage(t, 0, 0), Ap[e] = new Uint32Array(i.getImageData(0, 0, t.width, t.height).data.buffer);
+      delete Ic["pilot" + e + "0"]
     }
   }
   function Zy() {
     let n = Ic["menu" + jt[Ie.kit].rig + "0"];
     if (!n) return;
-    let e = Math.max(gt.width / n.width, gt.height / n.height);
-    xc.drawImage(n, (gt.width - n.width * e) * 0.65, (gt.height - n.height * e) * 0.45, n.width * e, n.height * e);
+    let e = Math.max(xc.canvas.width / n.width, xc.canvas.height / n.height);
+    xc.drawImage(n, (xc.canvas.width - n.width * e) * 0.65, (xc.canvas.height - n.height * e) * 0.45, n.width * e, n.height * e);
   }
   function Jy() {
     function n(i, s, r, a) {
@@ -13508,11 +13538,16 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     fe.clearRect(0, 0, Ct.width, Ct.height);
     for (let r = 0; r < rt.length; r++) {
       let a = t ? r * 0.5 : 0, o = t ? 0 : r * 0.5;
-      Ky(rt[r], a * gt.width, o * gt.height, gt.width * i, gt.height * s), Ep(rt[r], a * Ct.width, o * Ct.height, i * Ct.width, s * Ct.height);
+      const w=xc.canvas.width, h=xc.canvas.height
+      Ky(rt[r], a*w, o*h, w*i, h*s)
+      // Compose the scene and HUD together, even if the WebGL layer was lost.
+      fe.drawImage(xc.canvas,a*w,o*h,w*i,h*s,a*Ct.width,o*Ct.height,i*Ct.width,s*Ct.height)
+      Ep(rt[r], a*Ct.width, o*Ct.height, i*Ct.width, s*Ct.height)
     }
     e && (t ? mt(Ct.width / 2 - 2, 0, 4, Ct.height, "#0a1116") : mt(0, Ct.height / 2 - 2, Ct.width, 4, "#0a1116"));
   }
   function Ip(n) {
+    if (repairingView) { Rc=n; requestAnimationFrame(Ip); return }
     let e = Math.max(8e-4, (n - Rc) / 1e3), t = Math.min(e, 0.108);
     if (Rc = n, cc += t, Je === "play" || Je === "pause" && Ie.mode === "lan") {
       if (Ha = ci(Ha, Math.min(260, 1 / e), 1.64, t), Ge.quality === "Auto" && cc - Vd > 1.51 && Vt > 1) {
@@ -13526,26 +13561,147 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   async function jy() {
     try {
-      let n = { antialias: true, powerPreference: "high-performance", alpha: false }, e = null;
-      try {
-        e = gt.getContext("webgl2", n);
-      } catch {
+      openView()
+      js()
+      ky()
+      await Promise.all([Jd(), document.fonts.load("bold 72px Cond"), document.fonts.load("50px Display"), document.fonts.load("14px Mono")])
+      J("loadMsg").textContent = "Preparing the yard…"
+      J("meter").style.width = "81%"
+      await new Promise(t => requestAnimationFrame(t))
+      Wx(); qx(); ry(); vy(); Gy()
+      if (Cn) { await qy(); Jy() }
+      else $x()
+      Ud(); Nd()
+      if (!Cn && Ge.finish !== "Factory") await vu(Pc.indexOf(Ge.finish))
+      hc.clear()
+      J("meter").style.width = "96%"
+      J("loadMsg").textContent = "Setting up lighting…"
+      await new Promise(t => requestAnimationFrame(t))
+      Je = "menu"
+      if (!Cn) {
+        gt.addEventListener("webglcontextlost", event => {
+          event.preventDefault()
+          void recoverView()
+        })
+        try {
+          ds()
+          for (const rig of $a) rig.root.visible = true
+          Pt.compile(Ui, za)
+          if (Pt.getContext().isContextLost()) await recoverView()
+        } catch (error) { await recoverView(error) }
       }
-      if (Cn = !e, Cn ? xc = gt.getContext("2d", { alpha: false }) : (Pt = new nc({ ...n, canvas: gt, context: e }), Pt.autoClear = false, Pt.shadowMap.enabled = true, Pt.shadowMap.type = ol), js(), ky(), await Promise.all([Jd(), document.fonts.load("bold 72px Cond"), document.fonts.load("50px Display"), document.fonts.load("14px Mono")]), J("loadMsg").textContent = "Preparing the yard\u2026", J("meter").style.width = "81%", await new Promise((t) => requestAnimationFrame(t)), Wx(), qx(), ry(), vy(), Gy(), Cn ? (await qy(), Jy(), Ud(), Nd()) : ($x(), Ud(), Nd(), Ge.finish !== "Factory" && await vu(Pc.indexOf(Ge.finish))), hc.clear(), J("meter").style.width = "96%", J("loadMsg").textContent = "Setting up lighting\u2026", await new Promise((t) => requestAnimationFrame(t)), Je = "menu", ds(), !Cn) {
-        for (let t of $a) t.root.visible = true;
-        Pt.compile(Ui, za);
-      }
-      J("home").hidden = false, J("loading").hidden = true, addEventListener("resize", () => {
-        js(), Je === "menu" ? ds() : Ke.length && Kr(0);
-      }), gt.addEventListener("webglcontextlost", (t) => {
-        t.preventDefault(), Xs(), us("Graphics paused. Waiting for the browser to recover.");
-      }), gt.addEventListener("webglcontextrestored", () => {
-        Xt.shadow.needsUpdate = true, js(), Je === "menu" ? ds() : Ke.length && Kr(0);
-      }), requestAnimationFrame(Ip);
+      J("home").hidden = false
+      if (!repairingView) J("loading").hidden = true
+      addEventListener("resize", () => {
+        js()
+        if (Je === "menu") ds()
+        else if (Ke.length) Kr(0)
+      })
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) beginViewCheck() })
+      requestAnimationFrame(Ip)
     } catch (n) {
-      console.error(n), J("loadMsg").textContent = "Could not load Yardline. " + n.message;
+      loadingProblem(n)
     }
   }
+
+// Keep the match and the input canvas alive if the browser loses its drawing surface.
+const forceCompatibility = new URLSearchParams(location.search).get('safe') === '1'
+let repairingView = false, probeView = false, emptyViews = 0, probeCanvas
+let previousLife
+function beginViewCheck() {
+  probeView = true
+  emptyViews = 0
+}
+function useSoftwareView() {
+  Cn = true
+  xc = Kn(1).getContext('2d', {alpha:false})
+  J('repairView').hidden = true
+  document.documentElement.dataset.renderer = 'compatibility'
+}
+function openView() {
+  if (!forceCompatibility) {
+    try {
+      const options = { antialias: true, powerPreference: "high-performance", alpha: false }
+      const context = gt.getContext('webgl2', options)
+      if (context && !context.isContextLost()) {
+        Pt = new nc({...options, canvas:gt, context})
+        Pt.autoClear = false
+        Pt.shadowMap.enabled = true
+        Pt.shadowMap.type = ol
+        J('repairView').hidden = false
+        J('repairView').onclick = () => recoverView()
+        document.documentElement.dataset.renderer = 'webgl'
+        return
+      }
+    } catch (error) { console.warn('WebGL startup failed', error) }
+  }
+  useSoftwareView()
+}
+function checkView() {
+  // Sample only at a transition. Avoid a frame-buffer readback in steady play.
+  if (!probeView || document.hidden || !gt.width || !gt.height) return
+  if (Pt.getContext().isContextLost()) return void recoverView()
+  const style = getComputedStyle(gt)
+  if (!gt.clientWidth || !gt.clientHeight || style.visibility === 'hidden' || +style.opacity === 0)
+    return void recoverView()
+  try {
+    probeCanvas ||= Kn(16,9).getContext('2d',{willReadFrequently:true})
+    probeCanvas.clearRect(0,0,16,9)
+    probeCanvas.drawImage(gt,0,0,16,9)
+    const data = probeCanvas.getImageData(0,0,16,9).data
+    let min=765, max=0
+    for (let i=0;i<data.length;i+=4) {
+      const luma=data[i]+data[i+1]+data[i+2]
+      min=Math.min(min,luma)
+      max=Math.max(max,luma)
+    }
+    if (max - min > 9) probeView = false
+    else if (++emptyViews >= 3) void recoverView()
+  } catch {
+    // Some browsers restrict canvas readback even when rendering is working.
+    probeView = false
+  }
+}
+function loadingProblem(error) {
+  console.error(error)
+  J('loading').hidden = false
+  J('loadMsg').textContent = 'The match view could not load. Your saved classes are still on this device.'
+  const retry = document.createElement('button')
+  retry.className = 'gold'
+  retry.textContent = 'Retry in compatibility mode'
+  retry.onclick = () => {
+    if (forceCompatibility) return location.reload()
+    const url = new URL(location.href)
+    url.searchParams.set('safe','1')
+    location.replace(url)
+  }
+  J('loading').append(retry)
+}
+async function recoverView(error) {
+  if (Cn || repairingView) return
+  repairingView = true
+  if (error) console.warn('Switching match display', error)
+  J('loadMsg').textContent = 'Restoring the match view…'
+  J('loading').hidden = false
+  try {
+    await qy()
+    Jy()
+    if (District.mapId()) Rp = []
+    useSoftwareView()
+    ++uc
+    ++Rd
+    try { Pt.dispose() } catch {}
+    js()
+    Rc = performance.now()
+    repairingView = false
+    if (Ke.length && (Je==='play'||Je==='pause')) Kr(0)
+    J('loading').hidden = true
+    us('Compatibility mode enabled')
+  } catch (cause) {
+    repairingView = true
+    loadingProblem(cause)
+  }
+}
 
   const District=(()=>{
 // Art direction and arcade tuning. One entry for each named inventory item.
@@ -14605,9 +14761,12 @@ const sheets=new Map(),masked=new Map()
 function sheet(id){
  if(!catalog[id])return null
  let row=sheets.get(id)
- if(!row){
+ if(!row||row.retryAt&&performance.now()>=row.retryAt){
   row={image:null}
-  row.ready=Mc('pose-'+id).then(image=>{image.kitId=id;return row.image=image}).catch(()=>null)
+  row.ready=Mc('pose-'+id).then(image=>{image.kitId=id;return row.image=image}).catch(()=>{
+   row.retryAt=performance.now()+15000
+   return null
+  })
  }else sheets.delete(id)
  sheets.set(id,row)
  if(sheets.size>6)sheets.delete(sheets.keys().next().value)
@@ -15223,7 +15382,10 @@ function weaponField(c,k){
  return `<article class="weapon">
   <div class="wpheading"><span><b>${k+1}</b> ${k?'Secondary':'Primary'}</span><small>${groups[gun.type]}</small></div>
   <select aria-label="${k?'Secondary':'Primary'} weapon" data-field="${key}">${options}</select>
-  <div class="studio"><canvas width="896" height="504" data-sheet="${id}" data-finish="${finish}" aria-label="${names[id]}"></canvas></div>
+  <div class="studio" role="img" aria-label="${names[id]}">
+   <div class="kit-profile"><img src="${J('kit-profiles').src}" alt="" style="left:-${(id%8)*100}%;top:-${Math.floor(id/8)*100}%"></div>
+   <canvas width="896" height="504" data-sheet="${id}" data-finish="${finish}" aria-hidden="true"></canvas>
+  </div>
   <div class="specs">${stats.map(([label,stat])=>'<span>'+label+'<b>'+stat+'</b></span>').join('')}</div>
   <div class="fields">${select('Attachment','parts.'+(k*2),attachments,c.parts[k*2])}${select('Camo','camo.'+k,camos,finish)}</div>
   ${!k&&c.perks[0]===5?select('Bling slot','parts.1',attachments,c.parts[1]):''}

@@ -80,7 +80,10 @@ function weaponField(c,k){
  return `<article class="weapon">
   <div class="wpheading"><span><b>${k+1}</b> ${k?'Secondary':'Primary'}</span><small>${groups[gun.type]}</small></div>
   <select aria-label="${k?'Secondary':'Primary'} weapon" data-field="${key}">${options}</select>
-  <div class="studio"><canvas width="896" height="504" data-sheet="${id}" data-finish="${finish}" aria-label="${names[id]}"></canvas></div>
+  <div class="studio" role="img" aria-label="${names[id]}">
+   <div class="kit-profile"><img src="${J('kit-profiles').src}" alt="" style="left:-${(id%8)*100}%;top:-${Math.floor(id/8)*100}%"></div>
+   <canvas width="896" height="504" data-sheet="${id}" data-finish="${finish}" aria-hidden="true"></canvas>
+  </div>
   <div class="specs">${stats.map(([label,stat])=>'<span>'+label+'<b>'+stat+'</b></span>').join('')}</div>
   <div class="fields">${select('Attachment','parts.'+(k*2),attachments,c.parts[k*2])}${select('Camo','camo.'+k,camos,finish)}</div>
   ${!k&&c.perks[0]===5?select('Bling slot','parts.1',attachments,c.parts[1]):''}

@@ -3,9 +3,12 @@ const sheets=new Map(),masked=new Map()
 function sheet(id){
  if(!catalog[id])return null
  let row=sheets.get(id)
- if(!row){
+ if(!row||row.retryAt&&performance.now()>=row.retryAt){
   row={image:null}
-  row.ready=Mc('pose-'+id).then(image=>{image.kitId=id;return row.image=image}).catch(()=>null)
+  row.ready=Mc('pose-'+id).then(image=>{image.kitId=id;return row.image=image}).catch(()=>{
+   row.retryAt=performance.now()+15000
+   return null
+  })
  }else sheets.delete(id)
  sheets.set(id,row)
  if(sheets.size>6)sheets.delete(sheets.keys().next().value)

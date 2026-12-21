@@ -6,6 +6,8 @@ Yardline HD multiplayer expansion built from the original supplied HTML. The gam
 
 Open the served game, choose a mode and arena, then press **Play**. Go to **Loadouts** for your two weapon slots, operator, attachments, camouflage, equipment, perks and three streaks. Select a streak slot at the top of the editor before picking its replacement. The class list starts with five slots and expands to ten as you rank up.
 
+If the HUD appears over an empty map, open **Esc → Fix blank screen → Resume**. This switches an active WebGL match to the compatibility renderer while keeping the score, timer and class. The game also tries to recover automatically when it loses its graphics context or detects repeated blank frames at a transition. To start directly in compatibility mode, open [the compatibility link](https://jcexe22.github.io/MW4/?safe=1). Opening the standard address enables WebGL again when available.
+
 | Control | Action |
 | --- | --- |
 | WASD and mouse | Move and look |
@@ -59,6 +61,8 @@ node tools/build.mjs ../Yardline-HD-MW4.html
 ```
 
 With Playwright and Chromium available, run `node tests/browser.cjs`, `node tests/inputs.cjs` and `node tests/party.cjs`. To use a local browser executable set CHROMIUM. These checks use local HTTP servers and an in-memory test database. The browser suite tests one paired layout per rule set and scripted interactions. It does not cover every possible match combination or establish a hardware frame rate.
+
+Run `node tests/view.cjs safe images webgl blank lost manual` to check the scene pixels before and after respawn, including a WebP outage, a blank frame buffer, a lost graphics context and a manual switch. With Playwright Firefox installed, `node tests/view.cjs firefox` checks Custom 04 with its two WebP sheets unavailable. The independent PNG previews and emergency sprites can be rebuilt with `sh tools/preview-atlas.sh` and ImageMagick.
 
 The original art, embedded engine, fonts and licence text came from the supplied Yardline HD file. See [NOTICES.txt](NOTICES.txt). No commercial game assets or external model libraries were imported.
 

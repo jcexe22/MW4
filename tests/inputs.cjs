@@ -4,11 +4,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
 const root=path.resolve(__dirname,'..')
 async function main(){
  const site=http.createServer((req,res)=>{
-  const file=path.resolve(root,'.'+(req.url==='/'?'/index.html':req.url))
+  const url=req.url.split('?')[0]
+  const file=path.resolve(root,'.'+(url==='/'?'/index.html':url))
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);return res.end()}
   const type={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpeg':'image/jpeg','.webp':'image/webp'}
   res.setHeader('Content-Type',type[path.extname(file)]||'application/octet-stream')
-  if(req.url==='/game.js'){
+  if(url==='/game.js'){
    const hook='return {catalog,defaults,has,pro,part,capacity,modeIs'
    return res.end(fs.readFileSync(file,'utf8').replaceAll('requestAnimationFrame(Ip)','0')
     .replace(hook,'window.inspectTest=src=>eval(src);'+hook))

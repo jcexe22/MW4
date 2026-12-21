@@ -5,7 +5,8 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http')
 const root=path.resolve(__dirname,'..')
 async function run(){
  const site=http.createServer((req,res)=>{
-  const file=path.resolve(root,'.'+(req.url==='/'?'/index.html':req.url))
+  const url=req.url.split('?')[0]
+  const file=path.resolve(root,'.'+(url==='/'?'/index.html':url))
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);return res.end()}
   res.setHeader('Content-Type',({'.html':'text/html','.css':'text/css','.js':'text/javascript'})[path.extname(file)]||'application/octet-stream')
   fs.createReadStream(file).pipe(res)
@@ -17,7 +18,7 @@ async function run(){
   const p=await b.newPage({viewport:{width:860,height:500}})
   const errors=[]
   p.on('pageerror',err=>{errors.push(err);console.error(err)})
-  await p.route('**/game.js',async r=>{
+  await p.route(/\/game\.js(?:\?.*)?$/,async r=>{
    const body=fs.readFileSync(path.join(root,'game.js'),'utf8').replace('return {catalog,defaults,has,pro,part,capacity,modeIs',`window.probe={run:(code)=>eval(code)};return {catalog,defaults,has,pro,part,capacity,modeIs`)
    await r.fulfill({contentType:'text/javascript',body})
   })
