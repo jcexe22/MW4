@@ -1,0 +1,63 @@
+// Run two isolated browser contexts against an ephemeral in-memory database.
+const {chromium}=require('playwright')
+const path=require('node:path'),{spawn}=require('node:child_process'),assert=require('node:assert/strict')
+const host=spawn(process.execPath,[path.join(__dirname,'../server.mjs')],{env:{...process.env,YARD_DB:':memory:',PORT:'0',HOST:'127.0.0.1',HTTPS:'0',PUBLIC_ORIGIN:''}})
+host.stderr.on('data',buf=>console.error(String(buf)))
+const nonce=require('node:crypto').randomUUID()
+const errors=[]
+async function user(browser,root,name){
+ const p=await browser.newPage({viewport:{width:760,height:502}})
+ p.setDefaultTimeout(16000)
+ p.on('pageerror',e=>{console.log(e);errors.push(e)})
+ p.on('response',r=>{if(r.status()>=400&&!r.url().includes('favicon')){console.log(r.status(),r.url());errors.push(r.url())}})
+ await p.goto(root)
+ await p.waitForSelector('#home')
+ await p.click('[data-view=social]')
+ await p.fill('#loginName',name)
+ await p.fill('#loginPassword',nonce)
+ await p.click('[data-online=register]')
+ await p.waitForSelector('#friendName')
+ return p
+}
+async function run(){
+ const port=await new Promise((resolve,reject)=>{host.stdout.once('data',buf=>resolve(Number(String(buf).trim().split(' ').pop())));host.once('exit',()=>reject(Error('No test server')))})
+ const root='http://127.0.0.1:'+port+'/'
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--disable-webgl','--disable-dev-shm-usage']})
+ try{
+  const a=await user(b,root,'tide_one'),c=await user(b,root,'ember_two')
+  await a.fill('#friendName','ember_two')
+  await a.click('[data-online=request]')
+  await c.click('[data-online=accept]')
+  await a.click('[data-online=invite]')
+  await c.click('[data-online=join]')
+  await a.waitForSelector('#play:enabled')
+  await c.waitForSelector('#play:disabled')
+  console.log('Registered, accepted a friend request and paired')
+  await a.click('[data-view=mode]');await a.click('[data-rule="2"]')
+  await a.click('[data-view=map]');await a.click('[data-arena="3"]')
+  await a.click('#play')
+  await c.waitForSelector('#catch')
+  assert.ok((await c.textContent('#stageName')).includes('Foundry'))
+  await c.click('#altcapture')
+  await c.waitForTimeout(3500)
+  await c.keyboard.press('KeyQ');await c.keyboard.press('KeyG');await c.waitForTimeout(1000)
+  if(await c.isVisible('#paused'))await c.click('#resume')
+  await c.keyboard.press('Escape');await c.waitForSelector('#paused')
+  await c.click('#quit')
+  await a.waitForSelector('#home');await c.waitForSelector('#home')
+  console.log('Host and guest joined Foundry and returned to the lobby')
+  await a.click('[data-view=mode]');await a.click('[data-rule="0"]')
+  for(const p of [a,c]){await p.click('[data-view=social]');await p.click('[data-online=queue]')}
+  await c.waitForSelector('#play:disabled');await a.waitForSelector('#play:enabled')
+  assert.ok((await a.textContent('#roomTag')).includes('ember_two'))
+  await a.click('[data-view=social]');await a.click('[data-online=block]')
+  await a.waitForSelector('[data-online=unblock]')
+  await a.click('[data-online=logout]')
+  await a.waitForSelector('#loginName')
+  await a.fill('#loginName','tide_one');await a.fill('#loginPassword',nonce)
+  await a.click('[data-online=login]');await a.waitForSelector('[data-online=unblock]')
+  assert.deepEqual(errors,[])
+  console.log('Queue pairing, block, logout, login and contact persistence passed')
+ }finally{await b.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>host.kill())

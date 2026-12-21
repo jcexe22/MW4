@@ -1,0 +1,188 @@
+<!doctype html><html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0e1518">
+<title>Yardline HD · Multiplayer</title><style>@font-face{font-family:Cond;font-weight:700;font-display:swap;src:url(./assets/cond.ttf) format("truetype")}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(./assets/inter.ttf) format("truetype")}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(./assets/inter700.ttf) format("truetype")}
+@font-face{font-family:Mono;font-weight:400;font-display:swap;src:url(./assets/mono.ttf) format("truetype")}
+@font-face{font-family:Display;font-weight:400;font-display:swap;src:url(./assets/display.ttf) format("truetype")}
+:root{color-scheme:dark;--ink:#10171a;--yellow:#ffc346;--dim:#ccd1d1;--line:#ffffff38;--soft:#121a20e6;--g:clamp(20px,5.35vw,140px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#11191c;color:#fafaf6;font-family:Inter,Arial,sans-serif;user-select:none;overflow:hidden;font-size:14px}button,select,input,textarea{font:inherit;color:inherit}button,select{border:1px solid var(--line);background:#172026b8;cursor:pointer;border-radius:4px;outline-offset:3px}button{display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:42px;padding:0 16px;font-weight:700;font-size:14px;transition:background .15s,border-color .15s,transform .15s}button:hover,select:hover{background:#354049;border-color:#ffffffa1}button:active{transform:scale(.985)}button:focus-visible{outline:2px solid var(--yellow)}button:disabled,select:disabled{opacity:.5;cursor:default}svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
+[hidden]{display:none!important}#gl,#hud,#loading,#shade,#home,#catch,#touch{inset:0;width:100%;height:100%;position:fixed;touch-action:none}#hud{pointer-events:none}#gl{outline:none}#home{background:linear-gradient(90deg,#081217f7 0%,#0b151bed 19%,#0c161bce 31%,#0c1419a3 40%,#0e171a25 63%,transparent 85%),linear-gradient(180deg,#06111c80,transparent 18%,transparent 72%,#0710187d);overflow:auto;touch-action:pan-y}
+header,.flex,.subrow,.actions,.two,.entry{display:flex;align-items:center;justify-content:space-between}header{padding:clamp(19px,4.3vh,60px) var(--g) 0;position:relative;z-index:1}.logo{display:flex;align-items:center;gap:9px;font:400 36px/.9 Display,Impact,sans-serif;letter-spacing:1.6px}.logo svg{color:var(--yellow);width:44px;height:41px}.actions{gap:8px}.actions button{background:#0d161bd4;min-width:44px;height:44px;border-color:#ffffff43;backdrop-filter:blur(8px)}.actions button:nth-last-child(-n+2){padding:0 11px}.actions button:hover{color:var(--yellow);background:#131d24}
+#setup{position:relative;margin-left:var(--g);width:clamp(423px,36vw,597px);max-width:calc(100% - var(--g)*2);margin-top:clamp(35px,calc(15vh - 49px),150px);padding-bottom:14px}
+.tag,label,.label,#subline,small,.table .top{font-family:Mono,monospace;font-size:12px;text-transform:uppercase;font-weight:400;letter-spacing:1px;color:var(--dim)}
+.tag{display:flex;gap:12px;align-items:center;color:var(--yellow);letter-spacing:2px;font-weight:400}.tag b{height:12px;width:22px;transform:skew(-27deg);background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)}h1,h2,h3{font-weight:400;margin:0;text-transform:uppercase;font-family:Display,Impact,sans-serif;line-height:.97}
+h1{font-size:clamp(62px,5.5vw,91px);letter-spacing:.35px;margin:11px 0 clamp(20px,3.1vh,39px);white-space:nowrap;text-shadow:0 3px 12px #0002}
+.tabs,.choice{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#0f191ebf}.tabs button,.choice button{flex:auto;border:0;border-radius:0;min-height:49px;position:relative;padding:0 8px;font-size:13px;background:transparent;color:#d5dadc;gap:7px}.tabs button+button,.choice button+button{border-left:1px solid var(--line)}.tabs button:hover,.choice button:hover{background:#ffffff14}.tabs button.on,.choice button.on{background:#f6f8f5;color:#121b1e}.tabs svg{width:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#selects{margin:clamp(16px,2.75vh,32px) 0}select{appearance:none;padding:0 30px 0 13px;height:43px;width:100%;font-family:Inter,sans-serif;font-size:14px;letter-spacing:0;font-weight:700;display:block;margin-top:8px;background:#182228db url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='9' viewBox='0 0 13 9'%3E%3Cpath d='M1 1L6.5 7L12 1' stroke='%23cbd3d6' fill='none' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;color:#fafbfc;text-transform:none}select:hover{background-color:#344048}option{background:#141f26}
+small{font-size:10px;letter-spacing:.7px}.label small{text-transform:none;font-size:11px;letter-spacing:0}.subrow{margin-top:10px;gap:9px}.subrow button{min-height:35px;font-size:12px;padding:0 12px}.choice{flex:1}.choice button.on{background:#40505a;color:white}
+#loadout{margin:9px 0 clamp(20px,3.7vh,46px)}#loadout button{flex-direction:column;gap:4px;padding:9px 10px 10px;background:#142026dd;color:#e0e6e8;font-size:13px;position:relative}#loadout button.on{border-color:var(--yellow);color:var(--yellow);background:linear-gradient(150deg,#493e27dc,#1b2328ee);box-shadow:inset 0 -2px var(--yellow)}#loadout button:hover{background-color:#36424a}#loadout svg{width:88%;height:clamp(30px,4.8vh,62px);max-width:159px;stroke:none;fill:currentColor}
+.gold{background:var(--yellow);color:#11191c;border:none;min-height:49px;font-size:16px}.gold:hover{background:#ffda72}#play,#resume{width:100%;justify-content:space-between;padding:0 23px;min-height:clamp(54px,7.6vh,83px);font:700 25px Cond,sans-serif;letter-spacing:1.3px;text-transform:uppercase}#play svg,#resume svg{width:29px;height:29px;stroke-width:2.2}#subline{font-size:11px;letter-spacing:.84px;margin-top:13px;text-align:center}
+#mapLabel{position:absolute;bottom:6.6vh;right:var(--g);display:flex;align-items:flex-end;gap:10px;font:400 40px/.94 Display,sans-serif;text-shadow:0 2px 14px #0008;letter-spacing:.75px}#mapLabel small{display:block;font-size:12px;letter-spacing:2px;margin-bottom:6px;color:white}#mapLabel svg{width:28px;height:36px;color:var(--yellow);filter:drop-shadow(0 2px 3px #0006)}
+#shade,#loading,#catch{display:flex;justify-content:center;align-items:center;background:#060c11ac;backdrop-filter:blur(8px)}#shade{padding:16px;touch-action:pan-y}#loading{background:radial-gradient(ellipse at 55% 40%,#24343c,#0b1318 76%);flex-direction:column}#loading .logo{font-size:58px}#loading .logo svg{width:73px;height:64px}#loading p{font:13px Mono,monospace;max-width:500px;text-align:center;line-height:1.6;padding:12px}
+.loader{width:min(300px,70vw);height:3px;margin:32px 0 1px;background:#ffffff21;overflow:hidden}.loader i{height:100%;width:42%;background:var(--yellow);display:block;animation:load 1.25s infinite ease-in-out}@keyframes load{from{transform:translateX(-110%)}to{transform:translateX(270%)}}
+.panel{position:relative;width:min(100%,610px);max-height:96%;overflow:auto;background:linear-gradient(155deg,#212e35,#10181d 87%);padding:clamp(20px,3.2vw,38px);border:1px solid var(--line);border-radius:8px;box-shadow:0 24px 94px #0007}
+.small{width:min(100%,421px)}.panel h2{font-size:50px;margin:12px 0 20px}.panel h3{font:700 22px Cond,sans-serif;margin:13px 0}.panel p{color:#c9d1d5;line-height:1.6;font-size:13px}
+.panel .close{position:absolute;top:17px;right:17px;padding:0;min-width:37px;min-height:37px}.two,.entry{gap:10px;margin:13px 0}.two button{flex:1;min-height:48px}#quit{width:100%}.entry textarea{border:1px solid var(--line);resize:none;flex:1;border-radius:4px;background:#070e14;font:12px Mono,monospace;color:#c7d6db;height:60px;padding:8px;user-select:text;min-width:50px}#netmsg{color:var(--yellow)}#connected{margin:0 9px 8px 0}.table .row,.set{display:flex;align-items:center;border-bottom:1px solid #ffffff1c;padding:9px 0;gap:7px;font-size:13px}.table span{flex:1}.table .top{color:#b8c2c6;font-size:11px}.table .row :first-child{flex:1.4}.set{justify-content:space-between;padding:8px 0;min-height:41px}.set input{accent-color:var(--yellow);height:18px;width:150px}.set input[type=checkbox]{width:18px}.set select{max-width:154px;height:34px;margin:0;font-size:13px}.set output{font:12px Mono;color:var(--yellow);text-align:right;display:inline-block;min-width:52px}.set>div{display:flex;align-items:center}
+#records .grid3{margin-bottom:18px}.stat{background:#ffffff08;padding:13px}.stat b{font:31px Display;display:block}.stat small{letter-spacing:0}.bar{height:5px;background:#ffffff18;margin:10px 0 17px}.bar div{height:100%;background:var(--yellow)}#summary .me{color:var(--yellow)}#summary .row :first-child{flex:2}
+#notice{position:fixed;bottom:5%;left:50%;transform:translateX(-50%);padding:14px 22px;border-radius:6px;background:#111b20;color:white;pointer-events:none;z-index:5;text-align:center}
+#touch{pointer-events:none}#touch button,#pad{pointer-events:auto;position:absolute;border-radius:50%;background:#0d1a204f;color:#fffe;font:700 12px Inter;border:1px solid #fffa;height:55px;width:55px;padding:0;touch-action:none}#touch button[data-touch=pause]{right:3%;top:4%;height:40px;width:40px;min-height:32px}#touch button[data-touch=fire]{right:9%;bottom:25%;width:77px;height:77px;background:#c8922c85}#touch button[data-touch=aim]{right:22%;bottom:17%}#touch button[data-touch=reload]{right:3%;bottom:13%}#touch button[data-touch=jump]{right:3%;bottom:43%}#touch button[data-touch=crouch]{left:26%;bottom:12%}#touch button[data-touch=switch]{right:15%;bottom:4%;height:40px}#pad{width:126px;height:126px;bottom:16%;left:6%}#pad i{display:block;position:absolute;width:50px;height:50px;background:#fffb;border-radius:50%;top:37px;left:37px}
+@media(min-height:900px) and (min-width:1400px){.tabs button{min-height:57px;font-size:15px}#loadout button{font-size:15px;padding:13px}select{height:50px}#setup{margin-top:11vh}}
+@media(max-height:790px){#setup{margin-top:clamp(18px,calc(16vh - 87px),42px)}header{padding-top:22px}#selects{margin:15px 0}#loadout{margin-bottom:19px}h1{margin-bottom:19px}#subline{margin-top:10px}}
+@media(max-height:695px){#setup{margin-top:19px}h1{font-size:52px;margin:5px 0 11px}.tabs button{min-height:39px}select{height:36px;margin-top:5px}#selects{margin:12px 0}#loadout{margin:6px 0 12px}#loadout svg{height:28px}#loadout button{padding:5px 8px 8px}#play{min-height:46px}header{padding-top:15px}.subrow{margin-top:6px}}
+@media(max-width:850px){:root{--g:25px}#home{background:linear-gradient(90deg,#091318f2,#0913189c 58%,#09131822)}.actions span{display:none}.actions button{padding:0 10px}#mapLabel{font-size:28px}}
+@media(max-width:610px){:root{--g:18px}#home{background:linear-gradient(#0711185c,#091217c2 25%,#09171aff 98%)}.logo{font-size:25px;gap:5px}.logo svg{width:31px;height:32px}.actions{gap:4px}.actions button,.actions button:nth-last-child(-n+2){min-width:34px;height:36px;min-height:36px;padding:0 7px}.actions svg{width:17px}#mapLabel{display:none}#setup{width:auto;margin-top:clamp(35px,13vh,148px);margin-bottom:15px}h1{font-size:13.45vw}.tabs button{font-size:11px;gap:4px;min-height:43px;padding:0 5px}.tabs svg{width:15px}.grid3{gap:6px}.label,label{font-size:10px}small,.label small{font-size:9px}select{font-size:12px;padding:0 18px 0 7px;background-position:right 6px center;background-size:10px}.subrow button{padding:0 6px;font-size:11px}.table .row{font-size:11px}.panel h2{font-size:39px}.set input{width:90px}.panel{padding:22px 16px}.set select{max-width:120px}.panel .close{right:10px;top:10px}}
+@media(max-height:520px) and (orientation:landscape){#home{--g:26px}#setup{width:435px;margin-top:8px}.tag,#subline,#setup .label small{display:none}h1{font-size:36px;margin:5px 0 9px}header{padding-top:9px}.logo{font-size:25px}.actions button{height:34px;min-height:34px}.tabs button{min-height:32px}.logo svg{height:27px;width:31px}#selects{margin:8px 0}select{height:32px}#loadout button{display:flex;flex-direction:row;font-size:12px;min-height:33px}#loadout svg{width:52px;height:20px}#play{min-height:39px;font-size:20px}#loadout{margin-bottom:8px}}
+
+#catch{flex-direction:column;gap:10px}#catch button{min-width:230px}
+@media(min-height:696px) and (max-height:790px) and (min-width:850px){#setup{margin-top:clamp(33px,calc(16vh - 65px),65px)}#loadout{margin-bottom:23px}#selects{margin:20px 0}}
+
+.loader i{animation:none;width:6%;transition:width .18s ease}#loading{z-index:8}
+</style><link rel="stylesheet" href="./front.css"></head><body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="badge" viewBox="0 0 47 40"><path fill="currentColor" stroke="none" d="M0 2h11l9 14L31 2h15L26 26l-2 12H12l4-15zM29 28L45 9l-3 12-15 17z"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4h12v4c0 10-12 10-12 0V4ZM6 6H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v4m-5 1h10"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+<symbol id="max" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M2 12h6m8 0h6M12 2v6m0 8v6"/></symbol>
+
+<symbol id="lan" viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-4 8 0"/><circle cx="12" cy="19" r="1"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 22s-8-8-8-13a8 8 0 0 1 16 0c0 5-8 13-8 13z"/><circle cx="12" cy="9" r="3"/></symbol>
+<symbol id="iconclose" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+</defs></svg>
+<canvas id="gl"></canvas><canvas id="hud"></canvas>
+<section id="home" hidden>
+<header><div class="logo"><svg><use href="#badge"/></svg>YARDLINE <small>HD</small></div>
+<div class="actions">
+<button data-view="social" title="Party"><svg><use href="#lan"/></svg><span id="networkName">Friends</span></button>
+<button data-open="keys" title="Controls" aria-label="Controls"><svg><use href="#key"/></svg><span>Controls</span></button>
+<button data-open="settings" title="Settings" aria-label="Settings"><svg><use href="#tune"/></svg></button>
+<button id="fullscreen" title="Fullscreen" aria-label="Fullscreen"><svg><use href="#max"/></svg></button>
+</div></header>
+<div id="setup">
+<div class="tag" id="roomTag"><b></b> LOCAL PLAY</div>
+<h1>Multiplayer</h1>
+<div class="selections">
+<button data-view="mode"><svg><use href="#cross"/></svg><span><small>Game mode</small><strong id="modeChoice"></strong></span><i>›</i></button>
+<button data-view="map"><svg><use href="#pin"/></svg><span><small>Map</small><strong id="mapChoice"></strong></span><i>›</i></button>
+</div>
+<div class="selections single">
+<button data-view="class"><span id="classIcon"></span><span><small id="className">Create a class</small><strong id="classChoice"></strong></span><i>›</i></button>
+</div>
+<nav id="lobbyNav"><button data-view="class">Create a class</button><button data-view="streaks">Killstreaks</button><button data-open="career">Barracks</button></nav>
+<div class="flex" id="rules"><span id="matchInfo"></span><button data-view="rules">Match setup <i>›</i></button></div>
+<button id="play" class="gold"><span>Start match</span><svg><use href="#right"/></svg></button>
+</div>
+<button id="identity" data-view="card" title="Change callsign" aria-label="Change callsign"></button>
+</section>
+<div id="shade" hidden>
+<section class="panel small" id="paused" hidden><div class="tag" id="stageName">PIER 09</div><h2 id="pauseTitle">Paused</h2><p id="pauseMsg"></p>
+<button class="gold" id="resume">Resume<svg><use href="#right"/></svg></button>
+<div class="two"><button data-open="settings">Settings</button><button data-open="keys">Controls</button></div><button data-view="class">Change class on respawn</button><button id="quit">Leave match</button>
+</section>
+<section class="panel" id="keys" hidden><div class="tag"><b></b> FIELD GUIDE</div><h2>Controls</h2>
+<div class="table" id="controlList"></div>
+<p>Press Shift and then C to slide. Hold Space for repeated jumps. Use E near a dropped weapon to replace your current slot. Hold E at an objective to plant or disarm.</p><button data-view="bind">Edit key bindings</button>
+</section>
+<section class="panel" id="settings" hidden><div class="tag"><b></b> PREFERENCES</div><h2>Settings</h2>
+<div id="options"></div><div id="extraOptions"></div><p id="musicCredit">Optional menu piano adapted from J. S. Bach’s Prelude in C major, BWV 846, bars 1–4, Bach-Gesellschaft edition of 1866.</p><button id="defaults">Restore defaults</button>
+</section>
+<section class="panel" id="career" hidden><div class="tag"><b></b> LOCAL PROFILE</div><h2>Career</h2>
+<div id="records"></div><p id="saveStatus"></p><button id="erase">Reset career</button>
+</section>
+<section class="panel wide" id="desk" hidden><div id="pages"></div></section>
+<section class="panel" id="setupOptions" hidden><div class="tag"><b></b> PRIVATE MATCH</div><h2>Match setup</h2>
+<div id="ruleFields" class="grid3">
+<label>Team size<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option><option value="5">5 vs 5</option><option value="6">6 vs 6</option></select></label>
+<label>Bot skill<select id="level"><option value="0">Rookie</option><option value="1">Regular</option><option value="2">Veteran</option></select></label>
+<label>Score limit<select id="target"><option>10</option><option>20</option><option>30</option><option>50</option><option>75</option></select></label>
+<label>Time limit<select id="minutes"><option>3</option><option>5</option><option>8</option><option>10</option></select></label>
+<label id="sideField">Party split<select id="side"><option value="0">Opponents</option><option value="1">Teammates</option></select></label>
+</div><p id="modeRules"></p><button class="gold" data-back>Done</button>
+</section>
+<section class="panel" id="result" hidden><div class="tag"><b></b> MATCH REPORT</div><h2 id="outcome"></h2>
+<div id="summary"></div>
+<div class="two"><button class="gold" id="again">Play again</button><button id="lobby">Lobby</button></div>
+</section>
+<button class="close" aria-label="Close" id="close"><svg><use href="#iconclose"/></svg></button>
+</div>
+<div id="touch" hidden><div id="pad"><i></i></div><button data-touch="pause">Ⅱ</button><button data-touch="fire">FIRE</button><button data-touch="aim">AIM</button><button data-touch="jump">JUMP</button><button data-touch="crouch">LOW</button><button data-touch="reload">R</button><button data-touch="switch">1/2</button><div id="tools"><button data-touch="use">USE</button><button data-touch="knife">V</button><button data-touch="lethal">G</button><button data-touch="tactical">X</button><button data-touch="call0">3</button><button data-touch="call1">4</button><button data-touch="call2">5</button><button data-touch="bonus">T</button></div></div>
+<div id="catch" hidden><button id="capture" class="gold">Click to enter match</button><button id="altcapture">Play without mouse lock</button></div>
+<div id="loading"><div class="logo"><svg><use href="#badge"/></svg>YARDLINE</div><div class="loader"><i id="meter"></i></div><p id="loadMsg">Opening Pier 09…</p></div>
+<div id="notice" role="status" hidden></div>
+<script type="application/octet-stream" id="art-boards" data-fmt="jpeg" data-surface="boards" data-file="./assets/art-boards.jpeg"></script>
+<script type="application/octet-stream" id="art-boardsN" data-fmt="jpeg" data-surface="boardsN" data-file="./assets/art-boardsN.jpeg"></script>
+<script type="application/octet-stream" id="art-brick" data-fmt="jpeg" data-surface="brick" data-file="./assets/art-brick.jpeg"></script>
+<script type="application/octet-stream" id="art-brickN" data-fmt="jpeg" data-surface="brickN" data-file="./assets/art-brickN.jpeg"></script>
+<script type="application/octet-stream" id="art-clouds" data-fmt="jpeg" data-surface="clouds" data-file="./assets/art-clouds.jpeg"></script>
+<script type="application/octet-stream" id="art-coat" data-fmt="jpeg" data-surface="coat" data-file="./assets/art-coat.jpeg"></script>
+<script type="application/octet-stream" id="art-dirt" data-fmt="jpeg" data-surface="dirt" data-file="./assets/art-dirt.jpeg"></script>
+<script type="application/octet-stream" id="art-fabric" data-fmt="jpeg" data-surface="fabric" data-file="./assets/art-fabric.jpeg"></script>
+<script type="application/octet-stream" id="art-fabricN" data-fmt="jpeg" data-surface="fabricN" data-file="./assets/art-fabricN.jpeg"></script>
+<script type="application/octet-stream" id="art-floor" data-fmt="jpeg" data-surface="floor" data-file="./assets/art-floor.jpeg"></script>
+<script type="application/octet-stream" id="art-floorN" data-fmt="jpeg" data-surface="floorN" data-file="./assets/art-floorN.jpeg"></script>
+<script type="application/octet-stream" id="art-glass" data-fmt="jpeg" data-surface="glass" data-file="./assets/art-glass.jpeg"></script>
+<script type="application/octet-stream" id="art-grain" data-fmt="jpeg" data-surface="grain" data-file="./assets/art-grain.jpeg"></script>
+<script type="application/octet-stream" id="art-mesh" data-fmt="png" data-surface="mesh" data-file="./assets/art-mesh.png"></script>
+<script type="application/octet-stream" id="art-rib" data-fmt="jpeg" data-surface="rib" data-file="./assets/art-rib.jpeg"></script>
+<script type="application/octet-stream" id="art-ribN" data-fmt="jpeg" data-surface="ribN" data-file="./assets/art-ribN.jpeg"></script>
+<script type="application/octet-stream" id="art-rubber" data-fmt="jpeg" data-surface="rubber" data-file="./assets/art-rubber.jpeg"></script>
+<script type="application/octet-stream" id="art-rubberN" data-fmt="jpeg" data-surface="rubberN" data-file="./assets/art-rubberN.jpeg"></script>
+<script type="application/octet-stream" id="art-shutter" data-fmt="jpeg" data-surface="shutter" data-file="./assets/art-shutter.jpeg"></script>
+<script type="application/octet-stream" id="art-shutterN" data-fmt="jpeg" data-surface="shutterN" data-file="./assets/art-shutterN.jpeg"></script>
+<script type="application/octet-stream" id="art-steel" data-fmt="jpeg" data-surface="steel" data-file="./assets/art-steel.jpeg"></script>
+<script type="application/octet-stream" id="art-steelN" data-fmt="jpeg" data-surface="steelN" data-file="./assets/art-steelN.jpeg"></script>
+<script type="application/octet-stream" id="art-stripe" data-fmt="jpeg" data-surface="stripe" data-file="./assets/art-stripe.jpeg"></script>
+<script type="application/octet-stream" id="art-wall" data-fmt="jpeg" data-surface="wall" data-file="./assets/art-wall.jpeg"></script>
+<script type="application/octet-stream" id="art-wallN" data-fmt="jpeg" data-surface="wallN" data-file="./assets/art-wallN.jpeg"></script>
+<script type="application/octet-stream" id="art-wear" data-fmt="png" data-surface="wear" data-file="./assets/art-wear.png"></script>
+<script type="application/octet-stream" id="hd-boards" data-fmt="jpeg" data-file="./assets/hd-boards.jpeg"></script>
+<script type="application/octet-stream" id="hd-boardsN" data-fmt="jpeg" data-file="./assets/hd-boardsN.jpeg"></script>
+<script type="application/octet-stream" id="hd-brick" data-fmt="jpeg" data-file="./assets/hd-brick.jpeg"></script>
+<script type="application/octet-stream" id="hd-brickN" data-fmt="jpeg" data-file="./assets/hd-brickN.jpeg"></script>
+<script type="application/octet-stream" id="hd-clouds" data-fmt="jpeg" data-file="./assets/hd-clouds.jpeg"></script>
+<script type="application/octet-stream" id="hd-coat" data-fmt="jpeg" data-file="./assets/hd-coat.jpeg"></script>
+<script type="application/octet-stream" id="hd-dirt" data-fmt="jpeg" data-file="./assets/hd-dirt.jpeg"></script>
+<script type="application/octet-stream" id="hd-fabric" data-fmt="jpeg" data-file="./assets/hd-fabric.jpeg"></script>
+<script type="application/octet-stream" id="hd-fabricN" data-fmt="jpeg" data-file="./assets/hd-fabricN.jpeg"></script>
+<script type="application/octet-stream" id="hd-floor" data-fmt="jpeg" data-file="./assets/hd-floor.jpeg"></script>
+<script type="application/octet-stream" id="hd-floorN" data-fmt="jpeg" data-file="./assets/hd-floorN.jpeg"></script>
+<script type="application/octet-stream" id="hd-glass" data-fmt="jpeg" data-file="./assets/hd-glass.jpeg"></script>
+<script type="application/octet-stream" id="hd-grain" data-fmt="jpeg" data-file="./assets/hd-grain.jpeg"></script>
+<script type="application/octet-stream" id="hd-rib" data-fmt="jpeg" data-file="./assets/hd-rib.jpeg"></script>
+<script type="application/octet-stream" id="hd-ribN" data-fmt="jpeg" data-file="./assets/hd-ribN.jpeg"></script>
+<script type="application/octet-stream" id="hd-rubber" data-fmt="jpeg" data-file="./assets/hd-rubber.jpeg"></script>
+<script type="application/octet-stream" id="hd-rubberN" data-fmt="jpeg" data-file="./assets/hd-rubberN.jpeg"></script>
+<script type="application/octet-stream" id="hd-shutter" data-fmt="jpeg" data-file="./assets/hd-shutter.jpeg"></script>
+<script type="application/octet-stream" id="hd-shutterN" data-fmt="jpeg" data-file="./assets/hd-shutterN.jpeg"></script>
+<script type="application/octet-stream" id="hd-steel" data-fmt="jpeg" data-file="./assets/hd-steel.jpeg"></script>
+<script type="application/octet-stream" id="hd-steelN" data-fmt="jpeg" data-file="./assets/hd-steelN.jpeg"></script>
+<script type="application/octet-stream" id="hd-stripe" data-fmt="jpeg" data-file="./assets/hd-stripe.jpeg"></script>
+<script type="application/octet-stream" id="hd-wall" data-fmt="jpeg" data-file="./assets/hd-wall.jpeg"></script>
+<script type="application/octet-stream" id="hd-wallN" data-fmt="jpeg" data-file="./assets/hd-wallN.jpeg"></script>
+<script type="application/octet-stream" id="compat-hand00" data-fmt="webp" data-file="./assets/compat-hand00.webp"></script>
+<script type="application/octet-stream" id="compat-hand01" data-fmt="webp" data-file="./assets/compat-hand01.webp"></script>
+<script type="application/octet-stream" id="compat-hand02" data-fmt="webp" data-file="./assets/compat-hand02.webp"></script>
+<script type="application/octet-stream" id="compat-hand03" data-fmt="webp" data-file="./assets/compat-hand03.webp"></script>
+<script type="application/octet-stream" id="compat-hand10" data-fmt="webp" data-file="./assets/compat-hand10.webp"></script>
+<script type="application/octet-stream" id="compat-hand11" data-fmt="webp" data-file="./assets/compat-hand11.webp"></script>
+<script type="application/octet-stream" id="compat-hand12" data-fmt="webp" data-file="./assets/compat-hand12.webp"></script>
+<script type="application/octet-stream" id="compat-hand13" data-fmt="webp" data-file="./assets/compat-hand13.webp"></script>
+<script type="application/octet-stream" id="compat-hand20" data-fmt="webp" data-file="./assets/compat-hand20.webp"></script>
+<script type="application/octet-stream" id="compat-hand21" data-fmt="webp" data-file="./assets/compat-hand21.webp"></script>
+<script type="application/octet-stream" id="compat-hand22" data-fmt="webp" data-file="./assets/compat-hand22.webp"></script>
+<script type="application/octet-stream" id="compat-hand23" data-fmt="webp" data-file="./assets/compat-hand23.webp"></script>
+<script type="application/octet-stream" id="compat-menu00" data-fmt="jpeg" data-file="./assets/compat-menu00.jpeg"></script>
+<script type="application/octet-stream" id="compat-menu10" data-fmt="jpeg" data-file="./assets/compat-menu10.jpeg"></script>
+<script type="application/octet-stream" id="compat-menu20" data-fmt="jpeg" data-file="./assets/compat-menu20.jpeg"></script>
+<script type="application/octet-stream" id="compat-pilot00" data-fmt="webp" data-file="./assets/compat-pilot00.webp"></script>
+<script type="application/octet-stream" id="compat-pilot10" data-fmt="webp" data-file="./assets/compat-pilot10.webp"></script>
+<script type="application/octet-stream" id="paint-finish0" data-fmt="jpeg" data-file="./assets/paint-finish0.jpeg"></script>
+<script type="application/octet-stream" id="paint-finish1" data-fmt="jpeg" data-file="./assets/paint-finish1.jpeg"></script>
+<script type="application/octet-stream" id="paint-finish2" data-fmt="jpeg" data-file="./assets/paint-finish2.jpeg"></script>
+<script type="application/octet-stream" id="paint-finish3" data-fmt="jpeg" data-file="./assets/paint-finish3.jpeg"></script>
+<script src="./game.js"></script></body></html>

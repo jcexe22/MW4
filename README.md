@@ -1,1 +1,55 @@
 # MW4
+
+Yardline HD multiplayer expansion built from the original supplied HTML. The game keeps the original Three.js renderer, compatibility renderer, movement, camera, aim damping, character rigs and weapon animations. No account is needed for local matches.
+
+## Play
+
+Open the served game, choose a mode and arena, then press **Start match**. Go to **Create a class** for your two weapon slots, operator, attachments, camouflage, equipment, perks and three streaks. Select a streak slot at the top of the editor before picking its replacement. The class list starts with five slots and expands to ten as you rank up.
+
+| Control | Action |
+| --- | --- |
+| WASD and mouse | Move and look |
+| Left and right mouse | Fire and aim |
+| Shift then C | Sprint into a slide |
+| Space | Jump, hold for repeat jumps |
+| 1, 2, Q or wheel | Switch between equipped slots |
+| R and F | Reload and inspect |
+| E | Pick up equipment or hold to interact at a site |
+| V | Knife |
+| G and X | Lethal and tactical equipment |
+| 3, 4 and 5 | Call selected rewards in threshold order |
+| T | Use a bonus reward from a supply drop |
+| B | Rotate class once with One Man Army |
+| Tab and Esc | Scoreboard and pause menu |
+
+Search & Destroy is first to three rounds. Attackers hold E inside A or B. Defenders can disarm an active site. The clock pauses at zero while a site remains armed. The killcam uses recorded player poses. It does not record a video file.
+
+## What is included
+
+* Pier 09 and 19 additional layouts using the original industrial art kit. New layouts share scenery and use different obstacle and lane plans.
+* 20 rule sets, including objective modes, arena sizes, individual play and solo trials. The selection screen gives the rules for each.
+* 80 arcade weapon choices across eight categories, plus a knife. These share the original three animated view models and use class art, colour, scale and gameplay parameters. They are not 80 independently modelled replicas.
+* 25 perks, 25 killstreaks, 10 lethal and 10 tactical choices, attachments, camos, sleeve colours, emblems and calling cards. Support uses in-match effects, automated patrols and reticle-directed bursts. There are no separate controllable vehicle interiors or cinematics.
+* Barracks, match history, medals, 100 career challenges and rotating daily and weekly goals. Original guest saves are read from the original browser storage key on the same origin. An offline file, a different domain or another browser may have separate storage. Server accounts keep a separate profile.
+
+## Hosting
+
+The checked-in site uses relative URLs. A static host such as GitHub Pages can serve the game from the repository root. The offline build and static site support local bot play. They do not run a Node service.
+
+For the optional online version, run `node server.mjs` with Node 24 or newer and open the server root. It defaults to loopback port 8080. Server options include PORT, HOST, YARD_DB, HTTPS and PUBLIC_ORIGIN. For a hosted instance, terminate TLS, set HTTPS=1 and PUBLIC_ORIGIN to the public origin, and forward event streams without buffering. Keep SQLite data outside the public directory. No database, account details or API keys belong in Git.
+
+Friends uses exact game names. Two connected accounts can play opposite each other or join a team with bots. The host launches and simulates the match. The queue pairs two accounts looking for the same mode. Block and report are available in Friends. Reports are stored locally for operator review. This is a small, single-process playtest server with no email recovery, automatic moderation, host migration or competitive anti-cheat. A server must be running for online play.
+
+## Build and test
+
+The browser requires no package installation. The build concatenates the supplied engine, original game routines and the extension modules, and checks JavaScript syntax.
+
+```sh
+node tools/build.mjs
+node tools/build.mjs --check
+node tools/build.mjs ../Yardline-HD-MW4.html
+```
+
+With Playwright and Chromium available, run `node tests/browser.cjs` and `node tests/party.cjs`. To use a local browser executable set CHROMIUM. These checks use local HTTP servers and an in-memory test database. The browser suite tests one paired layout per rule set and scripted interactions. It does not cover every possible match combination or establish a hardware frame rate.
+
+The original art, embedded engine, fonts and licence text came from the supplied Yardline HD file. See [NOTICES.txt](NOTICES.txt). No commercial game assets or external model libraries were imported.
