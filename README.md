@@ -28,7 +28,7 @@ Search & Destroy is first to three rounds. Attackers hold E inside A or B. Defen
 
 * Pier 09 and 19 additional layouts using the original industrial art kit. New layouts share scenery and use different obstacle and lane plans.
 * 20 rule sets, including objective modes, arena sizes, individual play and solo trials. The selection screen gives the rules for each.
-* 80 arcade weapon choices across eight categories, plus a knife. These share the original three animated view models and use class art, colour, scale and gameplay parameters. They are not 80 independently modelled replicas.
+* 80 arcade weapon choices across eight categories, plus a knife. They share the original three animation rigs. WebGL adds class-specific mesh details, short sidearm models, material finishes and attachment variants. The compatibility renderer keeps the original hand sprites. They are not 80 independently modelled replicas.
 * 25 perks, 25 killstreaks, 10 lethal and 10 tactical choices, attachments, camos, sleeve colours, emblems and calling cards. Support uses in-match effects, automated patrols and reticle-directed bursts. There are no separate controllable vehicle interiors or cinematics.
 * Barracks, match history, medals, 100 career challenges and rotating daily and weekly goals. Original guest saves are read from the original browser storage key on the same origin. An offline file, a different domain or another browser may have separate storage. Server accounts keep a separate profile.
 

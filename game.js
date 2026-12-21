@@ -12038,7 +12038,7 @@ site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 si
     return i;
   };
   function Zd() {
-    return Cn || Ge.quality === "Performance" || Ge.quality === "Auto" && Yd ? 0 : Ge.quality === "Ultra" ? 3 : Ge.quality === "High" ? 2 : 1;
+    return Cn || Ge.quality === "Performance" || Ge.quality === "Auto" && Yd ? 0 : Ge.quality === "Ultra" || (Ge.quality === "Auto" && hi * ui * devicePixelRatio ** 2 >= 6500000) ? 3 : Ge.quality === "High" ? 2 : 1;
   }
   var Zx = Array.from(document.querySelectorAll("script[data-surface]"), (n) => n.dataset.surface);
   function Jx(n, e) {
@@ -12691,7 +12691,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     return l.push({ x: e.x, z: e.z }), l;
   }
   function Sy(n, e, t, i) {
-    let s = { team: n, id: t, human: e, startIndex: i, slot: 0, name: e === 1 ? "Player 1" : e === 2 ? "Player 2" : gy[t], kills: 0, deaths: 0, shots: 0, hits: 0, streak: 0, best: 0, headshots: 0, kit: e ? Ie.kit : i % 3, model: ip(n), x: 0, z: 0, hp: 0 };
+    let s = { team: n, id: t, human: e, startIndex: i, slot: 0, modelTeam:n, name: e === 1 ? "Player 1" : e === 2 ? "Player 2" : gy[t], kills: 0, deaths: 0, shots: 0, hits: 0, streak: 0, best: 0, headshots: 0, kit: e ? Ie.kit : i % 3, model: ip(n), x: 0, z: 0, hp: 0 };
     return Ke.push(s), s;
   }
   function cp(n, e = false) {
@@ -12846,7 +12846,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     e += District.award(n, Oi === n.team);
     return rn.xp += e, rn.rounds++, rn.wins += Oi === n.team ? 1 : 0, rn.kills += n.kills, rn.deaths += n.deaths, rn.hits += n.hits, rn.shots += n.shots, rn.best = Math.max(rn.best, n.best), rn.history.unshift({ day: (/* @__PURE__ */ new Date()).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }), result: Oi === -1 ? "Draw" : Oi === n.team ? "Win" : "Loss", score: District.displayScore(n,District.individual()?0:n.team) + " \u2013 " + District.displayScore(n,District.individual()?1:1-n.team), kills: n.kills, deaths: n.deaths, xp: e }), rn.history.length = Math.min(12, rn.history.length), eo(), e;
   }
-  var fs, Bi, _i = "", to = [], zi = null, fp = 0, Zs = 0, li = null, Iy = 0, Js = 0, tr = () => Ie.mode === "lan" && _i === "join", jr = () => Ie.mode === "lan" && _i === "host", Zr = () => District.connected(), Va = "x y z yaw pitch hp vx vy vz ground crouch move bob lean flash kick sprint zoom reload kit swap inspect safe hit hitType hurt hurtAngle badge badgeTime killer respawn land kicker lastFire lastHit kills deaths shots hits streak best headshots ammo spread slot slots team gear tokens points assists travel slide blind slow hack tagged down action holding maxHp meleeOnly prop".split(" ");
+  var _i = "", to = [], zi = null, fp = 0, Zs = 0, li = null, Iy = 0, Js = 0, tr = () => Ie.mode === "lan" && _i === "join", jr = () => Ie.mode === "lan" && _i === "host", Zr = () => District.connected(), Va = "x y z yaw pitch hp vx vy vz ground crouch move bob lean flash kick sprint zoom reload kit swap inspect safe hit hitType hurt hurtAngle badge badgeTime killer respawn land kicker lastFire lastHit kills deaths shots hits streak best headshots ammo spread slot slots team gear tokens points assists travel slide blind slow hack tagged down action holding maxHp meleeOnly prop".split(" ");
   function Jr(packet) { District.send(packet); }
   function no() { _i = ""; zi = li = null; to = []; Ie.mode = "solo"; District.disconnect(); Fi(); }
   function dp() { if (Je !== "menu") Tu(false); no(); us("Party disconnected"); }
@@ -12896,6 +12896,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
           typeof h == typeof i[c] && typeof h != "object" && (i[c] = h), ["ammo","slots","gear","tokens"].includes(c) && Array.isArray(h) && h.every(Number.isFinite) && (i[c] = h);
         }
         r && a.hp > 0 && i.hp > 0 && (i.yaw = a.yaw, i.pitch = a.pitch, !e && Dt(i, a) < 1 && (i.x = qt(i.x, a.x, 0.65), i.z = qt(i.z, a.z, 0.65), i.y = qt(i.y, a.y, 0.55), Cc(i))), o === 0 && i.reload > 0 && xn("reload", i), o > 0 && i.reload === 0 && xn("ready", i);
+        if(District.modeIs(12) && i.team!==i.modelTeam)District.role(i);
         if (r && a.hp > 0 && !i.hp) District.beginReplay(Ke.find(q=>q.name===i.killer));
       }
     }
@@ -13185,7 +13186,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   function js() {
     hi = Math.max(1, innerWidth), ui = Math.max(1, innerHeight);
-    let n = Ge.quality === "Ultra" ? 2 : Ge.quality === "High" ? 1.45 : 1.23, e = Math.min(devicePixelRatio || 1, n, Math.sqrt((Ge.quality === "Ultra" ? 8294400 : 8294400) / (hi * ui))), t = Ge.quality === "Auto" ? Hr : Ge.quality === "Performance" ? 0.72 : 1;
+    let n = Ge.quality === "Ultra" || Ge.quality === "Auto" && hi * ui * devicePixelRatio ** 2 >= 6500000 && !Yd ? 2 : Ge.quality === "High" ? 1.45 : 1.23, e = Math.min(devicePixelRatio || 1, n, Math.sqrt(8294400 / (hi * ui))), t = Ge.quality === "Auto" ? Hr : Ge.quality === "Performance" ? 0.72 : 1;
     if (Cn) {
       let s = Math.min(1, (Ge.quality === "Ultra" ? 1344 : Ge.quality === "High" ? 1120 : Ge.quality === "Performance" ? 640 : 864) / hi, 760 / ui);
       gt.width = 2 * Math.ceil(hi * s / 2), gt.height = 2 * Math.ceil(ui * s / 2);
@@ -13275,7 +13276,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       n.badgeTime > 0.01 && (fe.globalAlpha = Le(n.badgeTime * 4), oi(), vt(n.badge, l, c + 88, 21, "#ffda7b", "center"), oi(false), fe.globalAlpha = 1), n.reload > 0 && (mt(l - 60, c + 55, 120, 4, "#0b171cc4"), mt(l - 60, c + 55, 120 * (1 - n.reload / jt[n.kit].refill), 4, "#ffd267"), oi(), vt("RELOADING", l, c + 42, 13, "white", "center", An), oi(false)), n.safe > 0.1 && (oi(), vt("SPAWN SHIELD", l, o - 48, 13, "#e6fcff", "center", An), oi(false));
     }
     let m = g ? 53 : 69;
-    Wy(n, m + 23, m + 23, m);
+    if(!District.blockedRadar(n)) Wy(n, m + 23, m + 23, m);else{_c(m+23,m+23,m,os);vt("OFFLINE",m+23,m+23,15,"#ffae7b","center",An);}
     let d = rt.length > 1, w = m + 23;
     mt(w - m, m * 2 + 31, 2 * m, 24, os, 3), vt(d ? "P" + n.human + "  /  " + ja[n.team] : Math.abs(n.z) > 17 ? n.z > 0 ? "NORTH DOCK" : "SOUTH DOCK" : Math.abs(n.x) > 11 ? n.x < 0 ? "WEST LANE" : "EAST LANE" : n.x < -5 ? "BAY A" : n.x > 5 ? "BAY B" : "MID YARD", w, m * 2 + 43, 12, h, "center", An), mt(l - 127, 19, 254, 53, os, 4);
     for (let v of [0, 1]) {
@@ -13313,7 +13314,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     let g = Ge.motion * 0.01, _ = n.move * (1 - n.zoom) * g, m = n.hp > 0 ? 0 : Le((2.25 - n.respawn) * 2.2);
     Et.position.set(n.x, Jn(n) + 0.029 * _ * Math.cos(2 * n.bob) - 0.06 * n.land * g - m * 0.84, n.z), Et.rotation.set(n.pitch + n.kicker + n.flinch * 0.011 * g, -n.yaw, 46e-4 * Math.cos(n.bob) * _ - n.lean * 9e-3 * g + m * 0.08, "YXZ"), pu.position.copy(Et.position);
     for (let d of Ke) d.model.base.visible = d !== n && Dt(n, d) > 0.42;
-    Pt.render(_n, Et), n.hp > 0 && !n.prop && !n.meleeOnly && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za)), Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
+    Pt.render(_n, Et), n.hp > 0 && !n.prop && !n.meleeOnly && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za), District.clearPaint()), Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
   }
   function Kr(n) { District.render(n, drawView); }
   function drawView(n) {
@@ -13791,6 +13792,7 @@ function start(){
   scans:[0,0],black:[0,0],jam:[0,0],emp:[0,0],next:1,until:0,text:'',end:integer(Ie.minutes,1,10,5)*60,force:null,champ:null,
   nuke:null,gate:0,rotation:0,nextRotate:30,gunOrder:[0,15,27,43,52,62,37,7,44,30]}
  if(modeIs(2)){match.end=90;Ie.target=3}
+ if(modeIs(7))match.attack=0
  if(modeIs(6))Ie.target=3
  if(modeIs(8))Ie.target=1
  if(modeIs(7))Ie.target=2
@@ -13800,7 +13802,7 @@ function start(){
  if(modeIs(16,19))Ie.size=1
  if(modeIs(17))Ie.size=2
  if(individual()||modeIs(16,19))Ie.together=false
- if(modeIs(19))match.end=90
+ if(modeIs(19)){match.end=90;Ie.target=10}
  if(modeIs(18))match.end=100
  er=match.end;replay=null;historyFrames=[]
  J('stageName').textContent=maps[map]+'  /  '+modes[mode]
@@ -13820,6 +13822,10 @@ function ready(){
 }
 function role(p){
  p.meleeOnly=modeIs(12)&&p.team===1
+ if(modeIs(12)&&p.team!==p.modelTeam){
+  _n.remove(p.model.base);p.model.flash.material.dispose()
+  p.model=ip(p.team);p.modelTeam=p.team
+ }
  p.prop=modeIs(18)&&p.team===1
  if(p.prop&&!p.box){
   const box=p.box=xt(p.model.base)
@@ -13840,11 +13846,11 @@ function equip(p,cl){
  if(modeIs(13))p.slots=[match.gunOrder[Math.min(9,p.kills)]]
  if(modeIs(14))p.slots=[40]
  p.kit=p.slots[0];p.gear=modeIs(13,14,18,19)?[0,0]:[1,1]
- for(const id of p.slots)p.ammo[id]=capacity(p,id)
+ for(const id of p.slots)p.ammo[id]=modeIs(14)?1:capacity(p,id)
  p.maxHp=has(p,14)?120:100;p.reload=0;p.swap=0
 }
 function spawn(p,initial){
- const home=spot(p.x,p.z)
+ const home=yy(p.x,p.z,.325)?coords(p):spot(p.x,p.z)
  Object.assign(p,home)
  if(p.beacon&&!initial){Object.assign(p,p.beacon);p.beacon=null}
  const bot=baseClass(p.id%10)
@@ -13899,6 +13905,7 @@ function resetRound(){
 }
 function objectiveStep(dt){
  const m=match,alive=living(),z=m.zones,tick=Vt>=m.next
+ if(m.nuke){if(Vt>=m.nuke.time){m.force=m.nuke.team;m.champ=m.nuke.by}return}
  if(tick)m.next=Vt+1
  if(modeIs(3,4,5,10,15)){
   if(modeIs(4,5)&&Vt>=m.nextRotate){
@@ -14116,9 +14123,9 @@ function damage(p,q,amount,head=false,by='hit'){
  if(own(q))beginReplay(p)
  if(modeIs(12)&&q.team===0){q.team=1;role(q)}
  if(modeIs(13)){p.slots[0]=p.kit=match.gunOrder[Math.min(9,p.kills)];p.ammo[p.kit]=catalog[p.kit].mag;p.reload=0;p.swap=.28}
- if(modeIs(14))p.ammo[p.kit]++
+ if(modeIs(14))p.ammo[p.kit]=1
 }
-function visual(q,r=3){match.fx.push({...coords(q),y:q.y??.75,r,time:Vt});if(own(rt[0])&&Dt(rt[0],q)<12)xn('impact',rt[0],.85)}
+function visual(q,r=3){match.fx.push({...coords(q),y:q.y??.75,r,time:Vt});if(rt[0]&&Dt(rt[0],q)<12)xn('impact',rt[0],.85)}
 function burst(p,q,r,strength,by='area'){
  visual(q,r)
  for(const t of Ke)if(enemy(p,t)&&t.hp>0&&Dt(q,t)<r)damage(p,t,strength*(1-.52*Dt(q,t)/r),false,by)
@@ -14140,7 +14147,7 @@ function impact(p,origin,dir,hit,target,head){
  }
  const gun=catalog[p.kit]
  if(gun.type===7){burst(p,hit,3.3,108);if(target)p.hits++;return}
- if(target)damage(p,target,gun.dmg*(head?1.93:1)*(has(p,8)?1.09:1)*(gun.type===6?Le(1.35-Dt(p,target)/32,.48,1.35):1),head)
+ if(target)damage(p,target,(modeIs(14)?175:gun.dmg)*(head?1.93:1)*(has(p,8)?1.09:1)*(gun.type===6?Le(1.35-Dt(p,target)/32,.48,1.35):1),head)
 }
 function aimAt(p,length=14){
  const eye=ki(p),dir=Xd(p.yaw,Math.min(p.pitch,.4))
@@ -14154,7 +14161,7 @@ function throwItem(p,slot){
  const id=p.load.gear[slot]+slot*10
  const detonate=match.areas.find(a=>a.kind==='remote'&&a.by===p.id)
  if(id===4&&detonate){burst(p,detonate,4.2,125);detonate.until=0;return}
- if(!p.gear[slot]||p.toolDelay>Vt||p.down)return
+ if(!p.gear[slot]||p.toolDelay>Vt||p.down||p.meleeOnly)return
  p.gear[slot]--;p.toolDelay=Vt+(has(p,16)?.26:.45);p.swap=.24
  if(own(p))note('Equipment')
  const q=aimAt(p,[5,8,17,18].includes(id)?1.5:id===2?23:12)
@@ -14238,11 +14245,8 @@ function action(p,input){
   const target=Ke.filter(q=>q.hp>0&&enemy(p,q)&&Dt(p,q)<(has(p,18)?2.65:1.82)&&Math.abs(mi(Math.atan2(q.x-p.x,p.z-q.z)-p.yaw))<.98&&qr(ki(p),ki(q))).sort((a,b)=>Dt(p,a)-Dt(p,b))[0]
   if(target)damage(p,target,139,false,'knife')
  }
- if(!p.human){
-  if(modeIs(14)&&p.ammo[p.kit]===0)input.knife=true
-  return
- }
- if(input.pickup&&!p.action){const d=nearest(p);if(d)equipDrop(p,d)}
+ if(!p.human)return
+ if(input.pickup&&!p.action&&!modeIs(13,14,18,19)){const d=nearest(p);if(d)equipDrop(p,d)}
  if(input.lethal)throwItem(p,0)
  if(input.tactical)throwItem(p,1)
  if(input.rotate&&has(p,6)&&!p.changed&&!modeIs(13,14)){
@@ -14297,6 +14301,116 @@ function processEffects(dt){
  m.areas=m.areas.filter(a=>a.until>Vt)
 }
 
+// Cosmetic shells sit on the supplied animated rigs. All units are scene coordinates.
+// Cache only a few active combinations so visiting every loadout cannot retain a full arsenal of geometry.
+const wardrobe=new Map()
+function shell(p){
+ const gun=catalog[p.kit],type=gun.type,i=p.kit%10
+ const g=xt(null),v=palette[(p.kit*3+1)%20],trim=Wa(v),dark=_u(0x323c3e),edge=xu(0xa3a8a2)
+ const wood=ze('_wood',0x965733),canvas=tu(0x83734d),black=ru(0x202527)
+ const length=[.57,.43,.67,.79,.29,.36,.74,.68][type]+(i%4)*.017
+ const small=type===4||type===5
+ if(small){
+  const height=gun.sight
+  const finish=[dark,edge,Wa(0x4a4944),_u(0x81817b),_u(0x403f39)][i%5]
+  F(g,black,0,-.045,.001,.08,.137,.095,.015,0,-.19)
+  F(g,finish,0,.011,.006,.086,.048,.16,.012)
+  F(g,finish,0,.053,.038-length*.5,.067,.062,length,.009)
+  for(const dir of [-1,1]){
+   F(g,dark,.029*dir,.081,.025,.017,.034,.035,.005)
+   Mn(g,ze('_glow'),.023*dir,.093,.044,.003,.003,.002)
+   for(let j=0;j<7+i%4;j++)F(g,black,.034*dir,.056,-j*.009,.003,.035,.003,.001,0,.15)
+   F(g,trim,.039*dir,-.033,.001,.007,.09,.071,.003,0,-.18)
+   for(let j=0;j<4;j++)F(g,black,.043*dir,-.01-j*.012,.002,.004,.004,.051,.001)
+  }
+  F(g,dark,0,.092,.06-length,.009,.024,.018,.002)
+  Mn(g,cu,0,height-.005,.073-length,.003,.003,.002)
+  F(g,dark,0,.024,.014-length*.58,.061,.013,length*.55,.004)
+  if(type===5){
+   F(g,black,0,-.027,-.154,.083,.127,.071,.012)
+   for(let j=0;j<9;j++)F(g,dark,0,-.065+j*.01,-.154,.086,.005,.077,.002)
+   for(const dir of [-1,1])F(g,dark,dir*.035,.026,-.145,.014,.056,.153,.003)
+  }
+  if([1,3,7].includes(i)&&type===4)On(g,edge,0,.029,-.085,.053,.084)
+  // Extend the glove towards the body of the short prop.
+  Mn(g,black,0,-.085,.045,.063,.07,.1,.08,.27)
+  for(let j=0;j<4;j++)Mn(g,tu(0x565342),.021,-.042-j*.022,.005,.048,.016,.059,.12,0,-.12)
+ }
+ if(type===2){
+  F(g,Wa(0x5c6150),-.036,-.118,-.089,.172,.154,.174,.019)
+  for(const z of [-.138,-.05])F(g,canvas,-.038,-.116,z,.179,.159,.017,.006)
+  for(let j=0;j<9;j++)F(g,edge,-.056-j*.006,.013-j*.009,-.084,.011,.011,.071,.003)
+  for(const dir of [-1,1])Qs(g,dark,[dir*.03,.004,-.36],[dir*.046,-.029,-.64],.012,12)
+  F(g,trim,0,.047,.017,.098,.026,.11,.008)
+ }
+ if(type===6){
+  On(g,dark,0,-.035,-.43,.023,.38)
+  On(g,wood,0,-.019,-.283,.06,.175)
+  for(let j=0;j<8+i%3;j++)Dd(g,0,-.019,-.21-j*.014,.059,.0035,black)
+  F(g,wood,0,.005,.107,.091,.086,.122,.021)
+  if(i===3||i===5)On(g,dark,.044,.008,-.381,.022,.461)
+ }
+ if(type===7){
+  On(g,Wa(0x545d40),0,-.021,-.161,.09,.74)
+  for(let j=0;j<5;j++)Dd(g,0,-.021,.192-j*.173,.091,.008,black)
+  for(const d of [-1,1])F(g,dark,d*.087,-.01,-.123,.018,.041,.324,.006)
+  On(g,black,0,-.021,.18,.091,.093)
+  Dd(g,0,-.021,.23,.083,.012,dark)
+  F(g,trim,0,.071,-.125,.049,.01,.068,.004)
+ }
+ if([0,1,3].includes(type)&&![0,15,30].includes(p.kit)){
+  const finish=[trim,dark,wood,black,canvas][i%5]
+  for(const d of [-1,1]){
+   F(g,finish,d*.044,.004,-.021,.009,.056,.112+i*.005,.004)
+   for(let j=0;j<4+i%5;j++)F(g,dark,d*.049,.01,-.07+j*.014,.003,.025,.006,.001,0,.21)
+  }
+  if(i%2===0)for(let j=0;j<5;j++)Dd(g,0,0,gun.tip+.012+j*.009,.0315,.003,edge)
+  if(i===3&&type===1){
+   F(g,Wa(0x4c5144),0,.046,-.092,.122,.035,.305,.011)
+   for(let j=0;j<14;j++)F(g,black,0,.054,.04-j*.019,.124,.011,.004,.002)
+  }
+  if(type===3&&i%3)for(let j=0;j<6;j++)Dd(g,0,gun.sight,-.121+j*.015,.052,.004,finish)
+ }
+ if(part(p,9)){
+  On(g,black,0,0,gun.tip-.066,.032,.173)
+  for(let j=0;j<6;j++)Dd(g,0,0,gun.tip-.115+j*.019,.032,.002,dark)
+ }
+ if(part(p,5)&&!small)F(g,dark,0,-.232,-.106,.076,.056,.11,.007)
+ if(part(p,1)||part(p,2)||part(p,15)||part(p,4)){
+  const t=gun.sight,r=part(p,4)?.032:.045
+  for(const z of [-.072,-.095])Dd(g,0,t,z,r,.004,dark)
+  for(const d of [-1,1])F(g,dark,d*r,t-.017,-.083,.009,.055,.025,.003)
+ }
+ if(part(p,3)&&type!==3)for(let j=0;j<8;j++)Dd(g,0,gun.sight,.025-j*.021,.046,.008,dark)
+ yu(g)
+ return g
+}
+function dress(p,rig){
+ const gun=catalog[p.kit],type=gun.type
+ const id=[p.kit,...(p.slot?[p.load.parts[2]]:p.load.parts.slice(0,2))].join('-')
+ if(rig.outfit===id)return
+ rig.outfit=id
+ if(rig.cover)rig.root.remove(rig.cover)
+ if(!wardrobe.has(id)){
+  if(wardrobe.size>=8){
+   const key=wardrobe.keys().next().value,old=wardrobe.get(key)
+   old.removeFromParent();old.children.forEach(c=>c.geometry.dispose());wardrobe.delete(key)
+   for(const other of $a)if(other.cover===old)other.outfit=null
+  }
+  wardrobe.set(id,shell(p))
+ }
+ rig.cover=wardrobe.get(id);rig.root.add(rig.cover)
+ const short=type===4||type===5
+ rig.root.children[0].visible=!short
+ rig.mag.visible=!short&&type!==6&&type!==7
+ rig.bolt.visible=!short
+ rig.flash.position.z=short?-.26:gun.tip-.025
+ rig.left.scale.z=short?.61:1
+}
+function clearPaint(){
+ if(!Cn){vc.value=It.coat;qd.value=0;mu._cloth.color.set(0xffffff)}
+}
+
 // A replay contains poses only. Temporarily present the recorded world without advancing its simulation.
 const poseKeys='x y z yaw pitch kick kicker lean ground crouch move bob flash sprint zoom reload kit slot swap inspect land flinch hp respawn swayX swayY'.split(' ')
 const pose=p=>Object.fromEntries(poseKeys.map(k=>[k,p[k]]))
@@ -14349,12 +14463,13 @@ function texture(id){
  paintCache.set(id,tex);return tex
 }
 function look(p,rig){
+ dress(p,rig)
  const type=catalog[p.kit].type
  const trim=[16,17,18,19].find(i=>part(p,i))
  const id=p.load.camo[p.slot]||(trim?[24,26,5,25][trim-16]:0)
  vc.value=texture(id);qd.value=id?1:0
  mu._cloth.color.set(p.load.skin?palette[p.load.skin]:0xffffff)
- const length=[1,1,1.085,1,.71,.79,.94,1.04][type]
+ const length=[1,1,1.085,1,1,1,.94,1.04][type]
  rig.root.scale.set(1,1,length+(p.kit%10)*.002)
  rig.root.position.y-=p.slide*.088
 }
@@ -14644,7 +14759,7 @@ function mount(){
 // Same-origin multiplayer. Static hosting and the standalone build use local saves and bot matches.
 let account='',partner='',remoteKit=baseClass(1),otherClass=baseClass(2),looking=false
 let service=false,statusInfo={},stream,roomId='',syncTimeout,offlineProfile,posted=Promise.resolve(),sequence=0,lastPacket=-1
-let available=false
+let available=false,hasLoggedOut=false
 const edges=['inspect','knife','pickup','lethal','tactical','rotate','call0','call1','call2','bonus']
 function clearEdges(cmd){for(const k of edges)cmd[k]=false}
 async function api(action,body){
@@ -14748,12 +14863,12 @@ function enterAccount(data){
  if(Array.isArray(stats.history))rn.history=stats.history.slice(0,12).map(h=>Object.fromEntries(['day','result','score','kills','deaths','xp'].map(k=>[k,escaped(h[k]??'').slice(0,30)])))
  updateStatus(data.status)
  stream?.close();stream=new EventSource('./api/events')
- stream.onopen=()=>{available=true}
+ hasLoggedOut=false;stream.onopen=()=>{available=true}
  stream.onmessage=e=>{try{receive(JSON.parse(e.data))}catch{us('Skipping invalid party update')}}
- stream.onerror=()=>{available=false;if(roomId){disconnect();if(Je!=='menu')Tu(false)}us('Reconnecting to Yardline…')}
+ stream.onerror=()=>{if(hasLoggedOut)return;available=false;if(roomId){disconnect();if(Je!=='menu')Tu(false)}us('Reconnecting to Yardline…')}
 }
 async function connect(){
- if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('.github.io'))return
+ if(!document.querySelector('meta[name=yardline-server]'))return
  try{
   const data=await api('status')
   if(data.service!=='yardline')return
@@ -14794,13 +14909,14 @@ async function onlineAction(action,user){
    enterAccount(data);social();return
   }
   if(action==='logout'){
-   clearTimeout(syncTimeout);await persist();stream?.close();await api(action,{})
+   clearTimeout(syncTimeout);await persist();hasLoggedOut=true;stream?.close();await api(action,{})
    account='';available=false;disconnect();statusInfo={}
    if(offlineProfile){book=offlineProfile.book;rn=offlineProfile.profile;offlineProfile=null}
    refresh();social();return
   }
   if(action==='request')user=J('friendName').value.trim()
   if(action==='queue'&&!available)throw Error('Connecting. Try again in a moment.')
+  if(action==='queue'&&book.mode===19)throw Error('Parkour Trials is a solo event. Select a multiplayer mode.')
   const data=await api(action,{user,mode:book.mode})
   if(action==='request'&&J('friendName'))J('friendName').value=''
   if(data.status)updateStatus(data.status)
@@ -14825,9 +14941,9 @@ function obscured(p,q){
  }
  return false
 }
-return {catalog,defaults,has,pro,part,capacity,modeIs,individual,enemy,goal,award,ready,spawn,leave,start,moving,action,commands,damage,radar,impact,spreadScale,zoomFov,
+return {catalog,defaults,has,pro,part,capacity,modeIs,role,individual,enemy,blockedRadar:p=>p.hack>Vt||match.emp[p.team]>Vt||match.jam[p.team]>Vt,goal,award,ready,spawn,leave,start,moving,action,commands,damage,radar,impact,spreadScale,zoomFov,
  mapId:()=>built,environment,finished,winner,step,canRespawn,displayScore,limit,stat:(p,key)=>{if(own(p))note(key)},drawCrate,obscured,
- overlay,render,look,mapName:()=>maps[match.map].toUpperCase(),modeName:()=>modes[match.mode].toUpperCase(),
+ overlay,render,look,clearPaint,mapName:()=>maps[match.map].toUpperCase(),modeName:()=>modes[match.mode].toUpperCase(),
  refresh,level,launch,mount,career,summary,binding,reset:()=>{book=cleanSave();save();refresh()},
  connected:()=>!!partner,send,world,applyWorld,beginReplay,clearEdges,disconnect,social,online:()=>!!account,scheduleSync}
 

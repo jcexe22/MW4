@@ -94,6 +94,7 @@ const server=http.createServer(async(req,res)=>{
    const file=path.join(root,name)
    if(!fs.existsSync(file))return fail('Missing',404)
    res.writeHead(200,{'Content-Type':mime[path.extname(name)],'Cache-Control':name.startsWith('assets/')?'public, max-age=3600':'no-cache'})
+   if(name==='index.html')return res.end(fs.readFileSync(file,'utf8').replace('<head>','<head><meta name="yardline-server" content="1">'))
    fs.createReadStream(file).pipe(res);return
   }
   if(req.headers.origin&&req.headers.origin!==(process.env.PUBLIC_ORIGIN||((secure?'https':'http')+'://'+req.headers.host)))return fail('Origin mismatch',403)

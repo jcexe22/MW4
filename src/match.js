@@ -23,6 +23,7 @@ function start(){
   scans:[0,0],black:[0,0],jam:[0,0],emp:[0,0],next:1,until:0,text:'',end:integer(Ie.minutes,1,10,5)*60,force:null,champ:null,
   nuke:null,gate:0,rotation:0,nextRotate:30,gunOrder:[0,15,27,43,52,62,37,7,44,30]}
  if(modeIs(2)){match.end=90;Ie.target=3}
+ if(modeIs(7))match.attack=0
  if(modeIs(6))Ie.target=3
  if(modeIs(8))Ie.target=1
  if(modeIs(7))Ie.target=2
@@ -32,7 +33,7 @@ function start(){
  if(modeIs(16,19))Ie.size=1
  if(modeIs(17))Ie.size=2
  if(individual()||modeIs(16,19))Ie.together=false
- if(modeIs(19))match.end=90
+ if(modeIs(19)){match.end=90;Ie.target=10}
  if(modeIs(18))match.end=100
  er=match.end;replay=null;historyFrames=[]
  J('stageName').textContent=maps[map]+'  /  '+modes[mode]
@@ -52,6 +53,10 @@ function ready(){
 }
 function role(p){
  p.meleeOnly=modeIs(12)&&p.team===1
+ if(modeIs(12)&&p.team!==p.modelTeam){
+  _n.remove(p.model.base);p.model.flash.material.dispose()
+  p.model=ip(p.team);p.modelTeam=p.team
+ }
  p.prop=modeIs(18)&&p.team===1
  if(p.prop&&!p.box){
   const box=p.box=xt(p.model.base)
@@ -72,11 +77,11 @@ function equip(p,cl){
  if(modeIs(13))p.slots=[match.gunOrder[Math.min(9,p.kills)]]
  if(modeIs(14))p.slots=[40]
  p.kit=p.slots[0];p.gear=modeIs(13,14,18,19)?[0,0]:[1,1]
- for(const id of p.slots)p.ammo[id]=capacity(p,id)
+ for(const id of p.slots)p.ammo[id]=modeIs(14)?1:capacity(p,id)
  p.maxHp=has(p,14)?120:100;p.reload=0;p.swap=0
 }
 function spawn(p,initial){
- const home=spot(p.x,p.z)
+ const home=yy(p.x,p.z,.325)?coords(p):spot(p.x,p.z)
  Object.assign(p,home)
  if(p.beacon&&!initial){Object.assign(p,p.beacon);p.beacon=null}
  const bot=baseClass(p.id%10)
@@ -131,6 +136,7 @@ function resetRound(){
 }
 function objectiveStep(dt){
  const m=match,alive=living(),z=m.zones,tick=Vt>=m.next
+ if(m.nuke){if(Vt>=m.nuke.time){m.force=m.nuke.team;m.champ=m.nuke.by}return}
  if(tick)m.next=Vt+1
  if(modeIs(3,4,5,10,15)){
   if(modeIs(4,5)&&Vt>=m.nextRotate){

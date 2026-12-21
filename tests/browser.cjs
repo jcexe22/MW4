@@ -73,6 +73,58 @@ async function run(){
    Tu(false);return [armed,score,round]
   })()`)
   assert.deepEqual(snd,[true,1,2])
+  const features=await run(`(()=>{
+   const results=[]
+   function test(condition,label){if(!condition)throw Error(label);results.push(label)}
+   function matchFor(mode){
+    if(Ke.length)Tu(false)
+    book.mode=mode;book.map=0;setup.size=1;book.classes[0]=baseClass(0);book.active=0;launch();zn=0
+    for(const q of Ke)q.safe=0
+    return [Ke[0],Ke[1]]
+   }
+   let [p,q]=matchFor(0)
+   const input={x:0,z:0,yaw:0,pitch:0,kit:72}
+   Ey(p,input,1/120)
+   test(p.kit===0,'unowned slot rejected')
+   Ey(p,{...input,kit:40},1/120)
+   test(p.kit===40&&p.slot===1,'secondary swap')
+   const d={kit:61,ammo:4,...coords(p),expire:Vt+1}
+   equipDrop(p,d)
+   test(p.slots.length===2&&p.kit===61&&d.kit===40,'pickup exchanges weapon')
+   p.sprint=1;Vt=2;up(p,{...input,z:1,crouch:true},1/120)
+   test(p.slide>0,'slide')
+   p.ground=true;p.jumpLatch=true
+   up(p,{...input,jump:true,hop:true},1/120)
+   test(!p.ground&&p.vy>0,'auto hop')
+   for(let i=0;i<25;i++){
+    q.safe=0;damage(p,q,500,true);cp(q,true);q.safe=0
+   }
+   test(p.tokens.join(',')==='0,3,24','three streaks earned')
+   activate(p,24);Vt+=5.1;step(.01)
+   test(Je==='end'&&Oi===p.team,'nuke victory')
+   ;[p,q]=matchFor(6)
+   Object.assign(p,coords(match.flags[1]));objectiveStep(.01)
+   Object.assign(p,coords(match.zones[0]));objectiveStep(.01)
+   test(an[0]===1,'flag capture')
+   ;[p,q]=matchFor(3)
+   Object.assign(p,coords(match.zones[1]));Vt=3;objectiveStep(3)
+   test(match.zones[1].owner===0&&an[0]===1,'zone capture')
+   ;[p,q]=matchFor(2)
+   Object.assign(p,coords(match.zones[0]));p.use=true;objectiveStep(2.1)
+   Object.assign(q,coords(match.zones[0]));q.use=true;objectiveStep(3.1)
+   test(an[1]===1&&!match.bomb,'disarm')
+   ;[p,q]=matchFor(9)
+   damage(p,q,500,true);Object.assign(p,coords(q));processEffects(.01)
+   test(an[0]===1,'tag confirmed')
+   ;[p,q]=matchFor(12)
+   damage(q,p,200,false,'knife');objectiveStep(.1)
+   test(match.force===1,'infection conversion')
+   ;[p,q]=matchFor(19)
+   for(const z of match.zones){Object.assign(p,coords(z));objectiveStep(.1)}
+   test(match.force===0&&match.gate===10,'trial completion')
+   Tu(false);return results
+  })()`)
+  console.log(features.join(', '))
   assert.deepEqual(errors,[])
   console.log('All '+results.length+' map/mode pairs, class persistence, killcam, streaks, equipment, score, restart and S&D passed.')
  }finally{if(b)await b.close();site.closeAllConnections();site.close()}

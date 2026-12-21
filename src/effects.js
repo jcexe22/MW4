@@ -87,9 +87,9 @@ function damage(p,q,amount,head=false,by='hit'){
  if(own(q))beginReplay(p)
  if(modeIs(12)&&q.team===0){q.team=1;role(q)}
  if(modeIs(13)){p.slots[0]=p.kit=match.gunOrder[Math.min(9,p.kills)];p.ammo[p.kit]=catalog[p.kit].mag;p.reload=0;p.swap=.28}
- if(modeIs(14))p.ammo[p.kit]++
+ if(modeIs(14))p.ammo[p.kit]=1
 }
-function visual(q,r=3){match.fx.push({...coords(q),y:q.y??.75,r,time:Vt});if(own(rt[0])&&Dt(rt[0],q)<12)xn('impact',rt[0],.85)}
+function visual(q,r=3){match.fx.push({...coords(q),y:q.y??.75,r,time:Vt});if(rt[0]&&Dt(rt[0],q)<12)xn('impact',rt[0],.85)}
 function burst(p,q,r,strength,by='area'){
  visual(q,r)
  for(const t of Ke)if(enemy(p,t)&&t.hp>0&&Dt(q,t)<r)damage(p,t,strength*(1-.52*Dt(q,t)/r),false,by)
@@ -111,7 +111,7 @@ function impact(p,origin,dir,hit,target,head){
  }
  const gun=catalog[p.kit]
  if(gun.type===7){burst(p,hit,3.3,108);if(target)p.hits++;return}
- if(target)damage(p,target,gun.dmg*(head?1.93:1)*(has(p,8)?1.09:1)*(gun.type===6?Le(1.35-Dt(p,target)/32,.48,1.35):1),head)
+ if(target)damage(p,target,(modeIs(14)?175:gun.dmg)*(head?1.93:1)*(has(p,8)?1.09:1)*(gun.type===6?Le(1.35-Dt(p,target)/32,.48,1.35):1),head)
 }
 function aimAt(p,length=14){
  const eye=ki(p),dir=Xd(p.yaw,Math.min(p.pitch,.4))
@@ -125,7 +125,7 @@ function throwItem(p,slot){
  const id=p.load.gear[slot]+slot*10
  const detonate=match.areas.find(a=>a.kind==='remote'&&a.by===p.id)
  if(id===4&&detonate){burst(p,detonate,4.2,125);detonate.until=0;return}
- if(!p.gear[slot]||p.toolDelay>Vt||p.down)return
+ if(!p.gear[slot]||p.toolDelay>Vt||p.down||p.meleeOnly)return
  p.gear[slot]--;p.toolDelay=Vt+(has(p,16)?.26:.45);p.swap=.24
  if(own(p))note('Equipment')
  const q=aimAt(p,[5,8,17,18].includes(id)?1.5:id===2?23:12)
@@ -209,11 +209,8 @@ function action(p,input){
   const target=Ke.filter(q=>q.hp>0&&enemy(p,q)&&Dt(p,q)<(has(p,18)?2.65:1.82)&&Math.abs(mi(Math.atan2(q.x-p.x,p.z-q.z)-p.yaw))<.98&&qr(ki(p),ki(q))).sort((a,b)=>Dt(p,a)-Dt(p,b))[0]
   if(target)damage(p,target,139,false,'knife')
  }
- if(!p.human){
-  if(modeIs(14)&&p.ammo[p.kit]===0)input.knife=true
-  return
- }
- if(input.pickup&&!p.action){const d=nearest(p);if(d)equipDrop(p,d)}
+ if(!p.human)return
+ if(input.pickup&&!p.action&&!modeIs(13,14,18,19)){const d=nearest(p);if(d)equipDrop(p,d)}
  if(input.lethal)throwItem(p,0)
  if(input.tactical)throwItem(p,1)
  if(input.rotate&&has(p,6)&&!p.changed&&!modeIs(13,14)){

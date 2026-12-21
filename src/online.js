@@ -1,7 +1,7 @@
 // Same-origin multiplayer. Static hosting and the standalone build use local saves and bot matches.
 let account='',partner='',remoteKit=baseClass(1),otherClass=baseClass(2),looking=false
 let service=false,statusInfo={},stream,roomId='',syncTimeout,offlineProfile,posted=Promise.resolve(),sequence=0,lastPacket=-1
-let available=false
+let available=false,hasLoggedOut=false
 const edges=['inspect','knife','pickup','lethal','tactical','rotate','call0','call1','call2','bonus']
 function clearEdges(cmd){for(const k of edges)cmd[k]=false}
 async function api(action,body){
@@ -105,12 +105,12 @@ function enterAccount(data){
  if(Array.isArray(stats.history))rn.history=stats.history.slice(0,12).map(h=>Object.fromEntries(['day','result','score','kills','deaths','xp'].map(k=>[k,escaped(h[k]??'').slice(0,30)])))
  updateStatus(data.status)
  stream?.close();stream=new EventSource('./api/events')
- stream.onopen=()=>{available=true}
+ hasLoggedOut=false;stream.onopen=()=>{available=true}
  stream.onmessage=e=>{try{receive(JSON.parse(e.data))}catch{us('Skipping invalid party update')}}
- stream.onerror=()=>{available=false;if(roomId){disconnect();if(Je!=='menu')Tu(false)}us('Reconnecting to Yardline…')}
+ stream.onerror=()=>{if(hasLoggedOut)return;available=false;if(roomId){disconnect();if(Je!=='menu')Tu(false)}us('Reconnecting to Yardline…')}
 }
 async function connect(){
- if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('.github.io'))return
+ if(!document.querySelector('meta[name=yardline-server]'))return
  try{
   const data=await api('status')
   if(data.service!=='yardline')return
@@ -151,13 +151,14 @@ async function onlineAction(action,user){
    enterAccount(data);social();return
   }
   if(action==='logout'){
-   clearTimeout(syncTimeout);await persist();stream?.close();await api(action,{})
+   clearTimeout(syncTimeout);await persist();hasLoggedOut=true;stream?.close();await api(action,{})
    account='';available=false;disconnect();statusInfo={}
    if(offlineProfile){book=offlineProfile.book;rn=offlineProfile.profile;offlineProfile=null}
    refresh();social();return
   }
   if(action==='request')user=J('friendName').value.trim()
   if(action==='queue'&&!available)throw Error('Connecting. Try again in a moment.')
+  if(action==='queue'&&book.mode===19)throw Error('Parkour Trials is a solo event. Select a multiplayer mode.')
   const data=await api(action,{user,mode:book.mode})
   if(action==='request'&&J('friendName'))J('friendName').value=''
   if(data.status)updateStatus(data.status)

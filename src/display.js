@@ -50,12 +50,13 @@ function texture(id){
  paintCache.set(id,tex);return tex
 }
 function look(p,rig){
+ dress(p,rig)
  const type=catalog[p.kit].type
  const trim=[16,17,18,19].find(i=>part(p,i))
  const id=p.load.camo[p.slot]||(trim?[24,26,5,25][trim-16]:0)
  vc.value=texture(id);qd.value=id?1:0
  mu._cloth.color.set(p.load.skin?palette[p.load.skin]:0xffffff)
- const length=[1,1,1.085,1,.71,.79,.94,1.04][type]
+ const length=[1,1,1.085,1,1,1,.94,1.04][type]
  rig.root.scale.set(1,1,length+(p.kit%10)*.002)
  rig.root.position.y-=p.slide*.088
 }

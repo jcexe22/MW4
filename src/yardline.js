@@ -140,7 +140,7 @@ site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 si
     return i;
   };
   function Zd() {
-    return Cn || Ge.quality === "Performance" || Ge.quality === "Auto" && Yd ? 0 : Ge.quality === "Ultra" ? 3 : Ge.quality === "High" ? 2 : 1;
+    return Cn || Ge.quality === "Performance" || Ge.quality === "Auto" && Yd ? 0 : Ge.quality === "Ultra" || (Ge.quality === "Auto" && hi * ui * devicePixelRatio ** 2 >= 6500000) ? 3 : Ge.quality === "High" ? 2 : 1;
   }
   var Zx = Array.from(document.querySelectorAll("script[data-surface]"), (n) => n.dataset.surface);
   function Jx(n, e) {
@@ -793,7 +793,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     return l.push({ x: e.x, z: e.z }), l;
   }
   function Sy(n, e, t, i) {
-    let s = { team: n, id: t, human: e, startIndex: i, slot: 0, name: e === 1 ? "Player 1" : e === 2 ? "Player 2" : gy[t], kills: 0, deaths: 0, shots: 0, hits: 0, streak: 0, best: 0, headshots: 0, kit: e ? Ie.kit : i % 3, model: ip(n), x: 0, z: 0, hp: 0 };
+    let s = { team: n, id: t, human: e, startIndex: i, slot: 0, modelTeam:n, name: e === 1 ? "Player 1" : e === 2 ? "Player 2" : gy[t], kills: 0, deaths: 0, shots: 0, hits: 0, streak: 0, best: 0, headshots: 0, kit: e ? Ie.kit : i % 3, model: ip(n), x: 0, z: 0, hp: 0 };
     return Ke.push(s), s;
   }
   function cp(n, e = false) {
@@ -948,7 +948,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     e += District.award(n, Oi === n.team);
     return rn.xp += e, rn.rounds++, rn.wins += Oi === n.team ? 1 : 0, rn.kills += n.kills, rn.deaths += n.deaths, rn.hits += n.hits, rn.shots += n.shots, rn.best = Math.max(rn.best, n.best), rn.history.unshift({ day: (/* @__PURE__ */ new Date()).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }), result: Oi === -1 ? "Draw" : Oi === n.team ? "Win" : "Loss", score: District.displayScore(n,District.individual()?0:n.team) + " \u2013 " + District.displayScore(n,District.individual()?1:1-n.team), kills: n.kills, deaths: n.deaths, xp: e }), rn.history.length = Math.min(12, rn.history.length), eo(), e;
   }
-  var fs, Bi, _i = "", to = [], zi = null, fp = 0, Zs = 0, li = null, Iy = 0, Js = 0, tr = () => Ie.mode === "lan" && _i === "join", jr = () => Ie.mode === "lan" && _i === "host", Zr = () => District.connected(), Va = "x y z yaw pitch hp vx vy vz ground crouch move bob lean flash kick sprint zoom reload kit swap inspect safe hit hitType hurt hurtAngle badge badgeTime killer respawn land kicker lastFire lastHit kills deaths shots hits streak best headshots ammo spread slot slots team gear tokens points assists travel slide blind slow hack tagged down action holding maxHp meleeOnly prop".split(" ");
+  var _i = "", to = [], zi = null, fp = 0, Zs = 0, li = null, Iy = 0, Js = 0, tr = () => Ie.mode === "lan" && _i === "join", jr = () => Ie.mode === "lan" && _i === "host", Zr = () => District.connected(), Va = "x y z yaw pitch hp vx vy vz ground crouch move bob lean flash kick sprint zoom reload kit swap inspect safe hit hitType hurt hurtAngle badge badgeTime killer respawn land kicker lastFire lastHit kills deaths shots hits streak best headshots ammo spread slot slots team gear tokens points assists travel slide blind slow hack tagged down action holding maxHp meleeOnly prop".split(" ");
   function Jr(packet) { District.send(packet); }
   function no() { _i = ""; zi = li = null; to = []; Ie.mode = "solo"; District.disconnect(); Fi(); }
   function dp() { if (Je !== "menu") Tu(false); no(); us("Party disconnected"); }
@@ -998,6 +998,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
           typeof h == typeof i[c] && typeof h != "object" && (i[c] = h), ["ammo","slots","gear","tokens"].includes(c) && Array.isArray(h) && h.every(Number.isFinite) && (i[c] = h);
         }
         r && a.hp > 0 && i.hp > 0 && (i.yaw = a.yaw, i.pitch = a.pitch, !e && Dt(i, a) < 1 && (i.x = qt(i.x, a.x, 0.65), i.z = qt(i.z, a.z, 0.65), i.y = qt(i.y, a.y, 0.55), Cc(i))), o === 0 && i.reload > 0 && xn("reload", i), o > 0 && i.reload === 0 && xn("ready", i);
+        if(District.modeIs(12) && i.team!==i.modelTeam)District.role(i);
         if (r && a.hp > 0 && !i.hp) District.beginReplay(Ke.find(q=>q.name===i.killer));
       }
     }
@@ -1287,7 +1288,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   function js() {
     hi = Math.max(1, innerWidth), ui = Math.max(1, innerHeight);
-    let n = Ge.quality === "Ultra" ? 2 : Ge.quality === "High" ? 1.45 : 1.23, e = Math.min(devicePixelRatio || 1, n, Math.sqrt((Ge.quality === "Ultra" ? 8294400 : 8294400) / (hi * ui))), t = Ge.quality === "Auto" ? Hr : Ge.quality === "Performance" ? 0.72 : 1;
+    let n = Ge.quality === "Ultra" || Ge.quality === "Auto" && hi * ui * devicePixelRatio ** 2 >= 6500000 && !Yd ? 2 : Ge.quality === "High" ? 1.45 : 1.23, e = Math.min(devicePixelRatio || 1, n, Math.sqrt(8294400 / (hi * ui))), t = Ge.quality === "Auto" ? Hr : Ge.quality === "Performance" ? 0.72 : 1;
     if (Cn) {
       let s = Math.min(1, (Ge.quality === "Ultra" ? 1344 : Ge.quality === "High" ? 1120 : Ge.quality === "Performance" ? 640 : 864) / hi, 760 / ui);
       gt.width = 2 * Math.ceil(hi * s / 2), gt.height = 2 * Math.ceil(ui * s / 2);
@@ -1377,7 +1378,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       n.badgeTime > 0.01 && (fe.globalAlpha = Le(n.badgeTime * 4), oi(), vt(n.badge, l, c + 88, 21, "#ffda7b", "center"), oi(false), fe.globalAlpha = 1), n.reload > 0 && (mt(l - 60, c + 55, 120, 4, "#0b171cc4"), mt(l - 60, c + 55, 120 * (1 - n.reload / jt[n.kit].refill), 4, "#ffd267"), oi(), vt("RELOADING", l, c + 42, 13, "white", "center", An), oi(false)), n.safe > 0.1 && (oi(), vt("SPAWN SHIELD", l, o - 48, 13, "#e6fcff", "center", An), oi(false));
     }
     let m = g ? 53 : 69;
-    Wy(n, m + 23, m + 23, m);
+    if(!District.blockedRadar(n)) Wy(n, m + 23, m + 23, m);else{_c(m+23,m+23,m,os);vt("OFFLINE",m+23,m+23,15,"#ffae7b","center",An);}
     let d = rt.length > 1, w = m + 23;
     mt(w - m, m * 2 + 31, 2 * m, 24, os, 3), vt(d ? "P" + n.human + "  /  " + ja[n.team] : Math.abs(n.z) > 17 ? n.z > 0 ? "NORTH DOCK" : "SOUTH DOCK" : Math.abs(n.x) > 11 ? n.x < 0 ? "WEST LANE" : "EAST LANE" : n.x < -5 ? "BAY A" : n.x > 5 ? "BAY B" : "MID YARD", w, m * 2 + 43, 12, h, "center", An), mt(l - 127, 19, 254, 53, os, 4);
     for (let v of [0, 1]) {
@@ -1415,7 +1416,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     let g = Ge.motion * 0.01, _ = n.move * (1 - n.zoom) * g, m = n.hp > 0 ? 0 : Le((2.25 - n.respawn) * 2.2);
     Et.position.set(n.x, Jn(n) + 0.029 * _ * Math.cos(2 * n.bob) - 0.06 * n.land * g - m * 0.84, n.z), Et.rotation.set(n.pitch + n.kicker + n.flinch * 0.011 * g, -n.yaw, 46e-4 * Math.cos(n.bob) * _ - n.lean * 9e-3 * g + m * 0.08, "YXZ"), pu.position.copy(Et.position);
     for (let d of Ke) d.model.base.visible = d !== n && Dt(n, d) > 0.42;
-    Pt.render(_n, Et), n.hp > 0 && !n.prop && !n.meleeOnly && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za)), Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
+    Pt.render(_n, Et), n.hp > 0 && !n.prop && !n.meleeOnly && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za), District.clearPaint()), Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
   }
   function Kr(n) { District.render(n, drawView); }
   function drawView(n) {

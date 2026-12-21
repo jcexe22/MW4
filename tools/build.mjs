@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 import path from 'node:path'
 const root=fileURLToPath(new URL('../', import.meta.url))
 const read=f=>fs.readFileSync(path.join(root,f),'utf8')
-const body=['catalog','arenas','match','effects','display','interface','online','bridge'].map(key=>read('src/'+key+'.js')).join('\n')
+const body=['catalog','arenas','match','effects','wardrobe','display','interface','online','bridge'].map(key=>read('src/'+key+'.js')).join('\n')
 const js=[read('src/engine.inc'),read('src/yardline.js'),'  const District=(()=>{',body,'  })();','  jt=District.catalog; jy();','})();',''].join('\n')
 new Function(js)
 if(process.argv[2]==='--check'){
