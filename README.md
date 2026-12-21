@@ -4,7 +4,7 @@ Yardline HD multiplayer expansion built from the original supplied HTML. The gam
 
 ## Play
 
-Open the served game, choose a mode and arena, then press **Start match**. Go to **Create a class** for your two weapon slots, operator, attachments, camouflage, equipment, perks and three streaks. Select a streak slot at the top of the editor before picking its replacement. The class list starts with five slots and expands to ten as you rank up.
+Open the served game, choose a mode and arena, then press **Play**. Go to **Loadouts** for your two weapon slots, operator, attachments, camouflage, equipment, perks and three streaks. Select a streak slot at the top of the editor before picking its replacement. The class list starts with five slots and expands to ten as you rank up.
 
 | Control | Action |
 | --- | --- |
@@ -14,7 +14,7 @@ Open the served game, choose a mode and arena, then press **Start match**. Go to
 | Space | Jump, hold for repeat jumps |
 | 1, 2, Q or wheel | Switch between equipped slots |
 | R and F | Reload and inspect |
-| E | Pick up equipment or hold to interact at a site |
+| E | Swap the active slot, refill a matching item, claim supplies or hold at a site |
 | V | Knife |
 | G and X | Lethal and tactical equipment |
 | 3, 4 and 5 | Call selected rewards in threshold order |
@@ -28,9 +28,17 @@ Search & Destroy is first to three rounds. Attackers hold E inside A or B. Defen
 
 * Pier 09 and 19 additional layouts using the original industrial art kit. New layouts share scenery and use different obstacle and lane plans.
 * 20 rule sets, including objective modes, arena sizes, individual play and solo trials. The selection screen gives the rules for each.
-* 80 arcade weapon choices across eight categories, plus a knife. They share the original three animation rigs. WebGL adds class-specific mesh details, short sidearm models, material finishes and attachment variants. The compatibility renderer keeps the original hand sprites. They are not 80 independently modelled replicas.
+* 80 arcade equipment profiles across eight categories, plus a knife. They use the three supplied animation rigs with procedural model variations, per-item tuning, attachments, material finishes, and pose sheets. The names are inventory labels. These are original game props with shared parts.
+* The Loadouts screen shows class tabs, the equipped pair and a side preview. The HUD shows each slot, perk tier, equipment count and streak threshold. A spent reward can be earned again after respawning. The special modes with fixed equipment disable support.
+* The compatibility renderer streams selected six-pose sheets. The WebGL renderer draws the equipment in 3D. A separate 24-frame glove sequence animates throws. Surface masks add roughness, wear and metal variation to six environment materials on supported devices.
 * 25 perks, 25 killstreaks, 10 lethal and 10 tactical choices, attachments, camos, sleeve colours, emblems and calling cards. Support uses in-match effects, automated patrols and reticle-directed bursts. There are no separate controllable vehicle interiors or cinematics.
 * Barracks, match history, medals, 100 career challenges and rotating daily and weekly goals. Original guest saves are read from the original browser storage key on the same origin. An offline file, a different domain or another browser may have separate storage. Server accounts keep a separate profile.
+
+## Artwork and transfer sizes
+
+The 80 equipment sheets in [kits.json](kits.json) total 867,042,720 bytes as 32-bit, uncompressed TGA masters. This measures raster artwork including transparency across six views per sheet. The same sheets occupy 7,642,520 bytes as WebP files. The website loads these on demand. The original models and source art stay separate from this measurement. Nothing in the build requires a minimum download size.
+
+The lobby uses an original generated sunset illustration. Surface masks are derived from the supplied Yardline HD industrial texture plates. The asset pipeline uses the existing character and prop rigs. No third-party weapon models are included.
 
 ## Hosting
 
@@ -50,6 +58,9 @@ node tools/build.mjs --check
 node tools/build.mjs ../Yardline-HD-MW4.html
 ```
 
-With Playwright and Chromium available, run `node tests/browser.cjs` and `node tests/party.cjs`. To use a local browser executable set CHROMIUM. These checks use local HTTP servers and an in-memory test database. The browser suite tests one paired layout per rule set and scripted interactions. It does not cover every possible match combination or establish a hardware frame rate.
+With Playwright and Chromium available, run `node tests/browser.cjs`, `node tests/inputs.cjs` and `node tests/party.cjs`. To use a local browser executable set CHROMIUM. These checks use local HTTP servers and an in-memory test database. The browser suite tests one paired layout per rule set and scripted interactions. It does not cover every possible match combination or establish a hardware frame rate.
 
 The original art, embedded engine, fonts and licence text came from the supplied Yardline HD file. See [NOTICES.txt](NOTICES.txt). No commercial game assets or external model libraries were imported.
+
+
+The optional art exporter takes the URL of the locally served game and an output folder. Run `node tools/render-kits.cjs http://127.0.0.1:8080/ ../art-src` with Playwright and WebGL 2 to render the sheets. Set GLOVE=1 to export the glove animation. With ImageMagick installed, `python3 tools/pack-kits.py ../art-src ../MW4-Equipment-Art.zip` exports the separate master archive and updates the manifest. These tools are only needed to regenerate the art.

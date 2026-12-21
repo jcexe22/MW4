@@ -16,11 +16,11 @@ function mark(p,name){
  tell(p,name.toUpperCase()+'   +100')
 }
 function start(){
- clearProps()
+ clearFloor();clearProps()
  const map=integer(Ie.map,0,19,book.map),mode=integer(Ie.rule,0,19,book.mode)
  changeMap(map);addProps()
  match={map,mode,round:1,attack:0,roundEnd:0,double:[false,false],drops:[],areas:[],fx:[],zones:[],flags:[],bomb:null,caseId:-1,
-  scans:[0,0],black:[0,0],jam:[0,0],emp:[0,0],next:1,until:0,text:'',end:integer(Ie.minutes,1,10,5)*60,force:null,champ:null,
+  serial:0,scans:[0,0],black:[0,0],jam:[0,0],emp:[0,0],next:1,until:0,text:'',end:integer(Ie.minutes,1,10,5)*60,force:null,champ:null,
   nuke:null,gate:0,rotation:0,nextRotate:30,gunOrder:[0,15,27,43,52,62,37,7,44,30]}
  if(modeIs(2)){match.end=90;Ie.target=3}
  if(modeIs(7))match.attack=0
@@ -78,6 +78,7 @@ function equip(p,cl){
  if(modeIs(14))p.slots=[40]
  p.kit=p.slots[0];p.gear=modeIs(13,14,18,19)?[0,0]:[1,1]
  for(const id of p.slots)p.ammo[id]=modeIs(14)?1:capacity(p,id)
+ if(own(p))for(const id of p.slots)sheet(id)
  p.maxHp=has(p,14)?120:100;p.reload=0;p.swap=0
 }
 function spawn(p,initial){
@@ -85,6 +86,8 @@ function spawn(p,initial){
  Object.assign(p,home)
  if(p.beacon&&!initial){Object.assign(p,p.beacon);p.beacon=null}
  const bot=baseClass(p.id%10)
+ // Only a minority of opponents counter automated support or scans.
+ bot.perks=[[2,0,1,3,5,7,4,0,2,3,1,0][p.id%12],15,17]
  bot.primary=[0,15,30,8,10,6,15,31,0,21,0,12][p.id]
  const remote=p.human&&!own(p)
  p.name=p.human?(remote?partner||'Guest':account||'Player'):gy[p.id]
@@ -92,12 +95,12 @@ function spawn(p,initial){
  equip(p,p.human?(remote?remoteKit:current()):bot)
  p.mastered=own(p)?book.pro.map((v,i)=>v>=50?i:-1):[]
  p.points??=0;p.assists??=0;p.travel??=0;p.lastKill??=-10;p.tokens??=[]
- Object.assign(p,{hp:p.maxHp,earned:[],slide:0,slideAfter:0,blind:0,slow:0,tagged:0,hack:0,holding:0,action:"",use:false,down:0,changed:false,contributors:{},toolDelay:0,stood:false,meleeOnly:false,prop:false})
+ Object.assign(p,{hp:p.maxHp,earned:[],slide:0,slideAfter:0,blind:0,slow:0,tagged:0,hack:0,holding:0,action:"",use:false,down:0,changed:false,contributors:{},toolDelay:0,castAt:-1,castEnd:-1,castId:0,stood:false,meleeOnly:false,prop:false})
  if(modeIs(12,18))role(p)
  if(own(p))replay=null
 }
 function leave(){
- clearProps();changeMap(0);historyFrames=[];replay=null;match=null
+ clearFloor();clearProps();changeMap(0);historyFrames=[];replay=null;match=null
  if(window.speechSynthesis)speechSynthesis.cancel()
  if(!Cn){vc.value=It.coat;qd.value=0;mu._cloth.color.set(0xffffff)}
 }

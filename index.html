@@ -56,28 +56,37 @@ small{font-size:10px;letter-spacing:.7px}.label small{text-transform:none;font-s
 </defs></svg>
 <canvas id="gl"></canvas><canvas id="hud"></canvas>
 <section id="home" hidden>
-<header><div class="logo"><svg><use href="#badge"/></svg>YARDLINE <small>HD</small></div>
-<div class="actions">
-<button data-view="social" title="Party"><svg><use href="#lan"/></svg><span id="networkName">Friends</span></button>
-<button data-open="keys" title="Controls" aria-label="Controls"><svg><use href="#key"/></svg><span>Controls</span></button>
-<button data-open="settings" title="Settings" aria-label="Settings"><svg><use href="#tune"/></svg></button>
-<button id="fullscreen" title="Fullscreen" aria-label="Fullscreen"><svg><use href="#max"/></svg></button>
-</div></header>
-<div id="setup">
-<div class="tag" id="roomTag"><b></b> LOCAL PLAY</div>
-<h1>Multiplayer</h1>
-<div class="selections">
-<button data-view="mode"><svg><use href="#cross"/></svg><span><small>Game mode</small><strong id="modeChoice"></strong></span><i>›</i></button>
-<button data-view="map"><svg><use href="#pin"/></svg><span><small>Map</small><strong id="mapChoice"></strong></span><i>›</i></button>
-</div>
-<div class="selections single">
-<button data-view="class"><span id="classIcon"></span><span><small id="className">Create a class</small><strong id="classChoice"></strong></span><i>›</i></button>
-</div>
-<nav id="lobbyNav"><button data-view="class">Create a class</button><button data-view="streaks">Killstreaks</button><button data-open="career">Barracks</button></nav>
-<div class="flex" id="rules"><span id="matchInfo"></span><button data-view="rules">Match setup <i>›</i></button></div>
-<button id="play" class="gold"><span>Start match</span><svg><use href="#right"/></svg></button>
-</div>
-<button id="identity" data-view="card" title="Change callsign" aria-label="Change callsign"></button>
+<main id="setup">
+ <div class="dockmenu">
+  <div class="logo"><svg><use href="#badge"/></svg>YARDLINE <small>HD</small></div>
+  <nav id="docknav" aria-label="Multiplayer">
+   <button id="play"><span>Play</span><svg><use href="#right"/></svg></button>
+   <button data-view="rules">Private match</button>
+   <button data-view="class">Loadouts</button>
+   <button data-view="streaks">Killstreaks</button>
+   <button data-open="career">Career</button>
+   <button data-view="tasks">Challenges</button>
+   <button data-view="social"><span id="networkName">Friends</span></button>
+   <button data-open="settings">Settings</button>
+  </nav>
+  <button id="identity" data-view="card" title="Change callsign" aria-label="Change callsign"></button>
+ </div>
+ <div class="quay">
+  <img id="harbour" src="./assets/quay.webp" alt="" fetchpriority="high">
+  <div class="quaytop">
+   <span id="roomTag"></span>
+   <div class="actions">
+    <button data-open="keys" title="Controls" aria-label="Controls"><svg><use href="#key"/></svg></button>
+    <button id="fullscreen" title="Fullscreen" aria-label="Fullscreen"><svg><use href="#max"/></svg></button>
+   </div>
+  </div>
+  <div class="destination">
+   <button data-view="map" title="Select map"><svg><use href="#pin"/></svg><span id="mapChoice"></span><i></i></button>
+   <button data-view="mode" title="Choose game mode"><strong id="modeChoice"></strong><i></i></button>
+   <div class="briefline"><span id="matchInfo"></span><button data-view="rules" aria-label="Match setup"><svg><use href="#tune"/></svg></button></div>
+  </div>
+ </div>
+</main>
 </section>
 <div id="shade" hidden>
 <section class="panel small" id="paused" hidden><div class="tag" id="stageName">PIER 09</div><h2 id="pauseTitle">Paused</h2><p id="pauseMsg"></p>
@@ -185,4 +194,91 @@ small{font-size:10px;letter-spacing:.7px}.label small{text-transform:none;font-s
 <script type="application/octet-stream" id="paint-finish1" data-fmt="jpeg" data-file="./assets/paint-finish1.jpeg"></script>
 <script type="application/octet-stream" id="paint-finish2" data-fmt="jpeg" data-file="./assets/paint-finish2.jpeg"></script>
 <script type="application/octet-stream" id="paint-finish3" data-fmt="jpeg" data-file="./assets/paint-finish3.jpeg"></script>
+<script type="text/plain" id="pose-0" data-fmt="webp" data-file="./assets/kit00.webp"></script>
+<script type="text/plain" id="pose-1" data-fmt="webp" data-file="./assets/kit01.webp"></script>
+<script type="text/plain" id="pose-2" data-fmt="webp" data-file="./assets/kit02.webp"></script>
+<script type="text/plain" id="pose-3" data-fmt="webp" data-file="./assets/kit03.webp"></script>
+<script type="text/plain" id="pose-4" data-fmt="webp" data-file="./assets/kit04.webp"></script>
+<script type="text/plain" id="pose-5" data-fmt="webp" data-file="./assets/kit05.webp"></script>
+<script type="text/plain" id="pose-6" data-fmt="webp" data-file="./assets/kit06.webp"></script>
+<script type="text/plain" id="pose-7" data-fmt="webp" data-file="./assets/kit07.webp"></script>
+<script type="text/plain" id="pose-8" data-fmt="webp" data-file="./assets/kit08.webp"></script>
+<script type="text/plain" id="pose-9" data-fmt="webp" data-file="./assets/kit09.webp"></script>
+<script type="text/plain" id="pose-10" data-fmt="webp" data-file="./assets/kit10.webp"></script>
+<script type="text/plain" id="pose-11" data-fmt="webp" data-file="./assets/kit11.webp"></script>
+<script type="text/plain" id="pose-12" data-fmt="webp" data-file="./assets/kit12.webp"></script>
+<script type="text/plain" id="pose-13" data-fmt="webp" data-file="./assets/kit13.webp"></script>
+<script type="text/plain" id="pose-14" data-fmt="webp" data-file="./assets/kit14.webp"></script>
+<script type="text/plain" id="pose-15" data-fmt="webp" data-file="./assets/kit15.webp"></script>
+<script type="text/plain" id="pose-16" data-fmt="webp" data-file="./assets/kit16.webp"></script>
+<script type="text/plain" id="pose-17" data-fmt="webp" data-file="./assets/kit17.webp"></script>
+<script type="text/plain" id="pose-18" data-fmt="webp" data-file="./assets/kit18.webp"></script>
+<script type="text/plain" id="pose-19" data-fmt="webp" data-file="./assets/kit19.webp"></script>
+<script type="text/plain" id="pose-20" data-fmt="webp" data-file="./assets/kit20.webp"></script>
+<script type="text/plain" id="pose-21" data-fmt="webp" data-file="./assets/kit21.webp"></script>
+<script type="text/plain" id="pose-22" data-fmt="webp" data-file="./assets/kit22.webp"></script>
+<script type="text/plain" id="pose-23" data-fmt="webp" data-file="./assets/kit23.webp"></script>
+<script type="text/plain" id="pose-24" data-fmt="webp" data-file="./assets/kit24.webp"></script>
+<script type="text/plain" id="pose-25" data-fmt="webp" data-file="./assets/kit25.webp"></script>
+<script type="text/plain" id="pose-26" data-fmt="webp" data-file="./assets/kit26.webp"></script>
+<script type="text/plain" id="pose-27" data-fmt="webp" data-file="./assets/kit27.webp"></script>
+<script type="text/plain" id="pose-28" data-fmt="webp" data-file="./assets/kit28.webp"></script>
+<script type="text/plain" id="pose-29" data-fmt="webp" data-file="./assets/kit29.webp"></script>
+<script type="text/plain" id="pose-30" data-fmt="webp" data-file="./assets/kit30.webp"></script>
+<script type="text/plain" id="pose-31" data-fmt="webp" data-file="./assets/kit31.webp"></script>
+<script type="text/plain" id="pose-32" data-fmt="webp" data-file="./assets/kit32.webp"></script>
+<script type="text/plain" id="pose-33" data-fmt="webp" data-file="./assets/kit33.webp"></script>
+<script type="text/plain" id="pose-34" data-fmt="webp" data-file="./assets/kit34.webp"></script>
+<script type="text/plain" id="pose-35" data-fmt="webp" data-file="./assets/kit35.webp"></script>
+<script type="text/plain" id="pose-36" data-fmt="webp" data-file="./assets/kit36.webp"></script>
+<script type="text/plain" id="pose-37" data-fmt="webp" data-file="./assets/kit37.webp"></script>
+<script type="text/plain" id="pose-38" data-fmt="webp" data-file="./assets/kit38.webp"></script>
+<script type="text/plain" id="pose-39" data-fmt="webp" data-file="./assets/kit39.webp"></script>
+<script type="text/plain" id="pose-40" data-fmt="webp" data-file="./assets/kit40.webp"></script>
+<script type="text/plain" id="pose-41" data-fmt="webp" data-file="./assets/kit41.webp"></script>
+<script type="text/plain" id="pose-42" data-fmt="webp" data-file="./assets/kit42.webp"></script>
+<script type="text/plain" id="pose-43" data-fmt="webp" data-file="./assets/kit43.webp"></script>
+<script type="text/plain" id="pose-44" data-fmt="webp" data-file="./assets/kit44.webp"></script>
+<script type="text/plain" id="pose-45" data-fmt="webp" data-file="./assets/kit45.webp"></script>
+<script type="text/plain" id="pose-46" data-fmt="webp" data-file="./assets/kit46.webp"></script>
+<script type="text/plain" id="pose-47" data-fmt="webp" data-file="./assets/kit47.webp"></script>
+<script type="text/plain" id="pose-48" data-fmt="webp" data-file="./assets/kit48.webp"></script>
+<script type="text/plain" id="pose-49" data-fmt="webp" data-file="./assets/kit49.webp"></script>
+<script type="text/plain" id="pose-50" data-fmt="webp" data-file="./assets/kit50.webp"></script>
+<script type="text/plain" id="pose-51" data-fmt="webp" data-file="./assets/kit51.webp"></script>
+<script type="text/plain" id="pose-52" data-fmt="webp" data-file="./assets/kit52.webp"></script>
+<script type="text/plain" id="pose-53" data-fmt="webp" data-file="./assets/kit53.webp"></script>
+<script type="text/plain" id="pose-54" data-fmt="webp" data-file="./assets/kit54.webp"></script>
+<script type="text/plain" id="pose-55" data-fmt="webp" data-file="./assets/kit55.webp"></script>
+<script type="text/plain" id="pose-56" data-fmt="webp" data-file="./assets/kit56.webp"></script>
+<script type="text/plain" id="pose-57" data-fmt="webp" data-file="./assets/kit57.webp"></script>
+<script type="text/plain" id="pose-58" data-fmt="webp" data-file="./assets/kit58.webp"></script>
+<script type="text/plain" id="pose-59" data-fmt="webp" data-file="./assets/kit59.webp"></script>
+<script type="text/plain" id="pose-60" data-fmt="webp" data-file="./assets/kit60.webp"></script>
+<script type="text/plain" id="pose-61" data-fmt="webp" data-file="./assets/kit61.webp"></script>
+<script type="text/plain" id="pose-62" data-fmt="webp" data-file="./assets/kit62.webp"></script>
+<script type="text/plain" id="pose-63" data-fmt="webp" data-file="./assets/kit63.webp"></script>
+<script type="text/plain" id="pose-64" data-fmt="webp" data-file="./assets/kit64.webp"></script>
+<script type="text/plain" id="pose-65" data-fmt="webp" data-file="./assets/kit65.webp"></script>
+<script type="text/plain" id="pose-66" data-fmt="webp" data-file="./assets/kit66.webp"></script>
+<script type="text/plain" id="pose-67" data-fmt="webp" data-file="./assets/kit67.webp"></script>
+<script type="text/plain" id="pose-68" data-fmt="webp" data-file="./assets/kit68.webp"></script>
+<script type="text/plain" id="pose-69" data-fmt="webp" data-file="./assets/kit69.webp"></script>
+<script type="text/plain" id="pose-70" data-fmt="webp" data-file="./assets/kit70.webp"></script>
+<script type="text/plain" id="pose-71" data-fmt="webp" data-file="./assets/kit71.webp"></script>
+<script type="text/plain" id="pose-72" data-fmt="webp" data-file="./assets/kit72.webp"></script>
+<script type="text/plain" id="pose-73" data-fmt="webp" data-file="./assets/kit73.webp"></script>
+<script type="text/plain" id="pose-74" data-fmt="webp" data-file="./assets/kit74.webp"></script>
+<script type="text/plain" id="pose-75" data-fmt="webp" data-file="./assets/kit75.webp"></script>
+<script type="text/plain" id="pose-76" data-fmt="webp" data-file="./assets/kit76.webp"></script>
+<script type="text/plain" id="pose-77" data-fmt="webp" data-file="./assets/kit77.webp"></script>
+<script type="text/plain" id="pose-78" data-fmt="webp" data-file="./assets/kit78.webp"></script>
+<script type="text/plain" id="pose-79" data-fmt="webp" data-file="./assets/kit79.webp"></script>
+<script type="text/plain" id="cast-art" data-fmt="webp" data-file="./assets/cast.webp"></script>
+<script type="text/plain" id="finish-floor" data-fmt="jpeg" data-file="./assets/finish-floor.jpeg"></script>
+<script type="text/plain" id="finish-brick" data-fmt="jpeg" data-file="./assets/finish-brick.jpeg"></script>
+<script type="text/plain" id="finish-steel" data-fmt="jpeg" data-file="./assets/finish-steel.jpeg"></script>
+<script type="text/plain" id="finish-rib" data-fmt="jpeg" data-file="./assets/finish-rib.jpeg"></script>
+<script type="text/plain" id="finish-wall" data-fmt="jpeg" data-file="./assets/finish-wall.jpeg"></script>
+<script type="text/plain" id="finish-boards" data-fmt="jpeg" data-file="./assets/finish-boards.jpeg"></script>
 <script src="./game.js"></script></body></html>

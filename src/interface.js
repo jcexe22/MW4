@@ -41,14 +41,12 @@ function refresh(){
  if(Je==='menu'||Je==='loading'){Ie={...setup,mode:_i?'lan':'solo',kit:cl.primary}}
  const id=book.mode,size=({10:6,11:Math.min(3,setup.size),16:1,17:2,19:1})[id]||setup.size
  J('identity').innerHTML=card()
- J('networkName').textContent=account?account:'Friends'
+ J('networkName').textContent='Friends'
  J('modeChoice').textContent=modes[id];J('mapChoice').textContent=maps[book.map]
- J('className').textContent=cl.name+'  /  '+skins[cl.skin]
- J('classChoice').textContent=names[cl.primary]+'   +   '+names[cl.secondary]
- J('classIcon').innerHTML=silhouette(cl.primary)
+ if(Cn&&Je==='menu')for(const id of [cl.primary,cl.secondary])sheet(id)
  J('roomTag').innerHTML='<b></b> '+(_i?'PARTY   /   '+escaped(partner):looking?'FINDING A MATCH':'LOCAL   /   VS BOTS')
  J('play').disabled=!!(_i==='join'||looking)
- J('play').firstElementChild.textContent=_i==='join'?'Waiting for host':looking?'In queue':'Start match'
+ J('play').firstElementChild.textContent=_i==='join'?'Waiting for host':looking?'In queue':'Play'
  J('matchInfo').textContent=id===19?'Solo   ·   90 seconds':(size+'v'+size+'   ·   '+['Rookie','Regular','Veteran'][setup.level]+'   ·   '+(id===2?'Best of 5':id===18?'100 sec':book.minutes+' min'))
  for(const k of ['size','level','target'])J(k).value=setup[k]
  J('size').disabled=[10,16,17,19].includes(id)
@@ -66,7 +64,7 @@ function launch(){
 }
 const select=(label,key,options,value,from=0)=>'<label>'+label+'<select data-field="'+key+'">'+options.map((name,i)=>'<option value="'+(i+from)+'"'+(i+from===value?' selected':'')+'>'+escaped(name)+'</option>').join('')+'</select></label>'
 const viewButton=(view,text,active=false)=>'<button data-view="'+view+'" class="'+(active?'active':'')+'">'+text+'</button>'
-const headings={mode:'Game mode',map:'Select map',class:'Create a class',perks:'Perks',streaks:'Killstreaks',card:'Callsign',tasks:'Challenges',social:'Friends',bind:'Controls',stats:'Service record'}
+const headings={mode:'Game mode',map:'Select map',class:'Loadouts',perks:'Perks',streaks:'Killstreaks',card:'Callsign',tasks:'Challenges',social:'Friends',bind:'Controls',stats:'Service record'}
 const shortcut=(key,label)=>'<button data-view="'+key+'">'+label+'</button>'
 function weaponField(c,k){
  const key=k?'secondary':'primary',id=c[key]
@@ -76,12 +74,33 @@ function weaponField(c,k){
   for(let i=t*10;i<t*10+10;i++)if(!k||c.primary!==i)options+='<option value="'+i+'"'+(id===i?' selected':'')+'>'+names[i]+'</option>'
   options+='</optgroup>'
  }
- return '<div class="weapon"><label>'+(k?'Secondary':'Primary')+'  /  '+groups[catalog[id].type]+'<select data-field="'+key+'">'+options+'</select></label>'+silhouette(id)+'<div class="fields">'+select('Attachment','parts.'+(k*2),attachments,c.parts[k*2])+select('Camo','camo.'+k,camos,c.camo[k])+'</div>'+(!k&&c.perks[0]===5?select('Bling slot','parts.1',attachments,c.parts[1]):'')+'<small>'+catalog[id].mag+' base capacity   /   '+(book.totals['gun'+id]||0)+' eliminations</small></div>'
+ const gun=catalog[id],extra=c.parts[k*2]===5||!k&&c.parts[1]===5
+ const stats=[['Magazine',gun.mag+(extra?Math.ceil(gun.mag*.3):0)],['Damage',gun.dmg],['Rate',(1/gun.rate).toFixed(1)+'/s'],['Reload',(gun.refill/(c.perks[0]===0||c.parts[k*2]===6||!k&&c.parts[1]===6?1.5:1)).toFixed(2)+'s']]
+ const finish=c.camo[k]
+ return `<article class="weapon">
+  <div class="wpheading"><span><b>${k+1}</b> ${k?'Secondary':'Primary'}</span><small>${groups[gun.type]}</small></div>
+  <select aria-label="${k?'Secondary':'Primary'} weapon" data-field="${key}">${options}</select>
+  <div class="studio"><canvas width="896" height="504" data-sheet="${id}" data-finish="${finish}" aria-label="${names[id]}"></canvas></div>
+  <div class="specs">${stats.map(([label,stat])=>'<span>'+label+'<b>'+stat+'</b></span>').join('')}</div>
+  <div class="fields">${select('Attachment','parts.'+(k*2),attachments,c.parts[k*2])}${select('Camo','camo.'+k,camos,finish)}</div>
+  ${!k&&c.perks[0]===5?select('Bling slot','parts.1',attachments,c.parts[1]):''}
+ </article>`
 }
 function classEditor(c){
  let tabs=''
- for(let i=0;i<slots();i++)tabs+='<button data-class="'+i+'" class="'+(i===book.active?'active':'')+'">'+su(i+1)+'</button>'
- return '<div class="classbar">'+tabs+'</div><div class="fields"><label>Class name<input maxlength="16" id="rename" value="'+escaped(c.name)+'"></label>'+select('Operator','skin',skins,c.skin)+'</div><div class="arsenal">'+weaponField(c,0)+weaponField(c,1)+'</div><div class="fields">'+select('Lethal   /   G','gear.0',items[0],c.gear[0])+select('Tactical   /   X','gear.1',items[1],c.gear[1])+'</div><p>V   /   Knife is always equipped. Choose Overkill for two primaries or Bling for a second attachment.</p><div class="pagegrid">'+viewButton('perks','<b>Perks</b><small>'+c.perks.map(i=>perks[i][0]).join(' · ')+'</small>')+viewButton('streaks','<b>Killstreaks</b><small>'+c.streaks.map(i=>streaks[i][1]).join(' · ')+'</small>')+'</div>'
+ for(let i=0;i<slots();i++)tabs+='<button data-class="'+i+'" aria-pressed="'+(i===book.active)+'" class="'+(i===book.active?'active':'')+'">'+escaped(book.classes[i].name)+'</button>'
+ return `<div class="classbar">${tabs}</div>
+ <div class="locker">
+  <div class="arsenal">${weaponField(c,0)}${weaponField(c,1)}</div>
+  <aside class="kitsetup">
+   <div class="fields"><label>Class name<input maxlength="16" id="rename" value="${escaped(c.name)}"></label>${select('Operator','skin',skins,c.skin)}</div>
+   <div class="fields">${select('Lethal   /   '+keyName('G'),'gear.0',items[0],c.gear[0])}${select('Tactical   /   '+keyName('X'),'gear.1',items[1],c.gear[1])}</div>
+   <div class="knife"><span>Melee</span><strong>${keyName('V')} &nbsp; Knife</strong></div>
+   <button class="kitlist" data-view="perks"><b>Perks <span>›</span></b>${c.perks.map((id,j)=>'<span><i class="tone'+j+'">'+(j+1)+'</i>'+perks[id][0]+(book.pro[id]>=50?' ★':'')+'</span>').join('')}</button>
+   <button class="kitlist" data-view="streaks"><b>Killstreaks <span>›</span></b>${c.streaks.map((id,j)=>'<span><i>'+(j+3)+'</i>'+streaks[id][1]+'<small>'+requirement({load:c},id)+' kills</small></span>').join('')}</button>
+  </aside>
+ </div>
+ <p class="lockernote">${Je==='pause'?'Changes apply on respawn. ':'Changes save automatically. '}Overkill unlocks a second primary. Bling unlocks a second attachment.</p>`
 }
 function choices(c,streak){
  let html=streak?'<p>Pick three. Click a selected streak to replace it, then choose its replacement. Death resets your run. Earned calls stay available.</p>':'<p>Choose one perk in each tier. Earn 50 eliminations or objective points with a perk for Pro status.</p>'
@@ -115,7 +134,7 @@ const keyList={KeyW:'Forward',KeyS:'Back',KeyA:'Left',KeyD:'Right',KeyR:'Reload'
 const binding=code=>Object.keys(keyList).find(k=>(book.bind[k]||k)===code)||code
 function panel(name,stay=false){
  const c=current(),target=J('pages'),scroll=stay?J('desk').scrollTop:0
- page=name
+ page=name;J('desk').dataset.screen=name
  if(name==='rules'){refresh();xi('setupOptions');return}
  if(name==='social'){social();return}
  let html=''
@@ -135,6 +154,11 @@ function panel(name,stay=false){
  }
  if(name==='bind')html='<p>Choose an action, then press a letter. Existing keys swap places.</p><div class="pagegrid">'+Object.entries(keyList).map(([k,v])=>'<button data-bind="'+k+'"><b>'+v+'   /   '+(editKey===k?'Press a letter':(book.bind[k]||k).slice(3))+'</b></button>').join('')+'</div>'
  target.innerHTML='<div class="tag"><b></b> YARDLINE   /   '+(name==='class'||name==='perks'||name==='streaks'?escaped(c.name):'MULTIPLAYER')+'</div><h2>'+headings[name]+'</h2>'+html+'<div id="desknav">'+(['perks','streaks'].includes(name)?shortcut('class','Back to class'):'')+'<button class="gold" data-back>Done</button></div>'
+ if(['class','perks','streaks'].includes(name)){
+  const links=[['class','Loadouts'],['perks','Perks'],['streaks','Killstreaks']]
+  target.querySelector('h2').outerHTML='<nav class="kitnav" aria-label="Customisation">'+links.map(([id,title])=>viewButton(id,title,id===name)).join('')+'</nav>'
+ }
+ if(name==='class')displayKits()
  xi('desk');J('desk').scrollTop=scroll
 }
 function updated(reopen=true){
@@ -144,9 +168,11 @@ function updated(reopen=true){
  if(Je==='menu')ds()
 }
 function mount(){
+ Mc('cast-art').then(image=>castAtlas=image).catch(()=>{})
  J('controlList').innerHTML=bu([['Action','Keyboard','Controller'],['Move / look','WASD / mouse','Sticks'],['Fire / aim','Left / right click','RT / LT'],['Run / slide','Shift / C','LS / B'],['Jump','Space','A'],['Reload','R','X'],['Switch','1, 2 or Q','Y'],['Inspect','F','D-pad up'],['Knife','V','RS'],['Lethal / tactical','G / X','RB / LB'],['Interact / pickup','E','D-pad down'],['Streaks','3, 4, 5','D-pad L, R, View'],['Bonus call','T','Keyboard'],['One Man Army','B','Keyboard'],['Scoreboard','Tab','View'],['Pause','Esc','Start']])
  J('extraOptions').innerHTML=[['autoHop','Bunny hopping'],['announce','Spoken callouts'],['subtitles','Match announcements']].map(([k,v])=>'<label class="set">'+v+'<input type="checkbox" data-pref="'+k+'" '+(book[k]?'checked':'')+'></label>').join('')
  document.addEventListener('keydown',e=>{
+  if(!di&&Je==='menu'&&e.code==='Enter'&&!e.repeat&&document.activeElement===document.body){e.preventDefault();J('play').click();return}
   if(!editKey||di!=='desk'||page!=='bind')return
   if(/^Key[A-Z]$/.test(e.code)){
    const prev=binding(e.code)
@@ -159,7 +185,7 @@ function mount(){
   if(['size','target','level'].includes(el.id)){setup[el.id]=+el.value;refresh();eo();return}
   if(el.id==='minutes'){book.minutes=+el.value;save();refresh();return}
   if(el.id==='side'){setup.together=!!+el.value;return}
-  if(el.id==='rename'){c.name=el.value;updated(false);el.value=current().name;return}
+  if(el.id==='rename'){c.name=el.value;updated(false);el.value=current().name;const tab=document.querySelector('.classbar button.active');if(tab)tab.textContent=el.value;return}
   if(data.pref){book[data.pref]=el.checked;save();return}
   if(data.field){
    const [key,index]=data.field.split('.')

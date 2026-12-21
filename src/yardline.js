@@ -13,6 +13,11 @@
   function gn(n, e = 0, t = {}, i = false) {
     let s = !n.startsWith("_"), r = { vertexColors: true, ...t }, a = i ? new wa(r) : new Ta(r);
     return a.name = n, a.userData.size = e, mu[n] = a, s && (a.customProgramCacheKey = () => a.name === "floor" ? "yard" : "walls", a.onBeforeCompile = (o) => {
+      // The packed plate stores surface cavities, roughness and exposed metal.
+      if (a.roughnessMap) o.fragmentShader = o.fragmentShader.replace("#include <roughnessmap_fragment>", `
+        vec3 yardSurface = texture2D(roughnessMap, vRoughnessMapUv).rgb;
+        float roughnessFactor = clamp(roughness * yardSurface.g, .26, .99);
+        diffuseColor.rgb *= mix(.74, 1., yardSurface.r);`);
       o.uniforms.yardDim = gu, o.uniforms.silt = { value: It.dirt }, o.vertexShader = `varying vec3 site;
 ` + o.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
 site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 site;uniform sampler2D yardDim,silt;
@@ -28,8 +33,12 @@ site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 si
   }
   function Wx() {
     for (let [n, e] of Object.entries({ floor: 8.2, wall: 6, brick: 4.3, rib: 3.3, shutter: 3.8, steel: 2.1, boards: 1.65, grain: 1.1, coat: 2.1, fabric: 0.8, glass: 3.25, rubber: 1.2, dirt: 4, stripe: 0 })) {
-      let t = { map: It[n] };
-      It[n + "N"] && (t.normalMap = It[n + "N"], t.normalScale = new Ne(0.68, 0.68)), n === "glass" && Object.assign(t, { roughness: 0.31, metalness: 0.25, emissive: 2504254 }), gn(n, e, t, n === "glass");
+      let t = { map: It[n] }, finish=It["finish-"+n];
+      if (finish) {
+        t.roughnessMap=finish;
+        if (n==="steel" || n==="rib") {t.metalnessMap=finish;t.metalness=n==="steel"?.61:.44;}
+      }
+      It[n + "N"] && (t.normalMap = It[n + "N"], t.normalScale = new Ne(0.68, 0.68)), n === "glass" && Object.assign(t, { roughness: 0.31, metalness: 0.25, emissive: 2504254 }), gn(n, e, t, n === "glass" || !!finish);
     }
     gn("base"), gn("mark", 0, { alphaMap: It.wear, alphaTest: 0.31, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, side: En }), gn("chain", 2.7, { alphaMap: It.mesh, alphaTest: 0.42, side: En }), gn("_cloth", 0.66, { map: It.fabric, roughness: 0.84 }, true), gn("_plate", 0.41, { map: It.coat, metalness: 0.39, roughness: 0.45 }, true), gn("_metal", 0.45, { map: It.steel, normalMap: It.steelN || null, normalScale: new Ne(0.32, 0.32), metalness: 0.75, roughness: 0.35 }, true), gn("_rub", 0.32, { map: It.rubber, normalMap: It.rubberN || null, normalScale: new Ne(0.5, 0.5), metalness: 0.09, roughness: 0.72 }, true), gn("_edge", 0, { roughness: 0.28, metalness: 0.84 }, true), gn("_wood", 0.37, { map: It.grain, roughness: 0.34, metalness: 0.06 }, true), gn("_visor", 0, { roughness: 0.17, metalness: 0.64 }, true), gn("_emit", 0, { emissive: 16741654, emissiveIntensity: 2.4 }), gn("_glow", 0, { emissive: 10219509, emissiveIntensity: 1.6 }), gn("_body", 0.46, { map: It.fabric, roughness: 0.71, metalness: 0.1 }, true);
   }
@@ -160,12 +169,25 @@ site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 si
     let o = It[n] || new en();
     o.image && o.dispose(), o.image = a, o.userData.asset = r, o.wrapS = o.wrapT = Es, o.anisotropy = n.endsWith("N") ? 2 : Math.min(e === 0 ? 2 : 8, Pt?.capabilities?.getMaxAnisotropy() || 1), !n.endsWith("N") && !["wear", "mesh", "clouds"].includes(n) && (o.colorSpace = zt), o.needsUpdate = true, It[n] = o;
   }
+  async function surfacePlate(key, quality) {
+    const name = "finish-" + key;
+    if (It[name]) return;
+    try {
+      const img = await Mc(name,quality>1?1536:1024), tex = new Zn(img);
+      tex.wrapS=tex.wrapT=Es;
+      tex.anisotropy=Math.min(Pt.capabilities.getMaxAnisotropy(),4);
+      tex.needsUpdate=true;It[name]=tex;
+    } catch { /* Standard colour and normal maps remain usable. */ }
+  }
   async function Jd(n = true) {
     let e = ++uc, t = Zd(), i = Cn ? ["floor", "wall", "rib", "brick", "glass", "boards", "shutter", "clouds", "grain", "coat", "stripe", "wear", "rubber", "mesh", "steel", "dirt", "fabric"] : Zx, s = 0, r = 0;
+    if (!Cn && t>0) i = i.concat(["floor","brick","steel","rib","wall","boards"].map(k=>"finish-"+k));
     async function a() {
       for (; s < i.length && e === uc; ) {
         let o = i[s++];
-        await Kx(o, t, e), r++, n ? (J("loadMsg").textContent = "Loading Pier 09   " + Math.floor(78 * r / i.length) + "%", J("meter").style.width = 8 + 70 * r / i.length + "%") : await new Promise((l) => setTimeout(l, 10));
+        if(o.startsWith("finish-")) await surfacePlate(o.slice(7),t);
+        else await Kx(o,t,e);
+        r++, n ? (J("loadMsg").textContent = o.startsWith("finish-") ? "Preparing surface detail…" : "Loading the yard…", J("meter").style.width = 8 + 70 * r / i.length + "%") : await new Promise((l) => setTimeout(l, 10));
       }
     }
     await Promise.all(Array.from({ length: n ? 3 : 1 }, a)), e === uc && (yc = t, n || (Je === "menu" ? ds() : Je === "pause" && Kr(0), us("Graphics updated")));
@@ -729,6 +751,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       s = Math.sin(Math.atan2(e.x - c.x, c.z - e.z) - c.yaw) * 0.83, r = 1 - Le(h / 300, 0, 0.19);
     }
     let a = Tt.createBufferSource(), o = Tt.createGain(), l = Tt.createStereoPanner();
+    if(n.startsWith("fire") && e) r *= jt[e.kit]?.tone || 1;
     a.buffer = Ec[n], a.playbackRate.value = dn(0.94, 1.058) * r, o.gain.value = i * t * (n.startsWith("fire") ? 0.74 : 1), l.pan.value = s, a.connect(o), o.connect(l), l.connect(Wr), a.start();
   }
   var Je = "loading", Ke = [], rt = [], an = [0, 0], qs = [], dy = [], er = 300, Vt = 0, zn = 0, Oi = -1, Ie = { mode: "solo", size: 4, level: 1, target: 30, together: false, kit: 0 }, Ge = { volume: 57, theme: 0, quality: "Auto", finish: "Factory", sens: 100, fov: 72, marker: "Mint", showFps: false, motion: 78, assist: true, flip: false }, rn = { xp: 0, rounds: 0, wins: 0, kills: 0, deaths: 0, best: 0, hits: 0, shots: 0, history: [] }, Mu = true, py = { ...Ge }, my = JSON.stringify(rn), rp = "yardline.pier9.v1";
@@ -844,6 +867,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   function Ty(n, e) {
     let t = n.brain, i = ap[Ie.level], s = { x: 0, z: 0, yaw: n.yaw, pitch: n.pitch, kit: -1 };
+    if (n.blind > Vt) { t.foe=null; t.look=.14; return s; }
     if (t.look -= e, t.plan -= e, t.strafe -= e, t.break -= e, t.reaction -= e, t.look <= 0) {
       t.look = dn(0.092, 0.162);
       let a = null, o = 999;
@@ -948,7 +972,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     e += District.award(n, Oi === n.team);
     return rn.xp += e, rn.rounds++, rn.wins += Oi === n.team ? 1 : 0, rn.kills += n.kills, rn.deaths += n.deaths, rn.hits += n.hits, rn.shots += n.shots, rn.best = Math.max(rn.best, n.best), rn.history.unshift({ day: (/* @__PURE__ */ new Date()).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }), result: Oi === -1 ? "Draw" : Oi === n.team ? "Win" : "Loss", score: District.displayScore(n,District.individual()?0:n.team) + " \u2013 " + District.displayScore(n,District.individual()?1:1-n.team), kills: n.kills, deaths: n.deaths, xp: e }), rn.history.length = Math.min(12, rn.history.length), eo(), e;
   }
-  var _i = "", to = [], zi = null, fp = 0, Zs = 0, li = null, Iy = 0, Js = 0, tr = () => Ie.mode === "lan" && _i === "join", jr = () => Ie.mode === "lan" && _i === "host", Zr = () => District.connected(), Va = "x y z yaw pitch hp vx vy vz ground crouch move bob lean flash kick sprint zoom reload kit swap inspect safe hit hitType hurt hurtAngle badge badgeTime killer respawn land kicker lastFire lastHit kills deaths shots hits streak best headshots ammo spread slot slots team gear tokens points assists travel slide blind slow hack tagged down action holding maxHp meleeOnly prop".split(" ");
+  var _i = "", to = [], zi = null, fp = 0, Zs = 0, li = null, Iy = 0, Js = 0, tr = () => Ie.mode === "lan" && _i === "join", jr = () => Ie.mode === "lan" && _i === "host", Zr = () => District.connected(), Va = "x y z yaw pitch hp vx vy vz ground crouch move bob lean flash kick sprint zoom reload kit swap inspect safe hit hitType hurt hurtAngle badge badgeTime killer respawn land kicker lastFire lastHit kills deaths shots hits streak best headshots ammo spread slot slots team gear tokens earned points assists travel slide blind slow hack tagged down action holding maxHp meleeOnly prop castAt castEnd castId changed".split(" ");
   function Jr(packet) { District.send(packet); }
   function no() { _i = ""; zi = li = null; to = []; Ie.mode = "solo"; District.disconnect(); Fi(); }
   function dp() { if (Je !== "menu") Tu(false); no(); us("Party disconnected"); }
@@ -995,7 +1019,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       if (Number.isInteger(s[Va.indexOf("kit")]) && jt[s[Va.indexOf("kit")]]) {
         for (let l = 0; l < Va.length; l++) {
           let c = Va[l], h = s[l];
-          typeof h == typeof i[c] && typeof h != "object" && (i[c] = h), ["ammo","slots","gear","tokens"].includes(c) && Array.isArray(h) && h.every(Number.isFinite) && (i[c] = h);
+          typeof h == typeof i[c] && typeof h != "object" && (i[c] = h), ["ammo","slots","gear","tokens","earned"].includes(c) && Array.isArray(h) && h.every(Number.isFinite) && (i[c] = h);
         }
         r && a.hp > 0 && i.hp > 0 && (i.yaw = a.yaw, i.pitch = a.pitch, !e && Dt(i, a) < 1 && (i.x = qt(i.x, a.x, 0.65), i.z = qt(i.z, a.z, 0.65), i.y = qt(i.y, a.y, 0.55), Cc(i))), o === 0 && i.reload > 0 && xn("reload", i), o > 0 && i.reload === 0 && xn("ready", i);
         if(District.modeIs(12) && i.team!==i.modelTeam)District.role(i);
@@ -1213,6 +1237,8 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       if (Je !== "play" || !pi || e.pointerType === "mouse") return;
       let t = e.target, i = t.dataset.touch;
       if (i === "use") ls.pick = true;
+      const press={lethal:'KeyG',tactical:'KeyX',knife:'KeyV',call0:'Digit3',call1:'Digit4',call2:'Digit5',bonus:'KeyT',rotate:'KeyB'};
+      if (press[i]) { Su.add(press[i]); e.preventDefault(); return; }
       if (i === "pause") return Xs();
       if (i === "switch") {
         Xr = rt[0].slots[1 - rt[0].slot] ?? -1;
@@ -1300,6 +1326,8 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     for (let n of kr) n.model.base.visible = false;
   }
   function ds() {
+    // Prewarm the 3D scene once. The lobby artwork fills the entire screen.
+    if (J("harbour").naturalWidth && (Cn || kr.length)) return;
     if (Je === "menu") {
       if (Cn) return Zy();
       if (Pt) {
@@ -1349,8 +1377,8 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     });
   }
   function Ep(n, e, t, i, s) {
-    let r = Math.max(0.48, Math.min(s / 735, i / 900));
-    i / s < 1 && (r = Math.min(i / 669, s / 790)), i / s > 2.5 && (r = s / 643), pi && (r = Math.max(r, 0.57));
+    let r = Math.min(s / 735, i / 900);
+    i / s < 1 && (r = Math.min(i / 669, s / 790)), i / s > 2.5 && (r = s / 643), pi && (r = Math.min(Math.max(r, 0.57),s/600,i/650));
     let a = i / r, o = s / r, l = a / 2, c = o / 2;
     fe.save(), fe.translate(e, t), fe.scale(r, r), fe.beginPath(), fe.rect(0, 0, a, o), fe.clip();
     let h = fi[n.team], u = Math.max(0, Math.ceil(er)), f = n.hp > 0, p = !f, g = a < 740, _ = rt.indexOf(n);
@@ -1401,7 +1429,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       mt(v, x - 28, A, 57, os, 4), mt(v, x - 28, 4, 57, h), mt(v + 18, x - 3, 19, 6, "#fbfffd"), mt(v + 24.5, x - 9, 6, 18, "#fbfffd"), vt(Math.ceil(n.hp), v + 50, x + 3, 37, n.hp < 35 ? "#ff735e" : "white", "left", Vr);
       for (let C = 0; C < 10; C++) {
         let I = (A - 120) / 10;
-        mt(v + 105 + C * I, x - 6, I - 2, 13, "#fff3"), mt(v + 105 + C * I, x - 6, (I - 2) * Le(n.hp / 10 - C), 13, n.hp < 35 ? "#ff7957" : h);
+        mt(v + 105 + C * I, x - 6, I - 2, 13, "#fff3"), mt(v + 105 + C * I, x - 6, (I - 2) * Le(n.hp * 10 / n.maxHp - C), 13, n.hp < 35 ? "#ff7957" : h);
       }
       let T = a - A - 24;
       mt(T, x - 28, A, 57, os, 4), mt(a - 28, x - 28, 4, 57, "#ffc457"), vt(jt[n.kit].name, T + 16, x - 6, 20, "#fff"), vt(jt[n.kit].kind.toUpperCase(), T + 16, x + 13, 11, "#d9ddde", "left", An), vt(su(n.ammo[n.kit]), a - 89, x + 3, 39, n.ammo[n.kit] < 6 ? "#ffb444" : "#fff", "right", Vr), vt("/ " + District.capacity(n), a - 82, x + 5, 18, "#ccd5d9"), !pi && !g && (oi(), vt(n.kills + " K   /   " + n.deaths + " D", l, o - 22, 13, "#fff", "center", An), oi(false));
@@ -1429,7 +1457,8 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   var Ic = {}, Ys = {}, Ap = [], Or = null, Gd, Hd, Cp, Rp = [];
   async function qy() {
-    let n = ["menu00", "menu10", "menu20", "pilot00", "pilot10"];
+    let n = ["pilot00", "pilot10"];
+    if (!J("harbour").naturalWidth) n.push("menu00", "menu10", "menu20");
     for (let e = 0; e < 3; e++) for (let t = 0; t < 4; t++) n.push("hand" + e + t);
     for (let e = 0; e < n.length; e += 3) await Promise.all(n.slice(e, e + 3).map(async (t) => {
       Ic[t] = await Mc("compat-" + t);
@@ -1568,7 +1597,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     let V = xc;
     if (V.putImageData(Or, e, t), V.save(), V.translate(e, t), V.beginPath(), V.rect(0, 0, i, s), V.clip(), n.hp > 0 && !n.prop && !n.meleeOnly) {
       let L = n.zoom > 0.55 ? 1 : n.inspect > 0.12 ? 2 : n.reload > 0.1 ? 3 : 0, z = Ic["hand" + jt[n.kit].rig + L], X = Math.min(s * 16 / 9, i * 1.39), k = X * 9 / 16, j = n.move * (1 - n.zoom) * Ge.motion / 100, W = (i - X) / 2 + j * Math.sin(n.bob) * 0.017 * i, se = (L === 1 ? (s - k) / 2 : s - k) + j * (1 + Math.cos(2 * n.bob)) * 0.01 * s + n.sprint * 0.085 * s + 0.32 * s * Math.sin(n.swap / 0.38 * $e) - n.kick * s * 0.019;
-      if (V.drawImage(z, W, se, X, k + s * n.kick * 0.023), n.flash > 0) {
+      if (District.drawHand(V,n,L,W,se,X,k+s*n.kick*.023,z), n.flash > 0) {
         let re = c + (n.zoom > 0.55 ? 0 : X * 0.09), ae = h + (n.zoom > 0.55 ? 0.15 : 0.129) * s, Se = 0.095 * s, Be = V.createRadialGradient(re, ae, 0, re, ae, Se);
         Be.addColorStop(0, "#ffffdd"), Be.addColorStop(0.3, "#ffad27dc"), Be.addColorStop(1, "#ff640000"), V.fillStyle = Be, V.fillRect(re - Se, ae - Se, Se * 2, Se * 2);
       }

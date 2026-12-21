@@ -11,6 +11,7 @@ function beginReplay(p){
  replay={id:p.id,time:Vt,frames:[...historyFrames,{time:Vt,poses:Ke.map(pose)}]}
 }
 function render(dt,draw){
+ if(rt[0])floorItems(rt[0])
  if(!replay||rt[0].hp>0||Vt-replay.time>2||zn||!Ke[replay.id])return draw(dt)
  const saved=Ke.map(pose),me=rt[0],frames=replay.frames
  const r=Le((Vt-replay.time)/1.94)* (frames.length-1),i=Math.floor(r),w=r-i
@@ -57,8 +58,19 @@ function look(p,rig){
  vc.value=texture(id);qd.value=id?1:0
  mu._cloth.color.set(p.load.skin?palette[p.load.skin]:0xffffff)
  const length=[1,1,1.085,1,1,1,.94,1.04][type]
- rig.root.scale.set(1,1,length+(p.kit%10)*.002)
- rig.root.position.y-=p.slide*.088
+ const item=catalog[p.kit],shape=item.form
+ const ext=[0,-.065,.04,-.06,.085,0,.033,-.085,.062,-.1][shape]
+ rig.root.scale.set(1,1,length+ext)
+ const offset=(1-p.zoom)*(shape-4)*.004
+ rig.root.position.x+=offset
+ rig.root.position.z+=offset+([.0,.02,-.027,-.032,.036,.025,-.02,-.05][type])*(1-p.zoom)
+ rig.root.rotation.z+=offset*1.6
+ if(p.reload)rig.root.rotation.y+=Math.sin($e*p.reload/item.refill)*([.04,.12,-.13,.08,.25,.21,-.03,-.15][type]+offset*2)
+ const cast=throwMotion(p)
+ rig.root.position.y-=p.slide*.088+cast*.14
+ rig.root.rotation.x-=cast*.22
+ rig.root.rotation.z+=cast*.24
+ rig.left.position.y-=cast*.26
 }
 function overlay(p,w,h){
  const m=match,c=w/2,b=h/2
@@ -71,6 +83,7 @@ function overlay(p,w,h){
   vt('RECORDED VIEW',c,h-21,13,'white','center',An);return
  }
  if(zn>0)return
+ actionArt(p,w,h)
  const dot=(q,label,color='#ffcc60',height=1.6,edge=false)=>{
   const v=Lt(q.x,height,q.z).project(Et)
   if(!Number.isFinite(v.x)||v.z<0||v.z>=1||!edge&&Math.abs(v.x)>.98)return
@@ -89,9 +102,9 @@ function overlay(p,w,h){
  }
  for(const a of m.areas){
   const ally=!enemy(p,Ke[a.by]),dist=Dt(p,a),color=ally?'#a8e6fa':'#ff977a'
+  if(a.kind==='flyover')continue
   if(a.kind==='throw'){
-   const f=Le((Vt-a.start)/(a.until-a.start))
-   dot({x:qt(a.from.x,a.x,f),z:qt(a.from.z,a.z,f)},'•',color,1.3+Math.sin(f*$e)*1.6)
+   flightArt(a,w,h)
   }else if(a.kind==='smoke'){
    const v=Lt(a.x,1.4,a.z).project(Et)
    if(dist<3.8)mt(0,0,w,h,'#acaeacf5')
@@ -99,7 +112,7 @@ function overlay(p,w,h){
     const x=(1+v.x)*c,y=(1-v.y)*b,r=h*a.r/dist,gr=fe.createRadialGradient(x,y,0,x,y,r)
     gr.addColorStop(0,'#afb2afff');gr.addColorStop(.55,'#a8adadf8');gr.addColorStop(1,'#969b9c00');mt(x-r,y-r,2*r,2*r,gr)
    }
-  }else if((ally||has(p,20)||dist<7||a.robot)&&!a.stealth)dot(a,a.kind.toUpperCase(),color,.62)
+  }else if((ally||has(p,20)||dist<7||a.robot)&&!a.stealth)dot(a,(a.title||a.kind).toUpperCase(),color,a.kind==='guard'?1.32:.62)
  }
  for(const [i,site] of m.zones.entries()){
   if(site.dead||modeIs(19)&&i!==m.gate)continue
@@ -109,33 +122,22 @@ function overlay(p,w,h){
  for(const flag of m.flags)if(flag.carrier!==p.id)dot(flag,'FLAG',fi[flag.team],1.12,true)
  if(modeIs(8)&&!m.bomb&&m.caseId!==p.id)dot(Ke[m.caseId]||m.casePos,'CASE','#ffd477',1.1,true)
  if(p.blind>Vt)mt(0,0,w,h,'rgba(245,242,215,'+Le((p.blind-Vt)*1.25)+')')
- for(const d of m.drops)if(d.tag||d.crate||Dt(d,p)<5){
-  if(!d.tag&&!d.crate&&Dt(d,p)<2.25)continue
-  if(qr(ki(p),Lt(d.x,.35,d.z)))dot(d,d.tag?'TAG':d.crate?'SUPPLY':catalog[d.kit].name,d.tag||d.crate?fi[d.team]:'#ffffff',.4)
+ for(const d of m.drops){
+  if(d.tag||d.crate){
+   if(clearPath(p,d)){if(d.crate&&Cn)drawSupply(d,w,h);dot(d,d.tag?'TAG':'SUPPLY',fi[d.team],d.tag?.67:.94)}
+  }else if(Dt(d,p)<12&&clearPath(p,d))drawDrop(p,d,w,h)
  }
  const status=m.nuke?'TACTICAL NUKE   '+Math.ceil(m.nuke.time-Vt):m.until>Vt&&book.subtitles?m.text:modeIs(2)?'ROUND '+m.round+'    /    '+(m.attack===p.team?'ATTACK':'DEFEND'):modeIs(12)?p.meleeOnly?'INFECTED  /  KNIFE':'SURVIVE':modeIs(18)?p.prop?'PROP  /  HIDE':'HUNT THE CRATES':modeIs(19)?'GATE '+Math.min(10,m.gate+1)+' / 10':modeIs(14)?Math.max(0,3-p.deaths)+' LIVES':individual()?'YOU       /       RIVAL':''
  if(status){mt(c-153,82,306,24,'#10171de6',3);vt(status,c,94,14,'#ffdd93','center',An)}
  if(p.hp<=0)return
- if(p.action||nearest(p)){
-  const d=nearest(p)
-  const key=p.action?'HOLD E   /   '+p.action:'E   /   '+(d.crate?'CLAIM DROP':catalog[d.kit].name)
-  mt(c-115,b+119,230,29,'#121c20df',3);vt(key,c,b+133,14,'#fff','center',An)
-  if(p.action)mt(c-115,b+148,230*Le(p.holding),3,'#ffbe46')
+ const d=nearest(p)
+ if(Cn&&d&&!d.crate&&!sheets.has(d.kit))sheet(d.kit)
+ if(p.action||d){
+  const key=keyName('E'),text=p.action?'HOLD '+key+'   /   '+p.action:key+'   /   '+(d.crate?'CLAIM DROP':p.slots.includes(d.kit)?'REFILL '+catalog[d.kit].name:catalog[p.kit].name+'   →   '+catalog[d.kit].name)
+  mt(c-148,b+114,296,33,'#0b1116ea',3);vt(text,c,b+131,16,'#ffe4a1','center',An)
+  if(p.action)mt(c-148,b+147,296*Le(p.holding),3,'#ffbe46')
  }
- if(modeIs(19,12,18,13,14))return
- const disabled=m.emp[p.team]>Vt||p.hack>Vt
- for(let j=0;j<3;j++){
-  const id=p.load.streaks[j],on=p.tokens.includes(id),y=h-163+j*26
-  mt(24,y,202,23,on?'#fdc755':'#0c171dcf',2)
-  vt((j+3)+'   '+streaks[id][1].toUpperCase(),34,y+12,12,on?'#141d23':'#efefef','left',An)
-  vt(disabled?'EMP':on?'READY':Math.min(p.streak,requirement(p,id))+'/'+requirement(p,id),216,y+12,12,on?'#141d23':'#ffc561','right',An)
- }
- const bonus=p.tokens.find(id=>!p.load.streaks.includes(id))
- if(bonus!=null){mt(24,h-191,202,25,'#ffca62');vt('T   '+streaks[bonus][1],33,h-178,14,'#111')}
- if(!pi){
-  const line=[0,1].map(j=>(j?'X':'G')+' '+items[j][p.load.gear[j]].toUpperCase()+' '+p.gear[j]).join('    ')
-  mt(w-335,h-117,311,24,'#0c171dcf',2);vt(line,w-35,h-105,12,'#eee','right',An)
- }
+ equipmentHUD(p,w,h)
  if(p.zoom>.6&&(part(p,1)||part(p,2)||part(p,4)||part(p,15))){
   _c(c,b,part(p,2)?3:2,'#ff6242')
   if(part(p,4)||part(p,15)){fe.strokeStyle='#fff9';fe.lineWidth=1.5;fe.beginPath();fe.arc(c,b,part(p,4)?10:17,0,ps);fe.stroke()}

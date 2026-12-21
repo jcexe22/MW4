@@ -2,6 +2,7 @@
 let account='',partner='',remoteKit=baseClass(1),otherClass=baseClass(2),looking=false
 let service=false,statusInfo={},stream,roomId='',syncTimeout,offlineProfile,posted=Promise.resolve(),sequence=0,lastPacket=-1
 let available=false,hasLoggedOut=false
+let queuedInput=null
 const edges=['inspect','knife','pickup','lethal','tactical','rotate','call0','call1','call2','bonus']
 function clearEdges(cmd){for(const k of edges)cmd[k]=false}
 async function api(action,body){
@@ -23,10 +24,31 @@ function scheduleSync(){
 function shareClass(){send({type:'loadout',cl:current(),second:book.classes[(book.active+1)%slots()]})}
 function send(msg){
  if(!roomId)return
+ if(msg.type==='u'){
+  if(queuedInput?.id===roomId){
+   const old=queuedInput.input||{},next=msg.u
+   for(const k of [...edges,'reload','jump','fire'])if(old[k])next[k]=true
+   if(next.kit<0&&old.kit>=0)next.kit=old.kit
+   queuedInput.input={...next}
+   return
+  }
+  const pending=queuedInput={id:roomId,input:{...msg.u}}
+  // Only one input request may be in flight. Fold motion into the next
+  // request without letting a newer position erase a pending button tap.
+  const drain=async()=>{
+   try{
+    while(queuedInput===pending&&pending.input&&roomId===pending.id){
+     const u=pending.input;pending.input=null
+     const response=await fetch('./api/relay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pending.id,msg:{type:'u',u,seq:++sequence}})})
+     if(!response.ok)break
+    }
+   }finally{if(queuedInput===pending)queuedInput=null}
+  }
+  drain().catch(()=>{});return
+ }
  if(msg.type==='leave'){api('leave',{}).catch(()=>{});return}
  const id=roomId
  // One ordered stream per direction. Keep action edges even if a later movement packet is sent.
- if(msg.type==='u')msg.u={...msg.u}
  msg.seq=++sequence
  const payload=JSON.stringify({id,msg})
  const deliver=async()=>{
@@ -34,7 +56,7 @@ function send(msg){
   const response=await fetch('./api/relay',{method:'POST',headers:{'Content-Type':'application/json'},body:payload})
   if(!response.ok&&id===roomId)throw Error('Connection interrupted')
  }
- if(msg.type==='s'&&!msg.done||msg.type==='u'&&!edges.some(k=>msg.u[k]))deliver().catch(()=>{})
+ if(msg.type==='s'&&!msg.done)deliver().catch(()=>{})
  else posted=posted.then(deliver).catch(()=>us('Party message could not be delivered.'))
 }
 function world(){
@@ -73,7 +95,7 @@ function receive(data){
  Uy(msg)
 }
 function disconnect(){
- roomId='';partner='';looking=false;_i='';Ie.mode='solo';sequence=0;lastPacket=-1
+ queuedInput=null;roomId='';partner='';looking=false;_i='';Ie.mode='solo';sequence=0;lastPacket=-1
  remoteKit=baseClass(1);otherClass=baseClass(2)
 }
 function updateStatus(info){
@@ -121,6 +143,7 @@ async function connect(){
 }
 const netButton=(action,label,user='',gold=false)=>'<button data-online="'+action+'" data-user="'+escaped(user)+'" class="'+(gold?'gold':'')+'">'+label+'</button>'
 function social(){
+ J('desk').dataset.screen='social'
  page='social'
  const s=statusInfo,old=J('friendName')?.value||'',typing=document.activeElement===J('friendName')
  let html='<div class="tag"><b></b> YARDLINE   /   PARTY</div><h2>Friends</h2>'

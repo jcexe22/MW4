@@ -41,12 +41,16 @@ function status(name){
 }
 function notify(n){if(online(n))emit(n,{status:status(n)})}
 function announce(n){for(const f of all("select dst from contacts where src=? and kind='friend'",n))notify(f.dst)}
+// Frames already in transit can arrive just after the other player leaves.
+const departed=new Map()
 function leave(name){
  queue.delete(name)
  const affected=[]
  for(const [id,v]of invites)if(v.to===name||v.from===name){invites.delete(id);affected.push(v.to)}
  const room=rooms.get(name)
- if(room){rooms.delete(name);rooms.delete(room.partner);affected.push(room.partner)}
+ if(room){
+  for(const user of [name,room.partner])departed.set(user,{id:room.id,role:rooms.get(user)?.role,until:Date.now()+2500})
+  rooms.delete(name);rooms.delete(room.partner);affected.push(room.partner)}
  for(const n of new Set(affected))if(n!==name)notify(n)
 }
 function pair(a,b){
@@ -64,6 +68,7 @@ function rate(key,max,period){
 }
 setInterval(()=>{
  const now=Date.now()
+ for(const [k,v]of departed)if(v.until<now)departed.delete(k)
  for(const [k,v]of limits)if(v.end<now)limits.delete(k)
  for(const [k,v]of invites)if(v.exp<now){invites.delete(k);notify(v.to)}
  for(const [n,c]of streams)if(now>c.expiry)c.res.end();else c.res.write(': keepalive\n\n')
@@ -155,6 +160,10 @@ const server=http.createServer(async(req,res)=>{
   }
   if(action==='relay'){
    const room=rooms.get(me)
+   const last=departed.get(me)
+   if(last&&last.id===data.id&&last.until>Date.now()&&['s','u'].includes(data.msg?.type)&&transportValid(data.msg,last.role)){
+    return reply(200,{discarded:true})
+   }
    if(!room||room.id!==data.id||!transportValid(data.msg,room.role))return fail('Invalid party message',409)
    emit(room.partner,{id:room.id,msg:data.msg});return reply(200,{ok:true})
   }

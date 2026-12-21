@@ -14,13 +14,10 @@ const names=[
 const defaults=jt.slice()
 const catalog=names.map((name,id)=>{
  const type=Math.floor(id/10),rig=[0,1,0,2,1,1,0,0][type],d=defaults[rig]
- const k=id%10, delta=[0,-1,2,1,-2,0,1,-1,2,-2][k]
+ const [mag,dmg,ms,refill,punch,bloom,shade,form]=profiles[id]
  return {...d,id,name,rig,type,kind:['AR','SMG','LMG','Sniper','Pistol','Auto','Shotgun','Heavy'][type],
-  rate:[d.rate,d.rate,.118,d.rate,.2,.076,.49,.86][type]*(1+delta*.04),
-  mag:Math.max(1,[d.mag,d.mag,60,d.mag,12,18,7,2][type]+(type<6?delta:0)),
-  dmg:[d.dmg,d.dmg,31,d.dmg,34,17,67,74][type]+delta,
-  refill:[d.refill,d.refill,2.6,d.refill,1.12,1.34,1.95,2.22][type],
-  spread:type===6?.041:d.spread*(1+delta*.04)}
+  rate:ms/1000,mag,dmg,refill,spread:bloom/1000,pitch:punch/1000,coat:parseInt(shade,16),form,
+  tone:[0,15,30,40].includes(id)?1:[.99,1.08,.85,.93,1.11,1.21,.79,.7][type]+(form-4)*.034}
 })
 const maps=words('Pier 09|Blackwater|Terminal 04|Foundry|Overpass|Coldfront|Dustbowl|Metro|Skyline|Dry Dock|Old Town|Depot|Refinery|Substation|Crossroads|Harbor|Ironworks|Summit|Downtown|Junction')
 const modes=words('Team Deathmatch|Free-for-All|Search & Destroy|Domination|Headquarters|Hardpoint|Capture the Flag|Demolition|Sabotage|Kill Confirmed|Ground War|Team Tactical|Infected|Gun Game|One in the Chamber|King of the Hill|1v1 Arena|2v2 Arena|Prop Hunt|Parkour Trials')
