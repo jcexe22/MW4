@@ -68,6 +68,7 @@ const bake=()=>{
   await p.evaluate(()=>window.prepareArt())
   const ids=await p.evaluate(()=>[...document.querySelectorAll('[id^=pose-]')].map(s=>Number(s.id.slice(5))))
   for(const id of ids){
+   if(process.env.IDS&&!process.env.IDS.split(",").includes(String(id)))continue
    const n='kit'+String(id).padStart(2,'0')
    if(process.env.SKIP&&fs.existsSync(path.join(out,n+'.json')))continue
    const {webp,png,...stats}=await p.evaluate(k=>window.renderSheet(k),id)

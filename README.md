@@ -1,10 +1,14 @@
 # MW4
 
-Yardline HD multiplayer expansion built from the original supplied HTML. The game keeps the original Three.js renderer, compatibility renderer, movement, camera, aim damping, character rigs and weapon animations. No account is needed for local matches.
+Yardline HD multiplayer expansion built from the original supplied HTML. The game keeps Yardline’s maps, player movement, camera controls and audio. Original 3D equipment and animated first-person poses work with Three.js and a compatibility renderer. No account is needed for local matches.
 
 ## Play
 
-Open the served game, choose a mode and arena, then press **Play**. Go to **Loadouts** for your two weapon slots, operator, attachments, camouflage, equipment, perks and three streaks. Select a streak slot at the top of the editor before picking its replacement. The class list starts with five slots and expands to ten as you rank up.
+Open the served game, choose a mode and arena, then press **Play**. Vote on one of three arenas in the seven-second lobby. A tied vote favours the first tied arena on the ballot. **Start now** skips the wait. After the result, the lobby opens again for twelve seconds with a new ballot. **Leave lobby** returns to the menu.
+
+The player cards show names, levels and banners. Local matches label the bots and rotate one between matches. In local chat, entering a map name casts a vote. On the separate party server two connected players can exchange messages and votes. The static site does not provide public matchmaking or live chat with other visitors.
+
+Go to **Loadouts** for your two weapon slots, operator, attachments, camouflage, equipment, perks and three streaks. Select a streak slot at the top of the editor before picking its replacement. The class list starts with five slots and expands to ten as you rank up.
 
 If the HUD appears over an empty map, open **Esc → Fix blank screen → Resume**. This switches an active WebGL match to the compatibility renderer while keeping the score, timer and class. The game also tries to recover automatically when it loses its graphics context or detects repeated blank frames at a transition. To start directly in compatibility mode, open [the compatibility link](https://jcexe22.github.io/MW4/?safe=1). Opening the standard address enables WebGL again when available.
 
@@ -23,25 +27,40 @@ If the HUD appears over an empty map, open **Esc → Fix blank screen → Resume
 | T | Use a bonus reward from a supply drop |
 | Tab and Esc | Scoreboard and pause menu |
 
-Search & Destroy is first to three rounds. Attackers hold E inside A or B. Defenders can disarm an active site. The clock pauses at zero while a site remains armed. The killcam uses recorded player poses. It does not record a video file.
+Search & Destroy is first to three rounds. Attackers hold E inside A or B. Defenders can disarm an active site. The clock pauses at zero while a site remains armed. A decisive elimination triggers a winning killcam using the last two seconds of recorded poses. A timer or objective win goes straight to the round result. The replay reconstructs the action locally and does not store video. During gameplay the defeated player’s name, level and banner appear at the bottom.
 
-## Beta rules
+## Scorestreaks
 
-Choose **three** rewards per class. Press the key shown next to a gold READY row. Unused charges survive a respawn. Your run resets on death. A new Search & Destroy round resets all charges. Support eliminations do not generate further rewards.
+Choose **three** rewards per class. Press the key shown next to a gold READY row. Unused charges survive a respawn. Your run resets on death. A new Search & Destroy round resets all charges. Support eliminations count towards the scoreboard only.
 
-| Reward | Kills | Effect |
+| Action | Points towards the current run |
+| --- | ---: |
+| Elimination | 100 |
+| Headshot bonus | 25 |
+| One shot from full health | 50 extra |
+| Second, third or fourth elimination within three seconds of the last | 50, 75 or 100 extra |
+| Assist | 40 |
+| Sensor tag | 25 |
+| Confirm or deny a tag | 75 or 25 |
+| Capture a zone or hold one | 125 or 15 every three seconds |
+| Capture or return a flag | 150 or 50 |
+| Plant, disarm or secure a site | 100, 150 or 100 |
+
+Personal score is separate from the team’s victory condition. An objective can earn you a reward even with zero eliminations.
+
+| Reward | Points | Effect |
 | --- | ---: | --- |
-| UAV | 3 | Up to 30 seconds of team radar |
-| Care Package | 4 | One supply crate, claimed with E |
-| Counter-UAV | 5 | Up to 24 seconds of radar disruption |
-| Sentry Gun | 6 | Destructible ground guard |
-| Attack Helicopter | 7 | Up to 20 seconds of air support |
-| Pave Low | 10 | Armoured patrol for up to 26 seconds |
-| Tactical Nuke | 25 | Five-second victory countdown |
+| UAV | 300 | Up to 30 seconds of team radar |
+| Care Package | 400 | One supply crate, claimed with E |
+| Counter-UAV | 500 | Up to 24 seconds of radar disruption |
+| Sentry Gun | 600 | Destructible ground guard |
+| Attack Helicopter | 700 | Up to 20 seconds of air support |
+| Pave Low | 1000 | Armoured patrol for up to 26 seconds |
+| Tactical Nuke | 2500 | Five-second victory countdown |
 
 Air and ground support have health bars. Red marks enemy support and blue marks allied support. Arrows beside the timers point towards them. The last active UAV or Counter-UAV controls its team's radar effect. Care packages grant a charge on an existing key or a bonus on T. The status feed reports who called each reward and when it was destroyed.
 
-Choose one of each pair. Marathon changes sprint transitions, while Bling unlocks a second primary attachment. Hardline lowers all three thresholds by one, while Lightweight increases movement speed. Awareness reveals nearby movement and devices, while Resilience reduces area damage and disruption. Stars track mastery.
+Choose one of each pair. Marathon changes sprint transitions, while Bling unlocks a second primary attachment. Hardline lowers all three thresholds by 100 points, while Lightweight increases movement speed. Awareness reveals nearby movement and devices, while Resilience reduces area damage and disruption. Stars track mastery.
 
 Infected, Gun Game, One in the Chamber, Prop Hunt and Parkour Trials disable perks, support and throwables. Use Team Deathmatch to try a full class. Each new life starts with one lethal and one tactical item.
 
@@ -49,17 +68,17 @@ Infected, Gun Game, One in the Chamber, Prop Hunt and Parkour Trials disable per
 
 * Pier 09 and 19 additional layouts using the original industrial art kit. New layouts share scenery and use different obstacle and lane plans.
 * 20 rule sets, including objective modes, arena sizes, individual play and solo trials. The selection screen gives the rules for each.
-* 22 items, including a knife and 21 arcade profiles across seven categories. The 12 primary and nine secondary choices keep their original save IDs. Old classes with retired entries receive compatible replacements. The six ratings show accuracy, damage, range, fire rate, mobility and control on a scale of 1–100. They use the three supplied animation rigs with procedural model variations, per-item tuning, attachments, material finishes, and pose sheets. The names are inventory labels. These are original game props with shared parts.
+* 22 items, including a knife and 21 arcade profiles across seven categories. The 12 primary and nine secondary choices keep their original save IDs. Old classes with retired entries receive compatible replacements. The six ratings show accuracy, damage, range, fire rate, mobility and control on a scale of 1–100. Each item has an original mesh profile and handling values. The M4A1 and AK-47 have distinct stocks, handguards, sights, magazines and finishes. The three shotguns use different spread patterns and an expanding segmented reticle.
 * The Loadouts screen shows class tabs, the equipped pair and a side preview. The HUD shows each slot, perk tier, equipment count and streak threshold. A spent reward can be earned again after respawning. The special modes with fixed equipment disable support.
-* The compatibility renderer streams selected six-pose sheets. The WebGL renderer draws the equipment in 3D. A separate 24-frame glove sequence animates throws. Surface masks add roughness, wear and metal variation to six environment materials on supported devices.
-* Six perks, seven killstreaks, 10 lethal and 10 tactical choices, attachments, camos, sleeve colours, emblems and calling cards.
+* The WebGL and compatibility renderers use the same model definitions with articulated hands, reloads, inspect poses and throws. Six-pose images provide loadout previews and fallback artwork. Surface masks add roughness, wear and metal variation to six environment materials on supported devices.
+* Six perks, seven scorestreaks, 10 lethal and 10 tactical choices, attachments, camos, sleeve colours, emblems and calling cards.
 * Barracks, match history, medals, 100 career challenges and rotating daily and weekly goals. Original guest saves are read from the original browser storage key on the same origin. An offline file, a different domain or another browser may have separate storage. Server accounts keep a separate profile.
 
 ## Artwork and transfer sizes
 
-The 21 active equipment sheets in [kits.json](kits.json) occupy 2,038,114 bytes in WebP and stream on demand. Their original 32-bit TGA masters occupy 227,598,714 bytes including transparency. The website never downloads the masters. Retired artwork remains in the repository for backwards reference. The active roster uses the pose IDs in the HTML.
+The 21 active equipment sheets in [kits.json](kits.json) occupy 1,830,318 bytes in WebP and stream on demand. Their original 32-bit TGA masters occupy 227,598,714 bytes including transparency. The website never downloads the masters. Retired artwork remains in the repository for backwards reference. The active roster uses the pose IDs in the HTML.
 
-The lobby uses an original generated sunset illustration. Surface masks are derived from the supplied Yardline HD industrial texture plates. The asset pipeline uses the existing character and prop rigs. No third-party weapon models are included.
+The lobby uses an original generated sunset illustration. Surface masks are derived from the supplied Yardline HD industrial texture plates. The equipment pipeline builds meshes in src/wardrobe.js and uses the existing character rigs. No third-party weapon models are included.
 
 ## Hosting
 
@@ -80,6 +99,8 @@ node tools/build.mjs ../Yardline-HD-MW4.html
 ```
 
 With Playwright and Chromium available, run `node tests/browser.cjs`, `node tests/inputs.cjs` and `node tests/party.cjs`. To use a local browser executable set CHROMIUM. These checks use local HTTP servers and an in-memory test database. The browser suite exercises each rule set and scripted objectives. Run `ALL_PAIRS=1 node tests/browser.cjs` for a one-second startup, physics and pixel check of all 400 combinations. The input suite also runs a bot match to completion.
+
+Run `node tests/lobby.cjs` to check the countdown, chat, map vote, bonuses, objective-only unlock, winning replay, automatic return and roster rotation. The party test uses two isolated accounts to exercise the server relay.
 
 Run `node tests/support.cjs safe`, `node tests/support.cjs firefox` and `node tests/support.cjs webgl` for the deterministic perk, reward, input, migration and shootdown tests. Set CAPTURES to an output directory for screenshots. The tests instrument local copies of the game in browser memory.
 

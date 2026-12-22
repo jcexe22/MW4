@@ -30,7 +30,7 @@ async function main(){
   await page.goto('http://127.0.0.1:'+site.address().port+'/'+(kind==='webgl'?'':'?safe=1'))
   await page.waitForSelector('#home',{timeout:90000})
   assert.equal(await run('Cn'),kind!=='webgl')
-  await page.click('#play')
+  await page.click('#play');await page.click('#queueStart')
   if(await page.isVisible('#altcapture'))await page.click('#altcapture')
   await run(`zn=0;Vt=4
     window.me=rt[0];window.foe=Ke[1];window.ally=Ke[2]
@@ -54,7 +54,7 @@ async function main(){
    check(speed(0,[25])>speed(0,[]),'Lightweight')
    const sprint=perks=>{p.load.perks=perks;p.sprint=0;up(p,{sprint:true,x:0,z:1},1/120);return p.sprint}
    check(sprint([3])>sprint([]),'Marathon')
-   p.load.perks=[9];check(requirement(p,7)===6,'Hardline')
+   p.load.perks=[9];check(requirement(p,7)===600,'Hardline')
    equip(p,{...baseClass(0),parts:[7,5,0],perks:[5,9,20]})
    check(part(p,7)&&capacity(p)===39,'Bling')
    const old=coords(q);Object.assign(q,{x:p.x+4,z:p.z,move:1,lastFire:-99})

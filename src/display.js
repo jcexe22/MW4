@@ -1,5 +1,30 @@
+// Keep scene history local. Party snapshots carry just the decisive event and
+// deadline, so the two clients can play their own recorded views.
+function finishReplay(team,endOfMatch){
+ const last=match.lastElimination
+ if(!last||last.team!==team||Vt-last.time>.16||!Ke[last.id]||historyFrames.length<2)return false
+ if(individual()&&last.id!==match.champ)return false
+ const final=match.finale={...last,start:Vt,end:Vt+2.62,endOfMatch}
+ startWinningView(final)
+ return true
+}
+function startWinningView(final){
+ if(!Ke[final.id]||!Ke[final.victim]||historyFrames.length<1)return
+ const frames=[...historyFrames,{time:Vt,poses:Ke.map(pose)}]
+ replay={id:final.id,time:final.start,frames,win:true,victim:final.victim,weapon:final.weapon}
+}
+function advanceFinale(){
+ if(!match.finale)return false
+ if(Vt>=match.finale.end){
+  const end=match.finale.endOfMatch
+  match.finale=null;replay=null
+  if(end)yp()
+  else resetRound()
+ }
+ return true
+}
 // A replay contains poses only. Temporarily present the recorded world without advancing its simulation.
-const poseKeys='x y z yaw pitch kick kicker lean ground crouch move bob flash sprint zoom reload kit slot swap inspect land flinch hp respawn swayX swayY'.split(' ')
+const poseKeys='x y z yaw pitch kick kicker lean ground crouch move bob flash sprint zoom reload kit slot swap inspect land flinch slide castAt castEnd castId slashAt lastFire hp respawn swayX swayY'.split(' ')
 const pose=p=>Object.fromEntries(poseKeys.map(k=>[k,p[k]]))
 function recordFrame(){
  if(historyFrames.length&&Vt-historyFrames.at(-1).time<.046)return
@@ -12,9 +37,11 @@ function beginReplay(p){
 }
 function render(dt,draw){
  if(rt[0])floorItems(rt[0])
- if(!replay||rt[0].hp>0||Vt-replay.time>2||zn||!Ke[replay.id])return draw(dt)
+ if(!replay||!replay.win&&(rt[0].hp>0||Vt-replay.time>2)||zn||!Ke[replay.id])return draw(dt)
  const saved=Ke.map(pose),me=rt[0],frames=replay.frames
- const r=Le((Vt-replay.time)/1.94)* (frames.length-1),i=Math.floor(r),w=r-i
+ const u=Le((Vt-replay.time)/(replay.win?2.25:1.94))
+ const pos=replay.win?u*(1.44-.44*u):u
+ const r=pos*(frames.length-1),i=Math.floor(r),w=r-i
  try{
   replaying=true
   Ke.forEach((p,j)=>{
@@ -50,37 +77,98 @@ function texture(id){
  const tex=new Zn(canvas);tex.colorSpace=zt;tex.wrapS=tex.wrapT=Es;tex.needsUpdate=true
  paintCache.set(id,tex);return tex
 }
+// All pose progress comes from the existing game clock, including in the killcam.
+function ease(a,b,t){
+ const u=Le((t-a)/(b-a))
+ return u*u*(3-2*u)
+}
+function pulse(t,a,b,c,d){return ease(a,b,t)*(1-ease(c,d,t))}
 function look(p,rig){
  dress(p,rig)
- const type=catalog[p.kit].type
+ const id=p.kit,g=catalog[id],type=g.type,model=rig.cover
  const trim=[16,17,18,19].find(i=>part(p,i))
- const id=p.load.camo[p.slot]||(trim?[24,26,5,25][trim-16]:0)
- vc.value=texture(id);qd.value=id?1:0
- mu._cloth.color.set(p.load.skin?palette[p.load.skin]:0xffffff)
- const length=[1,1,1.085,1,1,1,.94,1.04][type]
- const item=catalog[p.kit],shape=item.form
- const ext=[0,-.065,.04,-.06,.085,0,.033,-.085,.062,-.1][shape]
- rig.root.scale.set(1,1,length+ext)
- const offset=(1-p.zoom)*(shape-4)*.004
- rig.root.position.x+=offset
- rig.root.position.z+=offset+([.0,.02,-.027,-.032,.036,.025,-.02,-.05][type])*(1-p.zoom)
- rig.root.rotation.z+=offset*1.6
- if(p.reload)rig.root.rotation.y+=Math.sin($e*p.reload/item.refill)*([.04,.12,-.13,.08,.25,.21,-.03,-.15][type]+offset*2)
- const cast=throwMotion(p)
- rig.root.position.y-=p.slide*.088+cast*.14
- rig.root.rotation.x-=cast*.22
- rig.root.rotation.z+=cast*.24
- rig.left.position.y-=cast*.26
+ const tint=p.load.camo[p.slot]||(trim?[24,26,5,25][trim-16]:0)
+ rig.tint=tint
+ if(!Cn){
+  vc.value=texture(tint);qd.value=tint?1:0
+  mu._cloth.color.set(p.load.skin?palette[p.load.skin]:0xffffff)
+ }
+ const small=type===4,bull=id===13,heavy=type===7,long=type===3
+ const z=p.zoom,h=1-z,motion=Ge.motion/100,walk=p.move*h*motion,step=Math.sin(p.bob)*walk
+ const run=p.sprint,slide=p.slide||0,kick=p.kick,cast=throwMotion(p)
+ const t=p.reload?1-p.reload/g.refill:0,tilt=pulse(t,0,.23,.71,1),take=pulse(t,.16,.4,.52,.73),reach=pulse(t,.025,.21,.692,.953)
+ const look=p.inspect?1-p.inspect/1.48:0,expose=pulse(look,0,.31,.64,1),roll=Math.sin(ps*look)*expose
+ const slash=p.slashAt>=0&&Vt-p.slashAt<.42
+ const swap=p.castEnd>Vt||slash?0:Math.sin(Le(p.swap/(part(p,12)?.24:.38))*$e)
+ model.visible=!p.meleeOnly
+ const breath=Math.sin(Vt*1.73+p.id)*.0021*h
+ const recoil=g.pitch*2.52*kick,cycle=Le((Vt-(p.lastFire??-100))/g.rate)
+ const chamber=pulse(cycle,.09,.31,.41,.89),pump=id===60?chamber*.086:0
+ const baseDepth=small?.363:bull?.477:heavy?.684:id===20?.591:long?.536:.476
+ const inspectDepth=small?.391:bull?.52:heavy?.86:long?.83:.687
+ const pivot=small?.068:bull?.026:heavy?.154:long?.22:id===60?.252:.138
+ const rx=.05*h+recoil-.235*run+(bull?.053:.186)*tilt-.51*swap-.19*cast-.063*slide+.012*walk*Math.cos(p.bob*2)+.015*p.swayY*h
+ const ry=(small?.215:bull?.242:heavy?.126:.168)*h+.02*step+.43*run+(bull?.409:.182)*tilt+.019*p.swayX*h
+ const rz=-.04*h-.034*step-.22*run-.04*p.swayX+(bull?.33:-.38)*tilt+.28*cast+.135*slide+kick*g.twist
+ const x=(small?.148:heavy?.224:.171)*h+step*.013+.013*p.swayX*h+(bull?-.041:.019)*tilt+.03*run
+ const y=qt(small?-.168:heavy?-.254:bull?-.229:-.197,-model.sight,z)+Math.cos(p.bob*2)*walk*.008+breath
+ const depth=qt(baseDepth,small?.317:long?.469:baseDepth-.023,z)
+ rig.root.position.set(qt(x,pivot+.021*roll,expose),
+  qt(y,small?-.035:-.051,expose)-p.land*.018+.008*p.swayY*h-swap*.292+tilt*(bull?.087:.038)-.059*run-slide*.065-cast*.21-.008*kick,
+  -qt(depth,inspectDepth,expose)+recoil*.65-tilt*(bull?.123:.049)+Math.sin(p.bob*2)*walk*.006-.013*roll)
+ rig.root.rotation.set(qt(rx,.089+.116*roll,expose),qt(ry,1.297+.21*roll,expose),qt(rz,-.11+.24*roll,expose),'YXZ')
+ const tubeLoad=id===60||id===64,top=bull||id===74
+ const travel=tubeLoad?Math.sin(t*ps*3)*.026:take*(top?.147:small?-.174:-.223)
+ const side=(bull?-.116:-.069)*take
+ model.feed.position.set(side,travel,take*(top?-.047:.062))
+ model.feed.rotation.set(take*(top?.23:-.18),take*.127,-take*.136)
+ model.action.position.z=pump+(small?.05:.024)*kick+.038*pulse(t,.707,.794,.806,.915)
+ model.action.rotation.x=id===71?-.466*tilt:0
+ if(!rig.support){
+  rig.support=gloveRig(rig.left,1)
+  rig.main=gloveRig(rig.left,-1)
+ }
+ const dest=small?-.026:bull?.134:id===20?.182:heavy?-.269:-.126
+ const graspY=bull?.111:top?.129:tubeLoad?-.043:heavy?.026:-.106
+ for(const [hand,left] of [[rig.main,false],[rig.support,true]]){
+  const {wrist,thumb,fingers,arm}=hand
+  if(left){
+   wrist.position.set(-.006+side-(bull?.016:.054)*reach*(1-take)-.092*cast,qt(model.palm+.047,graspY,reach)+travel,qt(-model.hand+pump,dest,reach)+.036*take)
+   wrist.rotation.set(-.155+reach*.31,reach*-.47+.11*expose,-.07-reach*(bull?.28:top?1.37:.46))
+  }else{
+   wrist.position.set(.001,-.049,.019);wrist.rotation.set(1.23,-.11,-.06)
+  }
+  const loosen=left?Math.sin(reach*$e)+cast*.61:0
+  thumb.rotation.x=-.35*loosen-.073*roll
+  fingers.forEach((finger,i)=>finger.rotation.z=-loosen*(.41+i*.071)-.041*roll)
+  if(left)presentCast(p,rig,hand)
+  else wrist.visible=!p.meleeOnly
+  const elbow=Lt(left?-.35-reach*.288:.43,-.36,left?.29-reach*.21:.29)
+  elbow.applyQuaternion(rig.root.quaternion.clone().invert()).sub(wrist.position)
+  elbow.applyQuaternion(wrist.quaternion.clone().invert());elbow.x*=wrist.scale.x
+  arm.position.set(-.052,-.062,.05)
+  arm.quaternion.setFromUnitVectors(Lt(0,0,-1),elbow.normalize())
+ }
+ const flash=rig.flash
+ flash.position.set(0,model.axis,-model.tip-.022);flash.visible=p.flash>0
+ flash.material.rotation=Vt*633;flash.scale.setScalar((.25+Math.sin(Vt*40)*.036)*(1-z*.55))
+ Tc.intensity=flash.visible?.164:0
+ Tc.position.copy(flash.position).applyQuaternion(rig.root.quaternion).add(rig.root.position)
+ lc.position.set(-1.3*Math.cos(p.yaw)+Math.sin(p.yaw),2.2,1.1*Math.cos(p.yaw)+Math.sin(p.yaw))
 }
 function overlay(p,w,h){
  const m=match,c=w/2,b=h/2
  if(replaying){
   mt(0,0,w,56,'#10181deb');mt(0,h-46,w,46,'#10181deb')
-  vt('KILLCAM',24,28,26,'#ffb758','left',Vr)
+  vt(replay.win?'ROUND WINNING KILLCAM':'KILLCAM',24,28,replay.win?21:26,'#ffb758','left',Vr)
   vt(p.name+'   /   '+catalog[p.kit].name,c,28,16,'white','center',An)
   vt('REPLAY',w-24,29,14,'#ffc66b','right',An)
-  mt(0,h-46,w*Le((Vt-replay.time)/2),3,'#ffc66b')
-  vt('RECORDED VIEW',c,h-21,13,'white','center',An);return
+  mt(0,h-46,w*Le((Vt-replay.time)/(replay.win?2.62:2)),3,'#ffc66b')
+  if(replay.win){
+   drawBanner(p,22,h-119,274,58,'ROUND WINNER')
+   vt('ELIMINATED   '+Ke[replay.victim].name,c,h-21,15,'#ffda89','center',An)
+  }else vt('RECORDED VIEW',c,h-21,13,'white','center',An)
+  return
  }
  if(zn>0)return
  actionArt(p,w,h)
@@ -96,6 +184,10 @@ function overlay(p,w,h){
   if(v.z<0||v.z>=1)continue
   const progress=Le((Vt-effect.time)/.48),r=Le(effect.r*h*(.08+progress*.5)/Math.max(2,Dt(effect,p)),4,255)
   const x=c*(1+v.x),y=b*(1-v.y)
+  if(effect.blade){
+   for(let j=0;j<7;j++)oc(x+Math.cos(j*3)*r,y+Math.sin(j*3)*r,x+Math.cos(j*3)*r*1.62,y+Math.sin(j*3)*r*1.62,'#f6db9e',1.8)
+   continue
+  }
   const flash=fe.createRadialGradient(x,y,0,x,y,r)
   flash.addColorStop(0,'#fff1a8cc');flash.addColorStop(.44,'#ef8839aa');flash.addColorStop(1,'#67351800')
   fe.globalAlpha=1-progress;mt(x-r,y-r,2*r,2*r,flash);fe.globalAlpha=1
@@ -113,7 +205,11 @@ function overlay(p,w,h){
     gr.addColorStop(0,'#afb2afff');gr.addColorStop(.55,'#a8adadf8');gr.addColorStop(1,'#969b9c00');mt(x-r,y-r,2*r,2*r,gr)
    }
   }else if(ally||has(p,20)&&dist<12||dist<7&&clearPath(p,a)){
-   const name=a.gear!=null?items[+(a.gear>=10)][a.gear%10]:({heat:'Fire',remote:'C4',supply:'Field Supply',delayed:'Cluster'}[a.kind]||a.kind)
+   if(a.kind==='blade'){
+    const v=Lt(a.x,Math.max(.23,a.y),a.z).project(Et)
+    if(v.z>0&&v.z<1)gearArt(2,c*(1+v.x),b*(1-v.y),.41,1.16)
+   }
+   const name=a.kind==='blade'?'RECOVER KNIFE':a.gear!=null?items[+(a.gear>=10)][a.gear%10]:({heat:'Fire',remote:'C4',supply:'Field Supply',delayed:'Cluster'}[a.kind]||a.kind)
    dot(a,name.toUpperCase()+(ally?'  '+Math.ceil(a.until-Vt)+'s':''),color,.68)
   }
  }
@@ -143,6 +239,7 @@ function overlay(p,w,h){
   if(p.action)mt(c-148,b+147,296*Le(p.holding),3,'#ffbe46')
  }
  equipmentHUD(p,w,h)
+ streakHUD(p,w,h)
  if(p.zoom>.6&&(part(p,1)||part(p,2)||part(p,4)||part(p,15))){
   _c(c,b,part(p,2)?3:2,'#ff6242')
   if(part(p,4)||part(p,15)){fe.strokeStyle='#fff9';fe.lineWidth=1.5;fe.beginPath();fe.arc(c,b,part(p,4)?10:17,0,ps);fe.stroke()}

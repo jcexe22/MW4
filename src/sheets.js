@@ -43,29 +43,6 @@ function displayKits(){
   })
  }
 }
-function drawHand(ctx,p,j,x,y,w,h,fallback){
- const img=sheet(p.kit)?.image
- const a=throwMotion(p)
- y+=h*(a*.27+p.slide*.16)
- if(!img){ctx.drawImage(fallback,x,y,w,h);return}
- const pose=p.sprint>.64&&!j?4:j
- const reload=p.reload?1-p.reload/catalog[p.kit].refill:0,inspect=Math.sin($e*Le(p.inspect/1.48))
- const sway=Math.sin(reload*$e)
- if(pose===4)y-=h*.085*p.sprint
- if(pose===0)y+=Math.sin(cc*1.68)*h*.002
- if(pose===2){x+=w*.054*(1-inspect);y+=h*(1-inspect)*.15}
- if(pose===3){x+=w*Math.sin(ps*reload)*.031;y+=h*(.065-sway*.074)}
- if(p.zoom>0&&p.zoom<1&&pose<2){
-  x-=w*.11*(p.zoom-pose)
-  y-=h*.125*(p.zoom-pose)
- }
- ctx.save()
- const roll=(sway*.11-inspect*.072+Math.sin(p.bob)*p.sprint*.028-p.swayX*.03+a*.12)
- ctx.translate(x+w*.72,y+h);ctx.rotate(roll)
- const camo=p.load.camo[p.slot]||0
- tile(ctx,img,pose,-w*.72,-h,w,h,camo)
- ctx.restore()
-}
 const floorModels=new Map()
 function clearFloor(){
  for(const pool of supportPool.values())for(const obj of pool)obj.visible=false
@@ -88,12 +65,6 @@ function floorItems(p){
    obj=xt(_n);obj.kit=d.kit
    const gun=catalog[d.kit],rig=$a[gun.rig],short=gun.type===4||gun.type===5
    const model=xt(obj);model.rotation.z=$e/2
-   if(!short){
-    const body=rig.root.children[0].clone();body.visible=true;model.add(body)
-    if(![2,6,7].includes(gun.type)){
-     const mag=rig.mag.clone();mag.position.set(0,0,0);mag.rotation.set(0,0,0);mag.visible=true;model.add(mag)
-    }
-   }
    obj.paint=shell({kit:d.kit,slot:0,load:baseClass(0)})
    if(obj.paint.glove)obj.paint.glove.visible=false
    model.add(obj.paint)

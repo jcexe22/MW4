@@ -1,5 +1,5 @@
 {
-  "source": "Yardline project rigs and materials with MW4 wardrobe profiles, rendered by tools/render-kits.cjs",
+  "source": "Original MW4 contour meshes with Yardline materials, rendered by tools/render-kits.cjs",
   "licence": "Subject to the rights in the supplied project. No separate redistribution licence granted.",
   "dimensions": [
     2688,
@@ -13,241 +13,242 @@
     "sprint",
     "profile"
   ],
-  "optimisation": "WebP, on-demand loading and bounded pose cache",
+  "optimisation": "WebP previews, shared geometry and a bounded in-game model cache",
   "faces": "Triangles in the equipment preview, excluding gloves and animated arms",
   "sourceBytes": 227598714,
-  "compressedWebBytes": 2038114,
+  "archiveBytes": 15010731,
+  "compressedWebBytes": 1830318,
   "items": [
     {
       "id": 0,
       "name": "M4A1",
-      "faces": 15752,
-      "materials": 7,
+      "faces": 16680,
+      "materials": 5,
       "file": "assets/kit00.webp",
-      "bytes": 87984,
+      "bytes": 92590,
       "sourceBytes": 10838034,
-      "sha256": "9adc5f20964d742625773d6470eb1d4d84887bba5eb9b965cc5d3ad3f4c551ac",
-      "masterSHA256": "569474575d39cd34f4900a82978756d151dc1ec6c6e63844bf30b4104cfb2bec"
+      "sha256": "15cff7fa0ed518980527e49c21d3d9ee66a64bcbe64f2bbac07d43c7c8c0b844",
+      "masterSHA256": "61847cbd4996553aace47e2e9377ceee2c73fea4746c0716355c6c3144332c28"
     },
     {
       "id": 5,
       "name": "M16A4",
-      "faces": 17056,
-      "materials": 7,
+      "faces": 7276,
+      "materials": 5,
       "file": "assets/kit05.webp",
-      "bytes": 89416,
+      "bytes": 73908,
       "sourceBytes": 10838034,
-      "sha256": "f55f68211b08c5fee07d51fff524f459177ed6c61cf5db90cd30c4346601dbc0",
-      "masterSHA256": "1eddabb15af227fdc38bc526101c00883e81d706eda630bd8d51bc48fe3ea407"
+      "sha256": "94f074ff9cfd8483e898234718cf83ea4f5b21399952938a817dfc229e679fc6",
+      "masterSHA256": "380ad37c825e928996e0cef255bfd0226dd93ea577b8e7312d60657de54130fa"
     },
     {
       "id": 8,
       "name": "AK-47",
-      "faces": 18588,
-      "materials": 7,
+      "faces": 7312,
+      "materials": 5,
       "file": "assets/kit08.webp",
-      "bytes": 108772,
+      "bytes": 90898,
       "sourceBytes": 10838034,
-      "sha256": "3df21fdf1b0e536693719a644d140e61a1927de75d57592a10cd236d07dbedad",
-      "masterSHA256": "9e0fd1f6ec61e1963374c985fd7c80654d52a5a406420ff1633ab5c68ea838dc"
+      "sha256": "646e24c2c8eee6f23479d13e77b508c607c5d86a3556dbb33993b848e808f650",
+      "masterSHA256": "fcd99c2c0e2d491af97eeb1b44032012fa87f3076e64759932df9aa2bdd90414"
     },
     {
       "id": 11,
       "name": "UMP45",
-      "faces": 19332,
+      "faces": 8536,
       "materials": 5,
       "file": "assets/kit11.webp",
-      "bytes": 92362,
+      "bytes": 79486,
       "sourceBytes": 10838034,
-      "sha256": "dea0813075ca2ac2fa6ebd3bbfe72fb6682c98ca81577a97672634bc37944376",
-      "masterSHA256": "4eaaf24fd8398c7b3754bbfb24ce9036835fc200b536c879110650341dd12d65"
+      "sha256": "4ed7ef00b17707c76cc439a7d6af6eaebc4f581be69429d0ccfe37c5f8382a25",
+      "masterSHA256": "f4fe728a59877d48814a4a64ee1fc9d13049f5d9600c5bae3219ad6e8af87931"
     },
     {
       "id": 13,
       "name": "P90",
-      "faces": 24732,
-      "materials": 5,
+      "faces": 11064,
+      "materials": 6,
       "file": "assets/kit13.webp",
-      "bytes": 91110,
+      "bytes": 106424,
       "sourceBytes": 10838034,
-      "sha256": "a591e6962f746aafba67cfdc7ad72ad0606315ecc3486535461c0df8d13ee27e",
-      "masterSHA256": "5ad5be1adae24ccd4937db6d0aa0aed5b3b3673daebec727df23ddfc9157bb4c"
+      "sha256": "3f795d27877ad4a50b76522ce0fe24012e8c094adf8cea688c70765f0d3838d2",
+      "masterSHA256": "55637cd1f3bec16b8e45b66c714551c588f98b9db9c4c092f9e9a017b8bca8e3"
     },
     {
       "id": 15,
       "name": "MP5",
-      "faces": 19764,
+      "faces": 5756,
       "materials": 5,
       "file": "assets/kit15.webp",
-      "bytes": 83756,
+      "bytes": 73456,
       "sourceBytes": 10838034,
-      "sha256": "5fde3446b9598db7f1e3fdad4edcf8822a59c4be3a666c5276eac811e63fa9ed",
-      "masterSHA256": "1c6de2bc8272d523ae2513bd4256e1e4267a2d00d6e650b7b716cb66b544c69d"
+      "sha256": "7bf4a10729cef471324857dbab65779604d2f646860ade6dc9aee22e44fc306f",
+      "masterSHA256": "aa13f832b1bcd36d499df8e2a32875a63d66845e6b634adf37cb3c64a75a3ba8"
     },
     {
       "id": 20,
       "name": "L86 LSW",
-      "faces": 20932,
-      "materials": 8,
+      "faces": 10660,
+      "materials": 5,
       "file": "assets/kit20.webp",
-      "bytes": 101974,
+      "bytes": 93706,
       "sourceBytes": 10838034,
-      "sha256": "a03223ac0d6f85c440f14d1d05baa4ae366310af109da7223170f9f4de285416",
-      "masterSHA256": "38efaac13b167685f1d135917e2eee39a114906e3e8b58d1cf32db50ff6b2a75"
+      "sha256": "7969b00d3e67a3001337ac4126fce7150d55ca8400c948d25e012ee1af0b6b3e",
+      "masterSHA256": "002beed0f60011c6f3f9c157f861d5484623be702e998054fdf36371bcca95e8"
     },
     {
       "id": 21,
       "name": "RPD",
-      "faces": 18740,
-      "materials": 8,
+      "faces": 7236,
+      "materials": 6,
       "file": "assets/kit21.webp",
-      "bytes": 126392,
+      "bytes": 91666,
       "sourceBytes": 10838034,
-      "sha256": "b29ed2b52522a34098e8d56a90b5d9d1981cc4c4796473a3e049d5c357d242ee",
-      "masterSHA256": "8be744952c2bdd5337cbe8b6c25e703637430ce05e4e47c1d55f9efaf6dc08d5"
+      "sha256": "119150def7dce68a73a767ab302b12792a7e127db6fa165b4bbd2fdb081d81f8",
+      "masterSHA256": "b700403e9c272fec20f22a4ff0fbaebac3108de5ac72b4789a45e00377d18ea7"
     },
     {
       "id": 25,
       "name": "M249 SAW",
-      "faces": 18880,
-      "materials": 8,
+      "faces": 8652,
+      "materials": 6,
       "file": "assets/kit25.webp",
-      "bytes": 107308,
+      "bytes": 91418,
       "sourceBytes": 10838034,
-      "sha256": "72080c4f5ad15010570c1427c1fda50a74a94e3cfafadee6e7c1280ef9346e8d",
-      "masterSHA256": "43a9bd8befbfcd7a54731fe3dc7c3f5df3c472a110e6a8ceecb6bf6538115b93"
+      "sha256": "88891b592f9a6055d40c36b42d953c421651683aa472d6548fe6e031f17bab5b",
+      "masterSHA256": "c1e6f39e44c3f954d0601725a5c181bb9fff1058a61a887ddf46a4410d86cb7e"
     },
     {
       "id": 30,
       "name": "Intervention",
-      "faces": 32588,
-      "materials": 6,
+      "faces": 15380,
+      "materials": 5,
       "file": "assets/kit30.webp",
-      "bytes": 122434,
+      "bytes": 110978,
       "sourceBytes": 10838034,
-      "sha256": "8265b7a7200e4de50d7e683f3d3463db606d6f04ee5ca9e910f3099c190ac6f3",
-      "masterSHA256": "be9aa99722577dad7ae388c0a4eca9b1a014522066bcbc2d6480ccc2b4b83fec"
+      "sha256": "0416299d273435ac209cbd5ddfc112ea2e757b985fe7dfd3a9af34294620379b",
+      "masterSHA256": "dbf750e79d7c4c2939d193f74e8691dd000bcd9e98e9a007dc1bafd47663f3ca"
     },
     {
       "id": 31,
       "name": "Barrett .50cal",
-      "faces": 35936,
-      "materials": 6,
+      "faces": 17908,
+      "materials": 5,
       "file": "assets/kit31.webp",
-      "bytes": 130130,
+      "bytes": 111868,
       "sourceBytes": 10838034,
-      "sha256": "9930ce53dfd03b683253a8acad36dfd826d3b5278d28cd99fba5df637a6b99ac",
-      "masterSHA256": "ac288353c8d5f8a0b0f055a6c9523823ec3d91b3c08e698110151328dca12118"
+      "sha256": "c269ecba51882f463bd0e4729d80483ad622ced2ea1a1191db5f9cbb3928133b",
+      "masterSHA256": "5d848a03a514bde8f18740f25d6783d73b06087ff8a82b66832fe0747b0b2400"
     },
     {
       "id": 33,
       "name": "M21 EBR",
-      "faces": 39088,
-      "materials": 7,
+      "faces": 15200,
+      "materials": 5,
       "file": "assets/kit33.webp",
-      "bytes": 131000,
+      "bytes": 100290,
       "sourceBytes": 10838034,
-      "sha256": "e89b2fa293ed4d326d69cbf9cfc98323aa69b447f704db02fd0bc94e26b97ffd",
-      "masterSHA256": "1a3c5c9ea83c90eca229b56b91c25de13680c25db3674cab65c31ff8f9158aa3"
+      "sha256": "78964c3595e8a71c149ba26f3482f2a1fb2c5d47040bc558093dd2e9b6671294",
+      "masterSHA256": "1cb4e611c83959dbea2be0ba7585015e95a5f97638bf73f4c56ab19db8ef81e2"
     },
     {
       "id": 40,
       "name": "USP .45",
-      "faces": 6404,
+      "faces": 4520,
       "materials": 5,
       "file": "assets/kit40.webp",
-      "bytes": 54772,
+      "bytes": 53316,
       "sourceBytes": 10838034,
-      "sha256": "5b4503c23ddfb0576beb12986f0bbf40f2d9ba0aec7cae2501e39d971cca6448",
-      "masterSHA256": "1aa2f70982fdf0d58d4f425595964001946a92754542727dd70c12379323aec6"
+      "sha256": "f8bd0217c177359967ff87dfdfe1af1fddd013fa917387f5c6704b84002adfd1",
+      "masterSHA256": "f8cf1d6d32a27dfa6ff040952c4bd75badd60cff3869351e1387e55998324fe5"
     },
     {
       "id": 42,
       "name": "M9",
-      "faces": 7916,
-      "materials": 5,
+      "faces": 4464,
+      "materials": 6,
       "file": "assets/kit42.webp",
-      "bytes": 55146,
+      "bytes": 65106,
       "sourceBytes": 10838034,
-      "sha256": "1b42f7f4bb470048f7a85486bd398b07ef0b7b4d6f005108c2f0e358c280c64d",
-      "masterSHA256": "c66e4a0f7fd01636d1fa1a27622b02c4bee73d6a9fcd0af5cabc4819e75427db"
+      "sha256": "24d7242ed456d299b23d50682024b3d3962a6b0437e50061da15e53cb17492a1",
+      "masterSHA256": "7baa95a942cb8ce91aea2936c4d588598764f4731763d20beb50b3900b054ac4"
     },
     {
       "id": 49,
       "name": "Sig P226",
-      "faces": 6620,
+      "faces": 4668,
       "materials": 5,
       "file": "assets/kit49.webp",
-      "bytes": 66304,
+      "bytes": 67678,
       "sourceBytes": 10838034,
-      "sha256": "6d5855961bc5428c5a9d7911a4c5f5b1112e40858e134a55bede488e688579d6",
-      "masterSHA256": "9edecf037b1bff344ad54f0bbf948854dbdf9955ef553a28dcf03deadd25d49c"
+      "sha256": "62a1c9bf2fcdb2aea045bbd9b62529dc822f7d4396742c33d5dec6d4bcae1da3",
+      "masterSHA256": "97a87bfc781adea39635db5129225225624708ea256d09fd481a0659b4e20b15"
     },
     {
       "id": 60,
       "name": "SPAS-12",
-      "faces": 19668,
-      "materials": 7,
+      "faces": 11092,
+      "materials": 5,
       "file": "assets/kit60.webp",
-      "bytes": 96332,
+      "bytes": 89760,
       "sourceBytes": 10838034,
-      "sha256": "8b7c58f03024fda74ba05142180a4f0ed23020f332b0f4935de3fb38cf3fe7f8",
-      "masterSHA256": "8e078bb83b6ae4b64e05b2ac1f1b7d5053ccdda85896ce3563c72e1725133b4e"
+      "sha256": "c88cba8c26a8ac37b2355a90b8a66b1cc51f2ce99da621e10030ad0641b3bc71",
+      "masterSHA256": "246b0d7dc0b9ed601070e2c8c1378e2768f54b5464fcdd30f5060e9b0a6e45cb"
     },
     {
       "id": 61,
       "name": "AA-12",
-      "faces": 21928,
-      "materials": 7,
+      "faces": 8840,
+      "materials": 5,
       "file": "assets/kit61.webp",
-      "bytes": 97328,
+      "bytes": 78090,
       "sourceBytes": 10838034,
-      "sha256": "0c47197aa0839a689d13fceb1c2624baf94fa6ed4868efac6c1dcdded689eef3",
-      "masterSHA256": "81ffacf631d0c61c2c29b9e19dc3d83a94d041ce4debd67dad1ec55ab0925a24"
+      "sha256": "0230247981e4b4d10aba20d149ce60a7c10a08213146ad40fa271ce83b60de6f",
+      "masterSHA256": "e9cb91059c3bcc5da277f8cc3ef0ff84ab7897ad171777906cc16a8342178abd"
     },
     {
       "id": 64,
       "name": "M1014",
-      "faces": 21876,
-      "materials": 7,
+      "faces": 8428,
+      "materials": 5,
       "file": "assets/kit64.webp",
-      "bytes": 89542,
+      "bytes": 81760,
       "sourceBytes": 10838034,
-      "sha256": "f6f66c9ee61b9e7f6bcf8bbabdfd72c7a63f8cf28c908e4919e4473614781f5d",
-      "masterSHA256": "790a1fb46b955dc635939adab70050dca00efe6f69e59bbee6d40f744b2fc476"
+      "sha256": "4fcd4dc9944926e01c10379df5201d6b7bfc6d0abfc731587358f839d23d27f2",
+      "masterSHA256": "89a9b759ad7ace15e0c9cd51d4a24b30617adaf3d036de2e33441cd685eb7180"
     },
     {
       "id": 70,
       "name": "AT4-HS",
-      "faces": 19928,
-      "materials": 7,
+      "faces": 3592,
+      "materials": 5,
       "file": "assets/kit70.webp",
-      "bytes": 94664,
+      "bytes": 84508,
       "sourceBytes": 10838034,
-      "sha256": "0b505ac0a10de2c6aba520fd06a8d368d1697e30046a29cde9c0a752615a9141",
-      "masterSHA256": "b6ef86df49090df19f9221cfc4bff612d042fe374b516d58bb3d7b61f7c1090a"
+      "sha256": "b1b004e251c8d2c409292adf7ad5d169955c71bfc3e8b956956561e9d550d531",
+      "masterSHA256": "ddf802f2a197a143026dd4b52d5bf2de5e25694c52161afa62c746796f577e14"
     },
     {
       "id": 71,
       "name": "Thumper",
-      "faces": 18476,
-      "materials": 7,
+      "faces": 4204,
+      "materials": 4,
       "file": "assets/kit71.webp",
-      "bytes": 114872,
+      "bytes": 91872,
       "sourceBytes": 10838034,
-      "sha256": "4da9e8f6ff6bd1b8eaa2bc185121c5207a70279777a05f36bf9c0ab5d4b1e407",
-      "masterSHA256": "9e1bc5a8526d31b9f8c97d83d9880bab9cee57a8bcabb4d8772b32f0eed1aacd"
+      "sha256": "dd6651a3929ba03af8997c9f7d1b0ea4387bc1761be3d99d6ca1831990acec16",
+      "masterSHA256": "cce73ede983ad43912ac760b8c81463d331f978badbb591aa7ee8953e6a174b4"
     },
     {
       "id": 74,
       "name": "RPG-7",
-      "faces": 18044,
-      "materials": 7,
+      "faces": 4280,
+      "materials": 5,
       "file": "assets/kit74.webp",
-      "bytes": 96516,
+      "bytes": 101540,
       "sourceBytes": 10838034,
-      "sha256": "57af3540d6571d644c68a08dd9f4016e15cae17fe6566fb43d490bc6be39f909",
-      "masterSHA256": "c6b8af49bb1cce3d0e001086aa11f3c2398e6f9a8c6683dd3f2df8de6c4f7950"
+      "sha256": "4d2f595ce4288c92630b0e59c9183cb9ac2cdea4fa9111d7b80601d8d5833ec7",
+      "masterSHA256": "15c567b68c791d56885ef58bdae03c58363ceed904b7e4e3c1e98d22e6752afa"
     }
   ]
 }

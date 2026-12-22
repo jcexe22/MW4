@@ -40,7 +40,7 @@ site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 si
       }
       It[n + "N"] && (t.normalMap = It[n + "N"], t.normalScale = new Ne(0.68, 0.68)), n === "glass" && Object.assign(t, { roughness: 0.31, metalness: 0.25, emissive: 2504254 }), gn(n, e, t, n === "glass" || !!finish);
     }
-    gn("base"), gn("mark", 0, { alphaMap: It.wear, alphaTest: 0.31, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, side: En }), gn("chain", 2.7, { alphaMap: It.mesh, alphaTest: 0.42, side: En }), gn("_cloth", 0.66, { map: It.fabric, roughness: 0.84 }, true), gn("_plate", 0.41, { map: It.coat, metalness: 0.39, roughness: 0.45 }, true), gn("_metal", 0.45, { map: It.steel, normalMap: It.steelN || null, normalScale: new Ne(0.32, 0.32), metalness: 0.75, roughness: 0.35 }, true), gn("_rub", 0.32, { map: It.rubber, normalMap: It.rubberN || null, normalScale: new Ne(0.5, 0.5), metalness: 0.09, roughness: 0.72 }, true), gn("_edge", 0, { roughness: 0.28, metalness: 0.84 }, true), gn("_wood", 0.37, { map: It.grain, roughness: 0.34, metalness: 0.06 }, true), gn("_visor", 0, { roughness: 0.17, metalness: 0.64 }, true), gn("_emit", 0, { emissive: 16741654, emissiveIntensity: 2.4 }), gn("_glow", 0, { emissive: 10219509, emissiveIntensity: 1.6 }), gn("_body", 0.46, { map: It.fabric, roughness: 0.71, metalness: 0.1 }, true);
+    gn("base"), gn("mark", 0, { alphaMap: It.wear, alphaTest: 0.31, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, side: En }), gn("chain", 2.7, { alphaMap: It.mesh, alphaTest: 0.42, side: En }), gn("_cloth", 0.66, { map: It.fabric, roughness: 0.84 }, true), gn("_plate", 0.41, { map: It.coat, metalness: 0.23, roughness: 0.59 }, true), gn("_metal", 0.45, { map: It.steel, normalMap: It.steelN || null, normalScale: new Ne(0.32, 0.32), metalness: 0.75, roughness: 0.35 }, true), gn("_rub", 0.32, { map: It.rubber, normalMap: It.rubberN || null, normalScale: new Ne(0.5, 0.5), metalness: 0.09, roughness: 0.72 }, true), gn("_edge", 0, { roughness: 0.28, metalness: 0.84 }, true), gn("_wood", 0.37, { map: It.grain, roughness: 0.51, metalness: 0.06 }, true), gn("_visor", 0, { roughness: 0.17, metalness: 0.64 }, true), gn("_emit", 0, { emissive: 16741654, emissiveIntensity: 2.4 }), gn("_glow", 0, { emissive: 10219509, emissiveIntensity: 1.6 }), gn("_body", 0.46, { map: It.fabric, roughness: 0.71, metalness: 0.1 }, true);
   }
   var ze = (n, e = 16777215) => [n, e], Re = (n) => ze("steel", n), Wa = (n) => ze("_plate", n), _u = (n) => ze("_metal", n), xu = (n) => ze("_edge", n), ru = (n) => ze("_rub", n), tu = (n) => ze("_cloth", n), Xx = new ti(1, 1, 1), au = new es(), Yx = new Ps(1, 16, 12), hc = /* @__PURE__ */ new Map();
   function $r(n, e) {
@@ -147,7 +147,7 @@ site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 si
       const timeout = setTimeout(()=>reject(new Error("Loading timed out for "+n)),18000)
       i.onload = () => {clearTimeout(timeout);resolve()}
       i.onerror = () => {clearTimeout(timeout);reject(new Error("Could not load " + n))}
-      i.src = t.dataset.file || ("data:image/" + t.dataset.fmt + ";base64," + t.textContent)
+      i.src = (t.dataset.file && t.dataset.file+(n.startsWith("pose-")?"?v=point3":"")) || ("data:image/" + t.dataset.fmt + ";base64," + t.textContent)
     })
     if (e && i.width > e) {
       let s = e, r = Math.round(i.height * e / i.width), a = Kn(s, r), o = a.getContext("2d", { alpha: true });
@@ -471,108 +471,14 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   function Dd(n, e, t, i, s, r, a) {
     return Vi(n, $r("ring" + s + "-" + r, () => new Er(s, r, 8, 32)), a, e, t, i);
   }
-  function ly(n, e) {
-    let t = District.defaults[e].sight, i = e === 1 ? Qd : cu;
-    if (e === 0) {
-      F(n, sn, 0, 0.049, -0.105, 0.058, 0.026, 0.127, 6e-3), F(n, Mt, 0, 0.066, -0.107, 0.039, 0.012, 0.119, 3e-3, 0, 0.076);
-      for (let s = 0; s < 9; s++) F(n, Ni, 0, 0.073, -0.063 - s * 9e-3, 0.029, 15e-4, 1e-3);
-      for (let s of [-1, 1]) F(n, Mt, 0.017 * s, t - 0.014, -0.059, 0.024, 0.022, 0.013, 3e-3), Mn(n, ze("_glow"), 9e-3 * s, t - 9e-3, -0.051, 16e-4, 15e-4, 1e-3), Qs(n, Mt, [0.019 * s, 0.01, -0.546], [9e-3 * s, 0.067, -0.503], 6e-3, 10);
-      F(n, sn, 0, 0.028, -0.532, 0.024, 0.067, 0.02, 3e-3, 0, 0.045), F(n, Mt, 0, 0.064, -0.531, 0.049, 0.018, 0.021, 4e-3), On(n, Mt, 0, 1e-3, -0.533, 0.023, 0.037), Dd(n, 0, t, -0.53, 0.024, 4e-3, Mt), Ce(n, Ni, 0, t - 0.012, -0.53, 28e-4, 0.023), Mn(n, cu, 0, t - 2e-3, -0.528, 28e-4, 28e-4, 2e-3);
-    } else {
-      let s = e === 1 ? 0.039 : 0.046;
-      if (F(n, sn, 0, 0.066, 5e-3, 0.07, 0.026, 0.102, 5e-3), e === 1) {
-        for (let r of [-1, 1]) F(n, Mt, r * 0.037, t - 3e-3, 0.017, 9e-3, 0.074, 0.027, 3e-3, 0, 0, 0.045 * r), F(n, Ni, r * 0.037, t - 3e-3, 0.032, 2e-3, 0.058, 3e-3), F(n, vn, r * 0.029, t - 0.032, 0.016, 0.022, 0.02, 0.047, 6e-3), dc(n, r * 0.029, t - 0.033, 0.041, 4e-3, "z");
-        F(n, sn, 0, t + 0.029, 0.017, 0.08, 0.01, 0.025, 4e-3), F(n, Mt, 0, t + 0.031, 0.026, 0.066, 6e-3, 0.016, 2e-3);
-      } else {
-        for (let a of [-0.151, -0.142, -0.134, -0.098, -0.087, 0.027, 0.054, 0.056, 0.061, 0.072, 0.083, 0.087]) Dd(n, 0, t, a, s, 7e-3, a > 0.04 ? lu : Mt);
-        let r = Vi(n, new Tr(s, s, 0.204, 40, 1, true), Mt, 0, t, -0.043, $e / 2);
-        for (let a of [-1, 1]) Ce(n, vn, 0.053 * a, t, -0.019, 0.021, 0.027, "x", 20), Ce(n, Mt, 0.067 * a, t, -0.019, 0.016, 0.011, "x", 16);
-        Ce(n, Mt, 0, t + 0.052, -0.013, 0.023, 0.026, "y", 20), Ce(n, vn, 0, t + 0.067, -0.013, 0.024, 6e-3, "y", 20);
-        for (let a = 0; a < 22; a++) {
-          let o = a * ps / 22;
-          F(n, Mt, 0.053 * Math.cos(o), t + 0.053 * Math.sin(o), 0.065, 3e-3, 9e-3, 0.048, 1e-3, 0, 0, o);
-        }
-        for (let a = 0; a < 2; a++) F(n, 1381912, 0, t, -0.124, a ? 0.082 : 86e-5, a ? 86e-5 : 0.082, 1e-3);
-      }
-      Mn(n, i, 0, t, -0.08, 172e-5, 172e-5, 17e-4);
-    }
-  }
   function ai(n, e, t, i, s, r) {
     let a = Lt(...t), o = Lt(...i), l = a.clone().lerp(o, 0.5), c = o.sub(a), h = Ce(n, e, l.x, l.y, l.z, s, c.length(), "y", 20, r);
     return h.quaternion.setFromUnitVectors(Lt(0, 1, 0), c.normalize()), h;
   }
-  function cy(n, e) {
-    let t = tu(8943972), i = ru(5065024), s = tu(2369321), r = ru(3618099), a = tu(5463902), l = xt(n, 0, 0, e === 1 ? -0.211 : -0.273), c = Lt(-0.075, -0.109, 0.112), h = Lt(-0.325, -0.286, 0.438), u = h.clone().sub(c), f = (g) => c.clone().addScaledVector(u, g).toArray();
-    ai(l, t, f(-0.07), f(0.27), 0.047, 0.053), ai(l, a, f(0.198), f(1), 0.066, 0.102);
-    for (let g of [0.22, 0.285, 0.39, 0.51, 0.68, 0.86]) {
-      let _ = 0.06 + g * 0.044;
-      ai(l, a, f(g - 0.036), f(g), _, _ + 9e-3), ai(l, a, f(g), f(g + 0.047), _ + 9e-3, _ + 1e-3);
-    }
-    for (let [g, _, m, d] of [[0.03, 0.059, 0.028, s], [0.06, 0.06, 0.08, i], [0.14, 0.061, 0.017, s], [0.161, 0.058, 0.018, t], [0.184, 0.063, 0.036, s]]) ai(l, d, f(g), f(g + m), _, _ + 1e-3);
-    let p = xt(l, ...f(0.087));
-    p.rotation.z = 0.48, p.rotation.y = -0.73, F(p, r, 0, 0.061, 0, 0.06, 0.011, 0.035, 4e-3);
-    for (let g = -1; g < 2; g++) F(p, t, g * 0.012, 0.068, 0, 4e-3, 2e-3, 0.02);
-    Mn(l, t, -0.043, -0.06, 0.049, 0.057, 0.054, 0.081, 0.56, -0.25, 0.39), Mn(l, s, -0.022, -0.058, -8e-3, 0.059, 0.03, 0.064, -0.16);
-    for (let g = 0; g < 4; g++) {
-      let _ = 0.031 - g * 0.0265, m = 3e-3 * Math.sin(g);
-      ai(l, t, [-0.039, -0.059, _], [0.041, -0.052, _ - 0.012], 0.015, 0.013), ai(l, i, [0.041, -0.052, _ - 0.012], [0.049, -6e-3 + m, _ - 0.01], 0.013, 0.014), Mn(l, r, 0.047, -8e-3 + m, _ - 0.012, 0.013, 0.015, 0.014);
-    }
-    Mn(l, i, -0.081, -0.061, 0.041, 0.021, 0.039, 0.058, 0.51, -0.3, 0.19);
-    for (let g = 0; g < 3; g++) Mn(l, r, -0.092, -0.056 - g * 0.012, 0.018 + g * 0.018, 0.012, 0.015, 0.021, 0.37, -0.36, 0.1);
-    ai(l, t, [-0.067, -0.04, 0.053], [-0.056, 2e-3, 0.01], 0.024, 0.021), Mn(l, t, -0.054, -4e-3, 0.011, 0.024, 0.025, 0.032, 0.18), ai(l, t, [-0.056, 3e-3, 0.011], [-0.043, 0.017, -0.047], 0.021, 0.017), Mn(l, i, -0.046, 0.014, -0.046, 0.018, 0.018, 0.024, 0.4, -0.14), Mn(l, i, -0.063, 0.012, -5e-3, 0.013, 0.015, 0.031, 0.23, -0.26), Mn(n, t, 0.042, -0.092, 0.095, 0.061, 0.065, 0.068, -0.12, 0.2, 0.3), ai(n, a, [0.068, -0.119, 0.138], [0.302, -0.276, 0.359], 0.064, 0.082);
-    for (let g = 0; g < 3; g++) Mn(n, r, -0.018, -0.088 - g * 0.022, 0.053, 0.031, 0.015, 0.016);
-  }
-  function hy(n) {
-    let e = xt(Ui), t = xt(e), i = xt(e), s = xt(e), r = xt(e), a = District.defaults[n], o = n !== 0, l = n === 1, c = a.tip, h = o ? Wa(l ? 4350578 : 10656894) : Ld, u = l ? Qd : cu, f = l ? Wa(5684947) : ay;
-    if (F(t, o ? h : Mt, 0, -6e-3, 8e-3, 0.084, 0.09, 0.299, 9e-3), F(t, o ? vn : sn, 0, -0.027, 8e-3, 0.085, 0.037, 0.305, 6e-3), F(t, sn, 0, -0.038, 0.132, 0.089, 0.051, 0.062, 8e-3), F(t, h, 0, -0.031, 0.222, 0.071, 0.077, 0.168, 0.012, 0, -0.14), F(t, lu, 0, -0.108, 0.098, 0.058, 0.151, 0.059, 0.01, 0, -0.252), F(t, sn, 0, -0.073, 0.034, 0.028, 0.011, 0.083, 3e-3), o) {
-      F(t, h, 0, 0.028, 8e-3, 0.091, 0.05, 0.311, 0.012), F(t, sn, 0, 0.049, -0.062, 0.054, 0.019, 0.434, 2e-3);
-      for (let v = 0; v < 27; v++) F(t, Mt, 0, 0.061, 0.131 - v * 0.0156, 0.05, 8e-3, 8e-3, 1e-3);
-      for (let v of [-1, 1]) {
-        F(t, Mt, 0.045 * v, 0.018, 0.091, 8e-3, 0.044, 0.106, 3e-3);
-        for (let x = 0; x < 7; x++) F(t, vn, 0.049 * v, 0.021, 0.054 + x * 0.012, 4e-3, 0.034, 5e-3, 1e-3, 0, 0.26);
-      }
-      F(t, vn, 0, 0.022, 0.166, 0.072, 0.05, 0.032, 0.01);
-      for (let v = -1; v <= 1; v++) F(t, f, v * 0.012, 0.038, 0.183, 7e-3, 6e-3, 3e-3);
-    } else {
-      On(t, Mt, 0, 0.022, 3e-3, 0.041, 0.296);
-      for (let v of [-0.133, -0.073, 0.07, 0.142]) On(t, v === -0.073 ? vn : Mt, 0, 0.021, v, 0.0426, 7e-3);
-      F(t, Mt, 0, 0.027, 0.148, 0.078, 0.047, 0.032, 0.012), On(t, sn, 0, 0.023, 0.151, 0.038, 0.016), F(t, vn, 0, 0.034, 0.164, 0.041, 0.025, 0.015, 5e-3), F(t, fc, 0, 0.032, 0.171, 0.024, 0.012, 8e-3, 3e-3);
-      for (let v of [-1, 1]) F(t, Mt, 0.034 * v, 0.021, 7e-3, 0.018, 0.03, 0.28, 6e-3), F(t, Ni, 0.04 * v, 0.035, 7e-3, 3e-3, 22e-4, 0.25), F(t, vn, 0.041 * v, -0.018, -0.019, 9e-3, 0.023, 0.154, 4e-3), F(t, sn, 0.045 * v, -0.018, -0.011, 5e-3, 0.014, 0.117, 2e-3), F(t, Ni, 0.046 * v, -0.013, -0.011, 4e-3, 16e-4, 0.11);
-    }
-    F(t, sn, -0.044, 9e-3, -0.054, 5e-3, 0.015, 0.152, 2e-3), F(r, oy, -0.048, 9e-3, -0.073, 8e-3, 0.01, 0.088, 2e-3), Ce(r, Ni, -0.065, 9e-3, -0.026, 7e-3, 0.037, "x", 12), Ce(r, vn, -0.084, 9e-3, -0.026, 0.011, 0.018, "x", 12), Ce(r, fc, -0.094, 9e-3, -0.026, 7e-3, 2e-3, "x", 8);
-    for (let v of [-0.125, -0.105, 0.057, 0.112, 0.137]) dc(t, -0.043, -0.03, v, 48e-4);
-    for (let v of [0.092, 0.115]) dc(t, -0.045, 3e-3, v, 54e-4);
-    Ce(t, Mt, -0.047, -0.018, 0.084, 9e-3, 9e-3, "x", 14), F(t, Ni, -0.054, -0.021, 0.099, 8e-3, 8e-3, 0.036, 2e-3, 0, 0.19), Mn(t, u, -0.047, -8e-3, 0.075, 2e-3, 2e-3, 2e-3), F(t, fc, -0.044, -0.027, 1e-3, 4e-3, 0.022, 0.076, 2e-3);
-    for (let v = 0; v < 21; v++) F(t, v % 4 === 0 ? f : Ni, -0.0464, -0.026, 0.026 - v * 26e-4, 1e-3, v % 3 === 0 ? 0.012 : 8e-3, 7e-4 + v % 2 * 7e-4);
-    let p = l ? -0.326 : n === 2 ? -0.472 : -0.376, g = (-0.145 + p) * 0.5, _ = -p - 0.145;
-    if (On(t, Mt, 0, 1e-3, (c - 0.18) * 0.5, 0.016, -c - 0.18), F(t, h, 0, -0.019, g, 0.088, 0.069, _, 0.014), o) {
-      F(t, h, 0, 0.022, g, 0.082, 0.061, _, 0.014);
-      for (let v of [-1, 1]) {
-        for (let x = 0; x < (l ? 6 : 10); x++) F(t, sn, 0.043 * v, 0.021, -0.165 - x * 0.03, 6e-3, 0.016, 0.019, 2e-3), F(t, vn, 0.045 * v, -0.022, -0.165 - x * 0.03, 8e-3, 0.052, 0.011, 2e-3, 0, -0.16);
-        F(t, f, 0.046 * v, 4e-3, g, 4e-3, 5e-3, _ - 0.028);
-      }
-    } else {
-      On(t, Ld, 0, 0.018, g, 0.041, _ - 0.011);
-      for (let v of [-1, 1]) {
-        F(t, sn, 0.04 * v, 5e-3, g, 0.014, 0.013, 0.199, 4e-3);
-        for (let x = 0; x < 3; x++) F(t, h, 0.041 * v, 5e-3, -0.199 - x * 0.061, 0.013, 0.022, 0.024, 5e-3);
-      }
-      On(t, sn, 0, 0.021, -0.391, 0.018, 0.069), Qs(t, Mt, [0, 0.022, -0.416], [0, 1e-3, -0.462], 0.017, 16), On(t, Mt, 0, 0, -0.455, 0.022, 0.051);
-    }
-    for (let v of [-0.145, p]) F(t, Mt, 0, -4e-3, v, 0.091, 0.105, 0.021, 8e-3), dc(t, -0.047, -0.015, v, 52e-4);
-    for (let v = 0; v < 3; v++) On(t, sn, 0, 0, p - 0.017 - v * 0.012, 0.02, 5e-3);
-    let m = n === 2 ? 0.154 : 0.076;
-    On(t, sn, 0, 0, c + m / 2, n === 2 ? 0.034 : 0.026, m);
-    for (let v of [0, 9e-3, m - 9e-3]) On(t, Mt, 0, 0, c + v, n === 2 ? 0.035 : 0.027, 5e-3);
-    for (let v = 0; v < 6; v++) F(t, vn, 0, 0.026, c + 0.018 + v * 7e-3, 0.026, 4e-3, 3e-3);
-    On(t, f, 0, 0, c + m + 4e-3, 0.021, 7e-3);
-    let d = o ? -0.091 : -0.31;
-    F(i, vn, 0, -0.079, -0.071, 0.061, 0.091, 0.093, 5e-3, 0, 0.106), F(i, o ? lu : Mt, 0, -0.164, -0.09, 0.061, 0.108, 0.094, 6e-3, 0, -d);
-    for (let v = 0; v < 4; v++) F(i, vn, -0.031, -0.164, -0.12 + v * 0.02, 5e-3, 0.108, 7e-3, 2e-3, 0, -d);
-    F(i, sn, 0, -0.217, -0.09 + 0.051 * d, 0.069, 0.023, 0.099, 4e-3, 0, -d), F(i, f, 0, -0.192, -0.09 + 0.03 * d, 0.063, 9e-3, 0.096, 1e-3, 0, -d), ly(t, n), cy(s, n);
-    for (let v of [t, i, s, r]) yu(v);
-    let w = new Is(new Qi({ map: wc, blending: Us, transparent: true, depthWrite: false, opacity: 0.94 }));
-    return w.position.set(0, 0, c - 0.025), e.add(w), { root: e, mag: i, left: s, bolt: r, flash: w };
+  function hy() {
+    const root=xt(Ui),left=xt(root),flash=new Is(new Qi({map:wc,blending:Us,transparent:true,depthWrite:false,opacity:.94}))
+    root.add(flash)
+    return {root,left,flash}
   }
   function Ud() {
     let n = Kn(256), e = n.getContext("2d");
@@ -582,14 +488,10 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     for (let i = 0; i < 18; i++) e.rotate(ct(0.24, 0.41)), e.beginPath(), e.moveTo(-13, 9), e.lineTo(0, ct(37, 127)), e.lineTo(14, 10), e.fill();
     wc = new Zn(n), wc.colorSpace = zt, $a = District.defaults.map((i, s) => hy(s)), Tc = new Aa(16752958, 0, 0.98), Ui.add(Tc);
   }
-  function uy(n, e) {
-    let t = jt[n.kit], i = $a[t.rig];
-    for (let I of $a) I.root.visible = I === i;
-    let { root: s, flash: r, mag: a, left: o, bolt: l } = i, c = n.zoom, h = 1 - c, u = n.move * h, f = n.bob, p = Math.sin(f) * u, g = n.reload ? 1 - n.reload / t.refill : 0, _ = Math.sin(g * $e), m = Math.sin(Le(n.inspect / 1.48) * $e), d = Math.sin(Le(n.swap / 0.38) * $e), w = n.sprint, v = _ * 0.37 + m * 0.49, x = Le(Math.sin(g * $e) * 2 - 0.62), A = n.kick, T = Math.sin(e * 1.68) * 18e-4;
-    s.position.set(qt(0.201, 0, c) + p * 0.012 + n.swayX * 0.012 + _ * 0.025 - m * 0.019, qt(-0.183, -t.sight, c) + h * (T + Math.cos(2 * f) * u * 75e-4) - n.land * 0.018 - A * 6e-3 + n.swayY * 8e-3 - d * 0.31 - _ * 0.056 + m * 0.036 - w * 0.045, qt(-0.411, -0.344, c) + A * 0.032 + _ * 0.062 + u * Math.sin(f * 2) * 4e-3 - m * 0.045), s.rotation.set(0.021 * h + A * 0.045 - w * 0.175 + _ * 0.27 - m * 0.04 - d * 0.56, 0.055 * h + p * 0.019 + m * 0.51 + _ * 0.074 + w * 0.47, -0.028 * h - 0.032 * p - n.swayX * 0.039 - v - w * 0.27, "YXZ"), a.position.set(-0.034 * x, -0.294 * x, 0.055 * x), a.rotation.x = -0.19 * x;
-    let C = Math.sin($e * Le((g - 0.06) * 1.22));
-    o.position.set(C * 0.027, -x * 0.18 - 0.053 * C, C * 0.172), l.position.z = A * 0.059 + 0.063 * Math.sin($e * Le((g - 0.72) * 5)), r.visible = n.flash > 0, r.material.rotation = cc * 633, r.scale.setScalar((0.29 + Math.sin(e * 40) * 0.049) * (1 - c * 0.54)), Tc.intensity = r.visible ? 0.164 : 0, Tc.position.copy(r.position).applyQuaternion(s.quaternion).add(s.position), lc.position.set(-1.3 * Math.cos(n.yaw) + Math.sin(n.yaw), 2.2, 1.1 * Math.cos(n.yaw) + Math.sin(n.yaw));
-    District.look(n, i);
+  function uy(n) {
+    const rig=$a[jt[n.kit].rig]
+    for(const v of $a)v.root.visible=v===rig
+    District.look(n,rig)
   }
   var fi = ["#63d5ff", "#ff8757"], ja = ["TIDE", "EMBER"], ep = [], tp, np;
   function Nd() {
@@ -654,10 +556,6 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       v(r, g, [-0.027, -0.105, -0.487], [2e-3, -0.088, -0.524], 0.064, 0.96), v(r, p, [-0.018, -0.098, -0.498], [-0.012, -0.094, -0.504], 0.066), w(r, _, 0.027, -0.067, -0.552, 0.056, 0.053, 0.051);
       for (let x = 0; x < 4; x++) w(r, p, 0.067, -0.058, -0.531 - x * 0.024, 0.041, 0.021, 0.017), w(r, g, 0.12, -0.091 + x * 0.019, -0.319, 0.043, 0.012, 0.032);
       w(r, _, 0.037, -1e-3, -0.542, 0.022, 0.025, 0.061, -0.27, 0.21);
-    } else {
-      F(r, g, 0.096, 0.025, -0.322, 0.092, 0.108, 0.413, 6e-3), F(r, m, 0.096, 0.091, -0.316, 0.067, 0.052, 0.13, 6e-3), F(r, c, 0.096, 0.014, -0.555, 0.092, 0.109, 0.191, 6e-3), Ce(r, _, 0.096, 0.018, -0.731, 0.021, 0.246, "z", 10), Ce(r, g, 0.096, 0.018, -0.862, 0.032, 0.081, "z", 12), F(r, _, 0.096, -0.116, -0.437, 0.067, 0.188, 0.104, 3e-3, 0, 0.2), F(r, _, 0.096, 0.075, -0.65, 0.033, 0.066, 0.034);
-      for (let x = 0; x < 5; x++) F(r, m, 0.096, 0.072, -0.469 - x * 0.025, 0.081, 0.01, 0.011);
-      for (let x of [-1, 1]) F(r, _, 0.096 + x * 0.041, 0.015, -0.542, 0.019, 0.036, 0.109);
     }
     v(a, u, [0, 0.019, 0], [0, -0.4, 0], 0.115, 0.756), w(a, u, 0, -0.113, 3e-3, 0.114, 0.191, 0.128), F(a, f, 0, -0.19, -0.095, 0.165, 0.156, 0.075, 9e-3), F(a, p, 0, -0.142, -0.119, 0.168, 0.055, 0.052);
     for (let x of [-0.239, -0.305]) Ce(a, _, 0, x, 0, 0.108, 0.033, "y", 10);
@@ -680,12 +578,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     let u = new $t(au, np);
     u.rotation.x = -$e / 2, u.scale.set(3.12, 3.12, 1), u.position.y = 0.019, t.add(u);
     let f = [];
-    if (e) for (let [p, g] of $a.entries()) {
-      let _ = xt(o, 0.096, 0.014, p === 1 ? -0.345 : -0.287);
-      for (let m of [0, 1, 3]) _.add(g.root.children[m].clone());
-      _.scale.setScalar(1.09), f.push(_);
-    }
-    return { base: t, upper: s, hip: i, head: a, arms: o, legs: l, shade: h, flash: c, showcaseKits: f, cast: u };
+    return { base: t, upper: s, hip: i, head: a, arms: o, legs: l, shade: h, flash: c, showcase:e,showcaseKits: f, cast: u };
   }
   function sp(n, e) {
     let { base: t, hip: i, upper: s, arms: r, head: a, legs: o, shade: l, flash: c } = n.model, h = n.hp <= 0, u = h ? Le((2.25 - n.respawn) * 2.6) : 0, f = n.crouch, p = n.bob, g = n.move, _ = Math.sin(p) * g;
@@ -696,7 +589,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     }
     c.visible = n.flash > 0 && n.hp > 0, l.position.y = 0.023, l.visible = n.ground;
     let m = n.model.cast;
-    m.rotation.z = n.yaw, m.scale.setScalar(3.12 - 0.9 * f - 1.38 * u), m.visible = n.ground && n.y < 0.2, n.model.showcaseKits.length || (n.model.arms.scale.z = jt[n.kit].rig === 2 ? 1.14 : jt[n.kit].rig === 1 ? 0.85 : 1);
+    m.rotation.z = n.yaw, m.scale.setScalar(3.12 - 0.9 * f - 1.38 * u), m.visible = n.ground && n.y < 0.2; District.actorPose(n)
   }
   var Tt, Wr, Ya, Qa, Ec = {}, Fr;
   function Dc() {
@@ -914,7 +807,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   function up(n, e, t, i = false) {
     let s = !!e.crouch && n.ground, r = e.aim && !n.reload && !n.swap, a = e.sprint && !r && !s && !e.fire && !n.reload && e.z > 0.18;
-    n.crouch = ci(n.crouch, s ? 1 : 0, 15, t), n.zoom = ci(n.zoom, r ? 1 : 0, 19, t), n.sprint = ci(n.sprint, a ? 1 : 0, District.has(n,3) ? 19 : 11, t);
+    n.crouch = ci(n.crouch, s ? 1 : 0, 15, t), n.zoom = ci(n.zoom, r ? 1 : 0, jt[n.kit].raise, t), n.sprint = ci(n.sprint, a ? 1 : 0, District.has(n,3) ? 19 : 11, t);
     let o = (a ? 7.26 : s ? 2.53 : r ? 3.47 : 5.35), l = Math.max(1, Math.hypot(e.x, e.z)), c = Math.cos(n.yaw), h = Math.sin(n.yaw), u = (c * e.x + h * e.z) / l, f = (h * e.x - c * e.z) / l;
     o = District.moving(n,e,t,o);
     n.vx = ci(n.vx, o * u, n.ground ? 17 : 4.6, t), n.vz = ci(n.vz, o * f, n.ground ? 17 : 4.6, t), e.jump && n.ground && !n.jumpLatch && (n.vy = 7.06, n.ground = false, i || xn("jump", n)), n.jumpLatch = e.jump, n.x += n.vx * t, n.z += n.vz * t, Cc(n);
@@ -925,7 +818,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   function Ey(n, e, t) {
     District.action(n, e); if (!n.hp) return;
     for (let s of ["cool", "flash", "hurt", "hit", "safe", "badgeTime", "inspect", "swap"]) n[s] = Math.max(0, n[s] - t);
-    for (let [s, r] of [["kick", 17], ["kicker", 10], ["land", 13], ["spread", 5], ["swayX", 13], ["swayY", 13], ["flinch", 12]]) n[s] *= Math.exp(-t * r);
+    for (let [s, r] of [["kick", jt[n.kit].returnSpeed], ["kicker", 4+jt[n.kit].returnSpeed*.35], ["land", 13], ["spread", jt[n.kit].settle], ["swayX", 13], ["swayY", 13], ["flinch", 12]]) n[s] *= Math.exp(-t * r);
     Vt - n.lastHit > 5.25 && !n.down && n.hp < n.maxHp && (n.hp = Math.min(n.maxHp, n.hp + 11 * t)), n.yaw = mi(e.yaw), n.pitch = Le(e.pitch, -1.44, 1.44);
     // Switching and throwing can arrive in one network update. Retain the
     // switch until the current hand action is over, then recheck ownership.
@@ -948,15 +841,19 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     return g <= Math.min(Math.max(l, c), Math.max(h, u), Math.max(f, p)) ? g : 999;
   }
   function Ay(n) {
-    let e = jt[n.kit], t = ki(n), i = !n.human, s = i ? ap[Ie.level].error : 0, r = Le(1 + (an[n.team] - an[1 - n.team]) * 0.017, 0.81, 1.14), a = i ? s * r + (n.ground ? 0 : 0.015) : (qt(e.spread, e.aim, n.zoom) + n.move * e.move * (1 - n.zoom * 0.65) + n.spread + (n.ground ? 0 : 0.052)) * (1 - 0.38 * n.crouch), o = dn(0, ps), l = Math.sqrt(Math.random()) * a * District.spreadScale(n) * (i ? 1.72 : 1), c = Xd(n.yaw + Math.cos(o) * l, n.pitch + n.kicker + Math.sin(o) * l), h = lp(t, c, 78), u = null, f = false;
+    let e = jt[n.kit], t = ki(n), i = !n.human, s = i ? ap[Ie.level].error : 0, r = Le(1 + (an[n.team] - an[1 - n.team]) * 0.017, 0.81, 1.14), a = i ? s * r + (n.ground ? 0 : 0.015) : (qt(e.spread, e.aim, n.zoom) + n.move * e.move * (1 - n.zoom * 0.65) + n.spread + (n.ground ? 0 : 0.052)) * (1 - 0.38 * n.crouch), o = dn(0, ps), l = Math.sqrt(Math.random()) * (e.samples>1&&!i?0:a) * District.spreadScale(n) * (i ? 1.72 : 1), c = Xd(n.yaw + Math.cos(o) * l, n.pitch + n.kicker + Math.sin(o) * l), h = lp(t, c, 78), u = null, f = false;
     n.ammo[n.kit]--, n.safe = 0, n.cool = e.pause && !n.burst ? e.pause : e.rate, n.flash = 0.061, n.kick = 1, n.shots++, n.lastFire = Vt, n.brain.burst++;
+    const isCloud=e.samples>1
+    if(isCloud)District.scatter(n,t,c,h)
+    i || (n.kicker += e.pitch * (District.part(n,14) || District.part(n,13) && n.zoom ? .76 : 1) * (1 - 0.56 * n.zoom), n.spread = Math.min(n.spread + e.spread * e.bloomStep, 0.029));
+    if(isCloud)return
     for (let _ of Ke) {
       if (!District.enemy(n,_) || _.hp <= 0 || _.safe > 0) continue;
       let m = Fd(t, c, _.x, Jn(_) - 0.161, _.z, 0.18, 0.361, 0.175), d = Fd(t, c, _.x, _.y, _.z, 0.292, Jn(_) - _.y - 0.151, 0.236);
       Math.min(m, d) < h && (u = _, f = m < d, h = Math.min(m, d));
     }
     let p = t.clone().addScaledVector(c, h);
-    i || (n.kicker += e.pitch * (District.part(n,14) || District.part(n,13) && n.zoom ? .76 : 1) * (1 - 0.56 * n.zoom), n.spread = Math.min(n.spread + e.spread * 0.741, 0.029));
+
     if (District.impact(n,t,c,p,u,f)) { u=null; f=false; }
     let g = [n.id, p.x, p.y, p.z, f, u?.id ?? -1, u?.hp === 0];
     wp(g), jr() && to.push(g);
@@ -994,7 +891,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     e += District.award(n, Oi === n.team);
     return rn.xp += e, rn.rounds++, rn.wins += Oi === n.team ? 1 : 0, rn.kills += n.kills, rn.deaths += n.deaths, rn.hits += n.hits, rn.shots += n.shots, rn.best = Math.max(rn.best, n.best), rn.history.unshift({ day: (/* @__PURE__ */ new Date()).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }), result: Oi === -1 ? "Draw" : Oi === n.team ? "Win" : "Loss", score: District.displayScore(n,District.individual()?0:n.team) + " \u2013 " + District.displayScore(n,District.individual()?1:1-n.team), kills: n.kills, deaths: n.deaths, xp: e }), rn.history.length = Math.min(12, rn.history.length), eo(), e;
   }
-  var _i = "", to = [], zi = null, fp = 0, Zs = 0, li = null, Iy = 0, Js = 0, tr = () => Ie.mode === "lan" && _i === "join", jr = () => Ie.mode === "lan" && _i === "host", Zr = () => District.connected(), Va = "x y z yaw pitch hp vx vy vz ground crouch move bob lean flash kick sprint zoom reload kit swap inspect safe hit hitType hurt hurtAngle badge badgeTime killer respawn land kicker lastFire lastHit kills deaths shots hits streak best headshots ammo spread slot slots team gear tokens earned points assists travel slide blind slow hack tagged down action holding maxHp meleeOnly prop castAt castEnd castId utilityUntil utilityText resisted beacon".split(" ");
+  var _i = "", to = [], zi = null, fp = 0, Zs = 0, li = null, Iy = 0, Js = 0, tr = () => Ie.mode === "lan" && _i === "join", jr = () => Ie.mode === "lan" && _i === "host", Zr = () => District.connected(), Va = "x y z yaw pitch hp vx vy vz ground crouch move bob lean flash kick sprint zoom reload kit swap inspect safe hit hitType hurt hurtAngle badge badgeTime killer respawn land kicker lastFire lastHit kills deaths shots hits streak best headshots ammo spread slot slots team gear tokens earned points assists travel slide blind slow hack tagged down action holding maxHp meleeOnly prop castAt castEnd castId slashAt score runScore scoreLabel scoreUntil victimId victimUntil utilityUntil utilityText resisted beacon".split(" ");
   function Jr(packet) { District.send(packet); }
   function no() { _i = ""; zi = li = null; to = []; Ie.mode = "solo"; District.disconnect(); Fi(); }
   function dp() { if (Je !== "menu") Tu(false); no(); us("Party disconnected"); }
@@ -1146,7 +1043,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     if (!["pause", "play"].includes(Je)) return;
     jr() && mp(true), Je = "end", wu(), Oi = District.winner();
     let n = Ry();
-    J("outcome").textContent = Oi === -1 ? "Draw" : Oi === rt[0].team ? "Victory" : "Defeat", J("summary").innerHTML = '<div class="flex"><h3 style="color:' + fi[0] + '">TIDE  ' + an[0] + "</h3><b>+" + n + ' XP</b><h3 style="color:' + fi[1] + '">' + an[1] + "  EMBER</h3></div>" + bu([["Player", "Team", "Kills", "Deaths", "Streak"], ...[...Ke].sort((e, t) => t.kills - e.kills || e.deaths - t.deaths).map((e) => [e.name, '<b style="color:' + fi[e.team] + '">' + ja[e.team] + "</b>", e.kills, e.deaths, e.best])]), J("again").disabled = tr(), J("again").textContent = tr() ? "Host can restart" : "Play again", xi("result"), xn("score"), ms();
+    J("outcome").textContent = Oi === -1 ? "Draw" : Oi === rt[0].team ? "Victory" : "Defeat", J("summary").innerHTML = '<div class="flex"><h3 style="color:' + fi[0] + '">TIDE  ' + an[0] + "</h3><b>+" + n + ' XP</b><h3 style="color:' + fi[1] + '">' + an[1] + "  EMBER</h3></div>" + bu([["Player", "Team", "Kills", "Deaths", "Score"], ...[...Ke].sort((e, t) => t.kills - e.kills || e.deaths - t.deaths).map((e) => [e.name, '<b style="color:' + fi[e.team] + '">' + ja[e.team] + "</b>", e.kills, e.deaths, e.score])]), J("again").disabled = tr(), J("again").textContent = tr() ? "Waiting for host" : "Return to lobby", xi("result"), xn("score"), ms();
     District.summary();
   }
   function kd(n, e, t) {
@@ -1209,7 +1106,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     for (let e of ["size", "level", "target"]) J(e).onchange = () => {
       Ie[e] = +J(e).value;
     };
-    J("play").onclick = () => District.launch(), J("again").onclick = () => District.launch(), J("quit").onclick = J("lobby").onclick = () => Tu(), J("fullscreen").onclick = async () => {
+    J("play").onclick = () => District.enterQueue(), J("again").onclick = () => District.returnToRoom(), J("quit").onclick = J("lobby").onclick = () => Tu(), J("fullscreen").onclick = async () => {
       try {
         document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen();
       } catch {
@@ -1387,7 +1284,10 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     for (let r of Ke) if (r !== n && r.hp > 0) {
       let a = !District.enemy(n,r);
       if (!a && !District.radar(n,r)) continue;
-      _c((r.x - n.x) * s, (r.z - n.z) * s, a ? 3.6 : 4.31, a ? fi[r.team] : "#ff463e");
+      const reach=!a&&District.scanned(n,r)?Math.min(s,(i-6)/Math.max(.01,Dt(n,r))):s
+      const x=(r.x-n.x)*reach,y=(r.z-n.z)*reach
+      if(!a&&District.scanned(n,r))_c(x,y,6.5+Math.sin(Vt*7),"#ff714875")
+      _c(x,y,a?3.6:4.31,a?fi[r.team]:"#ff463e");
     }
     District.decoyBlips(n,s);
     fe.restore(), fe.beginPath(), fe.moveTo(e, t - 7), fe.lineTo(e + 5.7, t + 6), fe.lineTo(e, t + 3.6), fe.lineTo(e - 5.7, t + 6), fe.closePath(), fe.fillStyle = "#ffe171", fe.fill();
@@ -1407,6 +1307,12 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     i / s < 1 && (r = Math.min(i / 669, s / 790)), i / s > 2.5 && (r = s / 643), pi && (r = Math.min(Math.max(r, 0.57),s/600,i/650));
     let a = i / r, o = s / r, l = a / 2, c = o / 2;
     fe.save(), fe.translate(e, t), fe.scale(r, r), fe.beginPath(), fe.rect(0, 0, a, o), fe.clip();
+    if ((District.inReplay() || n.victimUntil > Vt) && !J("notice").hidden && J("notice").textContent.startsWith("Move the cursor")) J("notice").hidden = true;
+    if (District.inReplay()) {
+      District.overlay(n,a,o);
+      fe.restore();
+      return;
+    }
     let h = fi[n.team], u = Math.max(0, Math.ceil(er)), f = n.hp > 0, p = !f, g = a < 740, _ = rt.indexOf(n);
     if (n.hurt > 0 || n.hp < 32 && f) {
       let v = fe.createRadialGradient(l, c, o * 0.29, l, c, Math.max(l, c) * 1.17);
@@ -1422,7 +1328,8 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       }
       let v = 5 + Le(n.move * 4 + n.spread * 284 + (n.ground ? 0 : 9), 0, 21), x = Vy[Ge.marker];
       if (n.zoom < 0.78 && n.inspect < 0.2 && n.sprint < 0.82) {
-        for (let A of [-1, 1]) for (let T of [4, 2]) {
+        if(jt[n.kit].samples>1) District.shotReticle(n,l,c,x,o)
+        else for (let A of [-1, 1]) for (let T of [4, 2]) {
           let C = T === 4 ? "#071521ac" : x;
           oc(l + A * v, c, l + A * (v + 7), c, C, T), oc(l, c + A * v, l, c + A * (v + 7), C, T);
         }
@@ -1470,7 +1377,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     let g = Ge.motion * 0.01, _ = n.move * (1 - n.zoom) * g, m = n.hp > 0 ? 0 : Le((2.25 - n.respawn) * 2.2);
     Et.position.set(n.x, Jn(n) + 0.029 * _ * Math.cos(2 * n.bob) - 0.06 * n.land * g - m * 0.84, n.z), Et.rotation.set(n.pitch + n.kicker + n.flinch * 0.011 * g, -n.yaw, 46e-4 * Math.cos(n.bob) * _ - n.lean * 9e-3 * g + m * 0.08, "YXZ"), pu.position.copy(Et.position);
     for (let d of Ke) d.model.base.visible = d !== n && Dt(n, d) > 0.42;
-    Pt.render(_n, Et), n.hp > 0 && !n.prop && !n.meleeOnly && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za), District.clearPaint()), Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
+    Pt.render(_n, Et), n.hp > 0 && !n.prop && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za), District.clearPaint()), Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
   }
   function Kr(n) {
     if (repairingView) return
@@ -1496,7 +1403,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     let backup
     let n = ["pilot00", "pilot10"];
     if (!J("harbour").naturalWidth) n.push("menu00", "menu10", "menu20");
-    for (let e = 0; e < 3; e++) for (let t = 0; t < 4; t++) n.push("hand" + e + t);
+
     for (let e = 0; e < n.length; e += 3) await Promise.all(n.slice(e, e + 3).map(async (t) => {
       try {
         Ic[t] = await Mc("compat-" + t)
@@ -1572,6 +1479,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     (!Or || Or.width !== i || Or.height !== s) && (Or = xc.createImageData(i, s), Gd = new Float32Array(i * s), Hd = new Uint32Array(Or.data.buffer));
     let r = Hd, a = Gd, o = Math.sin(n.yaw), l = Math.cos(n.yaw), c = i / 2, h = s / 2, u = i / s, f = qt(Ge.fov + Le((1.3 - u) * 17, 0, 13), District.zoomFov(n), n.zoom), p = s * 0.5 / Math.tan(f * $e / 360), g = Le(n.pitch + n.kicker, -1.435, 1.435), _ = h + Math.tan(g) * p, m = Jn(n) - (n.hp <= 0 ? 0.69 : 0) + Math.cos(n.bob * 2) * n.move * 0.025, d = n.x, w = n.z, v = Ys.sky, x = Ys.floor, A = Ys.floorS, T = l / p, C = o / p, I = o - c * T, b = -l - c * C;
     a.fill(1e3);
+    const occlusion=District.yardShade()
     for (let L = 0; L < s; L++) {
       let z = L * i;
       if (L <= _) {
@@ -1584,7 +1492,10 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
         let X = Math.min(142, m * p / (L - _)), k = d + I * X, j = w + b * X, W = T * X, se = C * X;
         for (let re = 0; re < i; re++, k += W, j += se) {
           let ae = ((Math.floor(j * 54) & 511) << 9) + (Math.floor(k * 54) & 511), Se = Cp[((j * 8 + 256 | 0) << 9) + (k * 8 + 256 | 0) << 2];
-          r[z + re] = Se < 174 ? A[ae] : x[ae], a[z + re] = X;
+          const base=Se<174?A[ae]:x[ae],shade=occlusion[((j*8+256|0)<<9)+(k*8+256|0)]
+          const light=256-shade
+          r[z+re]=shade?0xff000000|(((base&0xff00ff)*light>>>8)&0xff00ff)|(((base&0xff00)*light>>>8)&0xff00):base
+          a[z+re]=X
         }
       }
     }
@@ -1642,15 +1553,14 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
         }
       }
     }
-    let V = xc;
-    if (V.putImageData(Or, e, t), V.save(), V.translate(e, t), V.beginPath(), V.rect(0, 0, i, s), V.clip(), n.hp > 0 && !n.prop && !n.meleeOnly) {
-      let L = n.zoom > 0.55 ? 1 : n.inspect > 0.12 ? 2 : n.reload > 0.1 ? 3 : 0, z = Ic["hand" + jt[n.kit].rig + L], X = Math.min(s * 16 / 9, i * 1.39), k = X * 9 / 16, j = n.move * (1 - n.zoom) * Ge.motion / 100, W = (i - X) / 2 + j * Math.sin(n.bob) * 0.017 * i, se = (L === 1 ? (s - k) / 2 : s - k) + j * (1 + Math.cos(2 * n.bob)) * 0.01 * s + n.sprint * 0.085 * s + 0.32 * s * Math.sin(n.swap / 0.38 * $e) - n.kick * s * 0.019;
-      if (District.drawHand(V,n,L,W,se,X,k+s*n.kick*.023,z), n.flash > 0) {
-        let re = c + (n.zoom > 0.55 ? 0 : X * 0.09), ae = h + (n.zoom > 0.55 ? 0.15 : 0.129) * s, Se = 0.095 * s, Be = V.createRadialGradient(re, ae, 0, re, ae, Se);
-        Be.addColorStop(0, "#ffffdd"), Be.addColorStop(0.3, "#ffad27dc"), Be.addColorStop(1, "#ff640000"), V.fillStyle = Be, V.fillRect(re - Se, ae - Se, Se * 2, Se * 2);
-      }
+    Et.position.set(d, m, w), Et.rotation.set(g, -n.yaw, 0, "YXZ"), Et.aspect = u, Et.fov = f, Et.updateProjectionMatrix(), Et.updateMatrixWorld();
+    const muzzle=n.hp>0&&!n.prop?District.drawHand(n,i,s,r,a):null
+    xc.putImageData(Or,e,t)
+    if(muzzle){
+      const x=e+muzzle[0],y=t+muzzle[1],size=.16*s
+      xc.drawImage(wc.image,x-size/2,y-size/2,size,size)
     }
-    V.restore(), Et.position.set(d, m, w), Et.rotation.set(g, -n.yaw, 0, "YXZ"), Et.aspect = u, Et.fov = f, Et.updateProjectionMatrix(), Et.updateMatrixWorld();
+
   }
   function $y(n) {
     Tp(n);

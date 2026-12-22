@@ -33,12 +33,12 @@ async function main(){
   await page.click('#desk .kitnav [data-view=class]')
   assert.equal(await page.locator('[data-sheet]').count(),2)
   await page.click('#close')
-  await page.click('#play')
+  await page.click('#play');await page.click('#queueStart')
   if(await page.isVisible('#altcapture'))await page.click('#altcapture')
   await run('zn=0;Vt=1;for(const q of Ke)q.brain.look=100;null')
   const hud=()=>run(`(()=>{const draw=fe.fillText,lines=[];fe.fillText=t=>lines.push(t);try{Kr(0)}finally{fe.fillText=draw}return lines.join(' ')})()`)
   const labels=await hud()
-  for(const name of ['P90','M9','Marathon','Hardline','Resilience','UAV','CARE PACKAGE','ATTACK HELICOPTER','0/2'])assert.ok(labels.includes(name),name)
+  for(const name of ['P90','M9','Marathon','Hardline','Resilience','UAV','CARE PACKAGE','ATTACK HELICOPTER','0/200'])assert.ok(labels.includes(name),name)
   await key('2');assert.equal(await run('rt[0].kit'),42)
   await run('rt[0].swap=0');await key('1')
   assert.equal(await run('rt[0].kit'),13)
@@ -80,7 +80,15 @@ async function main(){
       Object.assign(q,{x:0,z:18.6,hp:100,safe:0,blind:0,slow:0,hack:0,tagged:0})
       p.load.gear=[id%10,id%10];p.ammo[p.kit]=0
       const aim={...coords(q),power:id}
-      land(p,aim);processEffects(.01)
+      if(id===2){
+        p.toolDelay=0;p.gear[0]=1;p.yaw=p.pitch=0
+        throwItem(p,0)
+        const a=match.areas[0]
+        Vt=a.start-.015;processEffects(.01)
+        if(q.hp!==100)throw Error('Blade hit before release')
+        Vt=a.until+.01
+      }else land(p,aim)
+      processEffects(.01)
       if(id===4)throwItem(p,0)
       let ok
       if(id<10)ok=q.hp<100
@@ -100,6 +108,71 @@ async function main(){
   })()`)
   assert.equal(checked.length,20)
   console.log('All 20 individual utility outcomes passed')
+  const features=await run(`(()=>{
+    const p=rt[0],q=Ke[1],hits=[]
+    const check=(value,text)=>{if(!value)throw Error(text)}
+    for(const t of Ke)t.hp=0
+    Object.assign(p,{hp:100,x:0,z:20,y:0,yaw:0,pitch:0,zoom:0,move:0,ground:true,safe:0,swap:0,reload:0,spread:0,kicker:0})
+    match.areas=[];match.drops=[];match.fx=[]
+    const unique=new Set()
+    for(const id of weaponIds){
+      const gun=catalog[id]
+      equip(p,{...baseClass(0),primary:id>=40?0:id,secondary:id>=40?id:40})
+      p.slot=+(id>=40);p.kit=id;p.kick=p.kicker=p.spread=p.flash=p.land=0
+      const name=gun.name
+      const shapes=[]
+      for(const phase of [0,.25,.5,.75,1]){
+        p.zoom=phase
+        uy(p)
+        const rig=$a[gun.rig]
+        rig.root.updateMatrixWorld(true)
+        check(rig.cover&&rig.cover.sight>0,'missing '+name)
+        let min=Infinity,max=-Infinity,faces=0
+        rig.cover.traverseVisible(obj=>{
+          if(!obj.isMesh)return
+          obj.geometry.computeBoundingBox()
+          const b=obj.geometry.boundingBox
+          min=Math.min(min,b.min.z);max=Math.max(max,b.max.z)
+          faces+=obj.geometry.index.count/3
+        })
+        check(max-min>.14&&max-min<1.65&&faces>1900,'mesh bounds '+name+' '+[min,max,faces])
+        if(phase===0)unique.add([min,max,faces,rig.cover.sight].join('/'))
+        if(phase===1)check(Math.abs(rig.root.position.y+rig.cover.sight)<.001,'sight alignment '+name)
+        shapes.push(rig.root.position.x)
+      }
+      check(new Set(shapes).size===5,'discontinuous aim '+name)
+      p.zoom=0
+      if(gun.samples===1)continue
+      const speed=scatterRadius(p);p.move=1;check(scatterRadius(p)>speed,'fixed spread');p.move=0
+      const r=p.shots,ammo=p.ammo[id],acc=p.hits
+      Object.assign(q,{x:0,z:18.4,y:0,hp:400,safe:0})
+      p.kicker=p.spread=0
+      Ay(p);const near=400-q.hp
+      check(near>0&&p.shots===r+1&&p.ammo[id]===ammo-1&&p.hits===acc+1,'one trigger '+name)
+      q.hp=400;q.z=11;p.kicker=p.spread=0
+      Ay(p);check(400-q.hp<near,'no range falloff '+name)
+      hits.push([name,Math.round(near),Math.round(400-q.hp)])
+      q.hp=0
+    }
+    check(unique.size===weaponIds.length,'shared body signature '+unique.size)
+    equip(p,{...baseClass(0),gear:[2,2]});p.yaw=p.pitch=p.kicker=0
+    p.toolDelay=0;match.areas=[];p.queuedTool=null
+    Object.assign(q,{hp:100,safe:0,x:.91,z:14,y:0})
+    throwItem(p,0);const a=match.areas[0]
+    Vt=a.until+.003;processEffects(.01)
+    const miss=match.areas.find(a=>a.kind==='blade')
+    check(q.hp===100&&miss,'knife splash on miss')
+    Object.assign(p,coords(miss));processEffects(.01)
+    check(p.gear[0]===1&&!match.areas.includes(miss),'miss recovery')
+    p.x=0;p.z=20;p.toolDelay=0
+    q.x=0;q.z=15;q.safe=0
+    throwItem(p,0);throwItem(p,1)
+    check(p.queuedTool===1,'buffered second throw')
+    for(let j=0;j<64;j++){Vt+=1/120;processEffects(1/120);action(p,{})}
+    check(q.hp===0&&p.gear.every(n=>n===0)&&match.areas.some(a=>a.power===12),'direct hit and buffered smoke')
+    return {unique:unique.size,damage:hits}
+  })()`)
+  console.log('Model bounds, sight alignment, pose continuity, shotgun damage near/far, knife hit, miss, pickup and queue',features)
   const live=await run(`(()=>{
     Tu(false);setup.size=4;book.mode=0;book.map=0;setup.target=30;launch();zn=0
     let frames=0,friend=false,enemyCall=false,casts=0

@@ -30,6 +30,7 @@ async function run(){
   await p.click('[data-view=perks]')
   assert.equal(await p.locator('[data-perk]').count(),6)
   await p.click('[data-perk="5"]')
+  assert.equal(await run('current().parts[1]'),5)
   await p.click('#desknav [data-view=class]')
   assert.equal(await p.locator('[data-field=primary] option').count(),12)
   assert.equal(await p.locator('[data-field=secondary] option').count(),9)

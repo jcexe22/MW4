@@ -21,7 +21,7 @@ function scheduleSync(){
  clearTimeout(syncTimeout);syncTimeout=setTimeout(persist,700)
  if(_i)shareClass()
 }
-function shareClass(){send({type:'loadout',cl:current()})}
+function shareClass(){send({type:'loadout',cl:current(),card:myCard()})}
 function send(msg){
  if(!roomId)return
  if(msg.type==='u'){
@@ -63,18 +63,21 @@ function world(){
  return {time:Vt,state:match,broken:breakables.map(b=>b.broken),kits:Ke.filter(p=>p.human).map(p=>[p.id,p.load])}
 }
 function applyWorld(snapshot){
- const before=match.round
+ const before=match.round,previous=match.finale?.start
  match=snapshot.state;Vt=snapshot.time
  if(before!==match.round){clearProps();addProps();replay=null;historyFrames=[]}
  for(const [id,cl] of snapshot.kits)if(Ke[id]?.human)Ke[id].load=cleanClass(cl)
  for(let j=0;j<breakables.length;j++)if(snapshot.broken[j])removeProp(breakables[j])
- recordFrame()
+ if(match.finale){
+  if(match.finale.start!==previous)startWinningView(match.finale)
+ }else recordFrame()
 }
 function validSnapshot(data){
  const obj=data.world?.state
  if(!obj||obj.mode!==match?.mode||obj.map!==match?.map||!Number.isFinite(data.world.time)||!Array.isArray(data.world.broken)||!Array.isArray(data.world.kits))return false
  if(!['zones','areas','drops','flags','fx','calls','double'].every(k=>Array.isArray(obj[k])&&obj[k].length<=160))return false
  if(!Array.isArray(data.aa)||data.aa.length!==Ke.length||!data.aa.every(a=>a.length===Va.length&&catalog[a[Va.indexOf('kit')]]&&a[Va.indexOf('slots')]?.every(id=>catalog[id])&&a[Va.indexOf('tokens')]?.every(id=>streaks[id])&&a.every(v=>typeof v==='string'?v.length<96:true)&&[0,1].includes(a[Va.indexOf('team')])&&[0,1].includes(a[Va.indexOf('slot')])&&Array.isArray(a[Va.indexOf('ammo')])&&a[Va.indexOf('ammo')].length===80))return false
+ if(obj.finale&&(!Ke[obj.finale.id]||!Ke[obj.finale.victim]||!Number.isFinite(obj.finale.start)))return false
  if(obj.calls.some(c=>!c||!Ke[c.by]||!streaks[c.id])||obj.areas.some(a=>!a||!Ke[a.by]||a.robot&&!streaks[a.id]))return false
  if(obj.drops.some(d=>!d||(d.crate?(!Ke[d.by]||!streaks[d.reward]):!d.tag&&!catalog[d.kit])))return false
  if(!data.e.every(e=>Array.isArray(e)&&e.length===7&&e.slice(0,4).every(Number.isFinite)))return false
@@ -85,10 +88,11 @@ function receive(data){
  const msg=data.msg
  if(!roomId||data.id!==roomId||!msg)return
  if(msg.type==='loadout'){
-  remoteKit=cleanClass(msg.cl)
+  remoteKit=cleanClass(msg.cl);remoteCard=cleanCard(msg.card,partner)
   return
  }
- if(msg.type==='start'){lastPacket=-1;queuedInput=null}
+ if(['chat','room','cancel','vote'].includes(msg.type)){lobbyMessage(msg);return}
+ if(msg.type==='start'){closeQueue();lastPacket=-1;queuedInput=null}
  if(msg.type==='s'&&!validSnapshot(msg))return
  if(msg.type==='u'||msg.type==='s'){
   if(msg.seq<=lastPacket&&!msg.done)return
@@ -97,6 +101,8 @@ function receive(data){
  Uy(msg)
 }
 function disconnect(){
+ if(queueState){closeQueue();J('home').hidden=false}
+ remoteCard=null
  queuedInput=null;roomId='';partner='';looking=false;_i='';Ie.mode='solo';sequence=0;lastPacket=-1
  remoteKit=baseClass(1)
 }
@@ -110,6 +116,7 @@ function updateStatus(info){
   us('Party closed')
  }
  if(info.room&&info.room.id!==oldRoom){
+  if(queueState){closeQueue();J('home').hidden=false}
   if(Je!=='menu'&&Je!=='loading')Tu(false)
   partner=info.room.partner;roomId=info.room.id;_i=info.room.role;Ie.mode='lan'
   sequence=0;lastPacket=-1;looking=false

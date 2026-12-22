@@ -13,7 +13,7 @@ function announce(text){
 }
 function mark(p,name){
  if(own(p)){note('Medals');book.medals[name]=(book.medals[name]||0)+1}
- tell(p,name.toUpperCase()+'   +100')
+ tell(p,name.toUpperCase())
 }
 function start(){
  clearFloor();clearProps()
@@ -91,16 +91,20 @@ function spawn(p,initial){
  bot.streaks=p.id%4<2?[0,5,7]:[0,2,12]
  bot.gear=[p.id%2,p.id%3===0?2:1]
  const remote=p.human&&!own(p)
- p.name=p.human?(remote?partner||'Guest':account||'Player'):gy[p.id]
+ p.identity=playerIdentity(p)
+ p.name=p.identity.name
+ p.score??=0;p.runScore=0;p.scoreLabel='';p.scoreUntil=0;p.victimUntil=0;p.victimId=-1
+ p.chain=0;p.lastChain=-10;p.tags=new Set()
  p.botCall=Vt+1.2;p.botThrow=Vt+5+p.id%5
  equip(p,p.human?(remote?remoteKit:current()):bot)
  p.mastered=own(p)?book.pro.map((v,i)=>v>=50?i:-1):[]
  p.points??=0;p.assists??=0;p.travel??=0;p.lastKill??=-10;p.tokens??=[]
- Object.assign(p,{hp:p.maxHp,earned:[],slide:0,slideAfter:0,blind:0,slow:0,tagged:0,hack:0,holding:0,action:"",use:false,down:0,fireLatch:false,pendingFire:0,nextKit:-1,utilityUntil:0,utilityText:"",resisted:0,contributors:{},toolDelay:0,castAt:-1,castEnd:-1,castId:0,meleeOnly:false,prop:false})
+ Object.assign(p,{hp:p.maxHp,earned:[],slide:0,slideAfter:0,blind:0,slow:0,tagged:0,hack:0,holding:0,action:"",use:false,down:0,fireLatch:false,pendingFire:0,nextKit:-1,utilityUntil:0,utilityText:"",resisted:0,contributors:{},toolDelay:0,queuedTool:null,slashAt:-1,castAt:-1,castEnd:-1,castId:0,meleeOnly:false,prop:false})
  if(modeIs(12,18))role(p)
  if(own(p))replay=null
 }
 function leave(){
+ closeQueue()
  clearFloor();clearProps();changeMap(0);historyFrames=[];replay=null;match=null
  if(window.speechSynthesis)speechSynthesis.cancel()
  if(!Cn){vc.value=It.coat;qd.value=0;mu._cloth.color.set(0xffffff)}
@@ -124,17 +128,19 @@ function goal(p){
 }
 const canRespawn=p=>!modeIs(2,18)&&(!modeIs(14)||p.deaths<3)
 function scores(p,amount=1){an[p.team]+=amount;p.points+=amount}
-function roundWin(team){
+function roundWin(team,decisive=false){
  if(match.roundEnd)return
  an[team]++
- if(an[team]>=3){match.force=team;return}
+ if(an[team]>=3)match.force=team
+ if(decisive&&finishReplay(team,an[team]>=3))return
+ if(match.force!==null)return
  match.roundEnd=Vt+2.25
  announce(ja[team]+' takes round '+match.round)
 }
 function resetRound(){
  const m=match
  m.round++;m.attack=1-m.attack;m.roundEnd=0;m.end=Vt+90;m.bomb=null;m.areas=[];m.drops=[];m.fx=[];m.nuke=null
- m.calls=[]
+ m.calls=[];m.lastElimination=null;replay=null
  for(const p of Ke){p.streak=0;p.tokens=[];p.beacon=null;cp(p,true)}
  clearProps();addProps();zn=2.4;er=90;historyFrames=[];qs=[]
 }
@@ -157,10 +163,12 @@ function objectiveStep(dt){
     site.fill=Math.min(1,site.fill+dt*(modeIs(5,15)?3:.44)*Math.sqrt(near.length))
     if(site.fill===1&&site.owner!==team){
      site.owner=team
-     for(const p of near){p.points++;if(own(p))note('Captures')}
+     for(const p of near){p.points++;credit(p,125,'CAPTURE');if(own(p))note('Captures')}
      announce(ja[team]+' captured '+site.label)
     }
-    if(tick&&site.owner===team)for(const p of near)p.points++
+    if(tick&&site.owner===team)for(const p of near){
+     p.points++;if((p.holdBonusAt||0)<=Vt){credit(p,15,'HOLD');p.holdBonusAt=Vt+2.95}
+    }
    }else continue
    if(tick&&site.owner>=0)an[site.owner]++
   }
@@ -171,10 +179,13 @@ function objectiveStep(dt){
    Object.assign(flag,coords(carrier))
    if(!carrier.hp)flag.carrier=-1
    else if(Dt(carrier,z[carrier.team])<2.4&&Dt(m.flags[carrier.team],z[carrier.team])<1){
-    scores(carrier);if(own(carrier))note('Captures');flag.carrier=-1;Object.assign(flag,coords(z[flag.team]));announce(carrier.name+' scored')
+    scores(carrier);credit(carrier,150,'FLAG CAPTURE');if(own(carrier))note('Captures');flag.carrier=-1;Object.assign(flag,coords(z[flag.team]));announce(carrier.name+' scored')
    }
   }else for(const p of alive)if(Dt(p,flag)<1.7){
-   if(p.team===flag.team)Object.assign(flag,coords(z[flag.team]))
+   if(p.team===flag.team){
+    if(Dt(flag,z[flag.team])>.25)credit(p,50,'FLAG RETURN')
+    Object.assign(flag,coords(z[flag.team]))
+   }
    else{flag.carrier=p.id;announce(p.name+' took the flag');break}
   }
  }
@@ -191,6 +202,7 @@ function objectiveStep(dt){
    p.holding+=dt/(m.bomb?3:2)
    if(p.holding>=1){
     p.points+=2;p.holding=0
+    credit(p,m.bomb?150:100,m.bomb?'DISARM':'PLANT')
     if(m.bomb){
      m.bomb=null;announce('Site disarmed')
      if(modeIs(2))return roundWin(p.team)
@@ -206,13 +218,14 @@ function objectiveStep(dt){
   if(m.bomb&&Vt>=m.bomb.time){
    const b=m.bomb;m.bomb=null
    z[b.zone].dead=true;visual(z[b.zone],5)
+   credit(Ke[b.by],100,'SITE SECURED')
    if(modeIs(2))return roundWin(b.team)
    scores(Ke[b.by]);announce('Site secured')
   }
   if(modeIs(2)){
    const a=m.attack
-   if(!alive.some(p=>p.team===1-a))return roundWin(a)
-   if(!m.bomb&&(!alive.some(p=>p.team===a)||er<=0))return roundWin(1-a)
+   if(!alive.some(p=>p.team===1-a))return roundWin(a,true)
+   if(!m.bomb&&(!alive.some(p=>p.team===a)||er<=0))return roundWin(1-a,!alive.some(p=>p.team===a))
   }
   if(!m.bomb&&er<=0&&modeIs(7))m.force=an[0]===2?0:1
  }
@@ -230,29 +243,35 @@ function objectiveStep(dt){
  }
 }
 function step(dt){
- const m=match;er=Math.max(0,m.end-Vt)
+ const m=match; if(advanceFinale())return true
+ er=Math.max(0,m.end-Vt)
  if(m.roundEnd){
   if(Vt>=m.roundEnd)resetRound()
   return true
  }
  recordFrame();processEffects(dt);objectiveStep(dt)
+ if(m.finale)return true
  if(m.nuke&&Vt>=m.nuke.time){m.force=m.nuke.team;m.champ=m.nuke.by}
- if(m.force!==null){yp();return true}
+ if(m.force!==null){
+  if(modeIs(12,18)&&finishReplay(m.force,true))return true
+  yp();return true
+ }
  return !!m.roundEnd
 }
 function finished(){
  const m=match
- if(m.nuke||m.roundEnd)return false
+ if(m.finale||m.nuke||m.roundEnd)return false
  if(individual()){
   const rank=Ke.slice().sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths)
   const left=modeIs(14)?Ke.filter(q=>q.deaths<3):[]
   if(modeIs(14)&&left.length<=1||!modeIs(14)&&rank[0].kills>=Ie.target||er<=0){
    m.champ=left.length===1?left[0].id:rank[0].kills===rank[1].kills&&rank[0].deaths===rank[1].deaths?-1:rank[0].id
-   return true
+   return !(m.champ>=0&&er>0&&finishReplay(Ke[m.champ].team,true))
   }
   return false
  }
  if(modeIs(2,12,18,19))return false
+ if(modeIs(0,16,17)&&an.some(score=>score>=Ie.target)&&finishReplay(winner(),true))return false
  return (!m.bomb&&er<=0)||an.some(score=>score>=Ie.target)
 }
 function winner(){

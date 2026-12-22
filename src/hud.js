@@ -31,7 +31,7 @@ function equipmentHUD(p,w,h){
   for(const [i,id] of p.load.perks.entries()){
    const col=['#88daff','#ff9885','#f4da84'][i],y=top+i*29
    const boosted=id===3&&p.sprint>.1||id===25&&p.move>.1||id===22&&p.resisted>Vt||id===20&&!blockedRadar(p)&&Ke.some(q=>enemy(p,q)&&q.hp&&q.safe<=0&&aware(p,q))
-   const status=id===9?'−1':id===5?p.load.parts[1]?'×2':'1/2':boosted?'ON':''
+   const status=id===9?'−100':id===5?p.load.parts[1]?'×2':'1/2':boosted?id===22?'BLOCK':id===20?'SCAN':id===25?'+4.5%':'ON':''
    mt(24,y,169,26,boosted?col:panelInk,3);mt(24,y,3,26,col)
    vt(i+1,41,y+14,16,boosted?'#101b22':col,'center')
    vt(perks[id][0]+(pro(p,id)?' ★':''),56,y+14,17,boosted?'#101b22':'#f4f6f6')
@@ -71,8 +71,8 @@ function equipmentHUD(p,w,h){
    const ink=on?'#10181c':'#fbf9f2',fill=on?keyFill:panelInk
    mt(24,y,base,34,fill,3);keyCap(String(j+3),30,y+6,on)
    vt(streaks[id][1].toUpperCase(),60,y+18,thin?13:16,ink)
-   vt(disabled?'EMP':on?amount>1?'×'+amount:'READY':spent?'USED':p.streak+'/'+need,base+15,y+18,thin?14:16,on?'#151f22':keyFill,'right')
-   mt(24,y+32,base*Le(p.streak/need),2,on?'white':keyFill)
+   vt(disabled?'EMP':on?amount>1?'×'+amount:'READY':spent?'USED':p.runScore+'/'+need,base+15,y+18,thin?14:16,on?'#151f22':keyFill,'right')
+   mt(24,y+32,base*Le(p.runScore/need),2,on?'white':keyFill)
   }
   if(bonus!=null){mt(24,start-37,base,32,keyFill,3);keyCap(keyName('T'),30,start-32,true);vt(streaks[bonus][1],60,start-20,16,'#13191c')}
   if(p.utilityUntil>Vt){
@@ -133,7 +133,12 @@ function gearArt(id,x,y,scale,spin){
  fe.save();fe.translate(x,y);fe.rotate(spin);fe.scale(scale,scale)
  const tint=band[id],round=[0,1,3,8,9].includes(id)
  if(id===2){
-  fe.fillStyle='#cfd6d4';fe.fill(new Path2D('M-5 -9 L0 -50 Q9 -33 6 -9 Z'));mt(-5,-9,10,34,'#373d3c',3);mt(-10,-11,20,4,'#9b9c8f',2)
+  const edge=fe.createLinearGradient(-7,0,7,0)
+  edge.addColorStop(0,'#283336');edge.addColorStop(.48,'#7c8687');edge.addColorStop(.54,'#faf5de');edge.addColorStop(1,'#9cadb5')
+  fe.fillStyle=edge;fe.fill(new Path2D('M-6 -9 L-6 -37 L1 -56 Q9 -34 6 -9 Z'))
+  mt(-5,-9,10,38,'#232b2b',3);mt(-10,-11,20,4,'#9b9c8f',2)
+  for(let j=0;j<6;j++)oc(-4,-3+j*5,4,-5+j*5,'#777b71',2)
+  mt(-5,24,10,4,'#aa995f',2)
  }else{
   const radius=round?20:id===4||id===5?24:15
   const g=fe.createLinearGradient(-radius,0,radius,0)
@@ -150,31 +155,39 @@ function gearArt(id,x,y,scale,spin){
  }
  fe.restore()
 }
-// Match the hand opening to the simulation release time, independently of frame rate.
-let castAtlas=null
-function castArt(p,w,h){
- if(p.castEnd<=Vt||!p.hp)return
- const t=Le((Vt-p.castAt)/(p.castEnd-p.castAt)),u=Le((t-.28)*4),ease=u*u*(3-2*u)
- const v=Math.sin(t*$e),x=w*(.245+.083*v+.055*ease),y=h*(1.17-v*.413)
- const size=h*(.72-.078*ease)
- if(t<.403)gearArt(p.castId,x+h*.026,y-h*(.042+.045*ease),h/474,-.47+ease*.33)
- if(castAtlas){
-  const frame=Math.round(t*23)
-  fe.drawImage(castAtlas,(frame%6)*352,Math.floor(frame/6)*416,352,416,x-size*176/416,y-size*.5,size*352/416,size)
+// The mesh and small distant sprite follow one continuous screen trajectory.
+function handover(a){return Math.min(.29,.138/(a.until-a.start))}
+function flightPoint(a,t,firstPerson){
+ let v
+ if(a.power===2)v=bladePosition(a,t)
+ else{
+  const travel=1-(1-t)**1.55
+  const arc=[0,10,11,12].includes(a.power),f=arc?Math.min(1,t*1.32):t
+  const rise=arc?Math.max(0,Math.sin((t-.75)*$e*4))*.39:0
+  const y=qt(a.from.y,.18,f)+Math.sin(f*$e)*(arc?1.02:.51)+rise
+  v=Lt(qt(a.from.x,a.x,travel),y,qt(a.from.z,a.z,travel))
  }
+ v.project(Et)
+ if(firstPerson){
+  const blend=ease(0,handover(a)*1.42,t)
+  if(v.z>=1||v.z<=0||!Number.isFinite(v.x))v.set(0,0,.1)
+  v.x=qt(-.206,v.x,blend);v.y=qt(-.262,v.y,blend)
+ }else if(v.z>=1||v.z<=0||!Number.isFinite(v.x))return null
+ return v
 }
 function flightArt(a,w,h){
  if(Vt<a.start)return
- const t=Le((Vt-a.start)/(a.until-a.start)),travel=1-(1-t)**1.55
- const arc=[0,10,11,12].includes(a.power),f=arc?Math.min(1,t*1.32):t
- const rise=arc?Math.max(0,Math.sin((t-.75)*$e*4))*.39:0
- const y=qt(a.from.y,.18,f)+Math.sin(f*$e)*(arc?1.02:.51)+rise
- const v=Lt(qt(a.from.x,a.x,travel),y,qt(a.from.z,a.z,travel)).project(Et)
- if(v.z>=1||v.z<=0||!Number.isFinite(v.x))return
- const ownCast=Ke[a.by]===rt[0],b=ownCast?Le(t*3.4):1
- const x=qt(w*.366,(1+v.x)*w/2,b),sy=qt(h*.71,(1-v.y)*h/2,b)
+ const t=Le((Vt-a.start)/(a.until-a.start)),ownCast=Ke[a.by]===rt[0]
+ if(ownCast&&t<handover(a)&&rt[0].castEnd>Vt&&rt[0].castId===a.power)return
+ const v=flightPoint(a,t,ownCast)
+ if(!v)return
+ const x=(1+v.x)*w/2,sy=(1-v.y)*h/2
  if(sy>h+32||sy< -32||x< -32||x>w+32)return
- const size=Le(.11+1.25/(1+Dt(rt[0],a)*travel*1.5),.17,1.26)
+ if(a.power===2){
+  gearArt(2,x,sy,Le(.28+1.08*(1-t)**3,.26,1.3),t*ps*1.5+.2)
+  return
+ }
+ const size=Le(.12+1.1/(1+Dt(rt[0],a)*t),.19,1.26)
  gearArt(a.power,x,sy,size,t*9.4)
  if(t>.15){
   const col=ownCast?keyFill:enemy(rt[0],Ke[a.by])?'#ff8a6b':'#93defb'
@@ -186,7 +199,7 @@ function flightArt(a,w,h){
  }
 }
 function actionArt(p,w,h){
- castArt(p,w,h)
+
  for(const a of match.areas){
   if(a.robot&&(!a.hp||a.until<=Vt))continue
   if(a.kind==='air'||a.kind==='guard')supportArt(p,a,w,h)
@@ -260,7 +273,16 @@ function supportArt(p,a,w,h){
  const air=a.kind==='air',pos=Lt(a.x,air?a.y:.82,a.z)
  if(!qr(ki(p),pos))return
  const d=pos.distanceTo(ki(p)),v=pos.project(Et)
- if(v.z<=0||v.z>=1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.2)return
+ if(v.z<=0||v.z>=1||Math.abs(v.x)>1.02||Math.abs(v.y)>1.02){
+  if(air&&a.until>Vt){
+   const bearing=mi(Math.atan2(a.x-p.x,p.z-a.z)-p.yaw)
+   const x=w/2+Le(bearing/1.4,-1,1)*w*.28,y=77
+   fe.save();fe.translate(x,y);fe.rotate(bearing)
+   fe.beginPath();fe.moveTo(0,-10);fe.lineTo(-7,6);fe.lineTo(0,3);fe.lineTo(7,6);fe.closePath()
+   fe.fillStyle=col;fe.strokeStyle=panelInk;fe.lineWidth=2;fe.stroke();fe.fill();fe.restore()
+  }
+  return
+ }
  const x=w*(1+v.x)/2,y=h*(1-v.y)/2
  const size=Le(h/(2*d*Math.tan(Et.fov*$e/360))*(a.id===12?3.4:2.8),16,218)
  if(air&&Cn)airSilhouette(a,x,y,size,col)

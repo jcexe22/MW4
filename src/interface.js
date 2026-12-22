@@ -13,7 +13,7 @@ function crest(i){
  const color=['#ffda8e','#cee7f4','#ffd1b2','#e7f2ce'][i%4]
  return '<svg viewBox="0 0 50 50" class="crest" aria-hidden="true"><path stroke="'+color+'" fill="#0b1b22" d="'+['M25 1L46 9V32L25 49L4 32V9Z','M25 1L49 25L25 49L1 25Z','M25 2A23 23 0 1 1 24.9 2Z'][Math.floor(i/10)]+'"/><path transform="translate(5,5) scale(.88) translate(3,3)" fill-rule="evenodd" stroke="none" fill="'+color+'" d="'+symbols[i%10]+'"/></svg>'
 }
-function card(idx=book.banner,name=account||'Guest',title=titles[book.title]){
+function card(idx=book.banner,name=account||'Guest',title=titles[book.title],rank=level(),emblem=book.emblem){
  const sky='#'+palette[idx+1].toString(16).padStart(6,'0')
  let art=''
  for(let i=0;i<20;i++){
@@ -21,7 +21,7 @@ function card(idx=book.banner,name=account||'Guest',title=titles[book.title]){
   art+='<path fill="#16272d" d="M'+(i*16)+' 79v-'+h+'h17v'+h+'"/><path stroke="#ffd179" stroke-width="2" d="M'+(i*16+6)+' '+(84-h)+'h4"/>'
  }
  if(idx%3===1)art='<path fill="#354855" d="M0 64L50 30L79 52L147 5L219 67L274 21L320 62V90H0Z"/><path fill="#1c292e" d="M0 42L46 51L89 39L156 65L238 29L320 65V90H0Z"/>'
- return '<span class="callsign"><svg class="scene" viewBox="0 0 300 78" preserveAspectRatio="none"><rect width="300" height="78" fill="'+sky+'"/><circle cx="'+(142+idx*7)+'" cy="'+(20+idx%5*6)+'" r="23" fill="#ffe3a9"/>'+art+'</svg>'+crest(book.emblem)+'<span><b>'+escaped(name)+'</b><small>'+escaped(title)+'</small></span><span class="lvl">'+su(level())+'</span></span>'
+ return '<span class="callsign"><svg class="scene" viewBox="0 0 300 78" preserveAspectRatio="none"><rect width="300" height="78" fill="'+sky+'"/><circle cx="'+(142+idx*7)+'" cy="'+(20+idx%5*6)+'" r="23" fill="#ffe3a9"/>'+art+'</svg>'+crest(emblem)+'<span><b>'+escaped(name)+'</b><small>'+escaped(title)+'</small></span><span class="lvl">'+su(rank)+'</span></span>'
 }
 function plan(id){
  const shapes=layouts[id].length?layouts[id]:['c-6,8','c6,8','p1,14','w11,1','h-13,12','p-10,2']
@@ -56,15 +56,15 @@ function refresh(){
  J('modeRules').textContent=briefs[id]
  for(const b of pc('#setup [data-view=map],#setup [data-view=mode],#setup [data-view=rules]'))b.disabled=_i==='join'||looking
 }
-function launch(){
+function launch(chosen=book.map){
  if(_i==='join'||looking)return
  if(_i&&book.mode===19)return us('Leave the party to run solo trials.')
  refresh()
- fu({...Ie,map:book.map,rule:book.mode,minutes:book.minutes})
+ closeQueue();fu({...Ie,map:chosen,rule:book.mode,minutes:book.minutes})
 }
 const select=(label,key,options,value,from=0)=>'<label>'+label+'<select data-field="'+key+'">'+options.map((name,i)=>'<option value="'+(i+from)+'"'+(i+from===value?' selected':'')+'>'+escaped(name)+'</option>').join('')+'</select></label>'
 const viewButton=(view,text,active=false)=>'<button data-view="'+view+'" class="'+(active?'active':'')+'">'+text+'</button>'
-const headings={mode:'Game mode',map:'Select map',class:'Loadouts',perks:'Perks',streaks:'Killstreaks',card:'Callsign',tasks:'Challenges',social:'Friends',bind:'Controls',stats:'Service record'}
+const headings={mode:'Game mode',map:'Select map',class:'Loadouts',perks:'Perks',streaks:'Scorestreaks',card:'Callsign',tasks:'Challenges',social:'Friends',bind:'Controls',stats:'Service record'}
 const shortcut=(key,label)=>'<button data-view="'+key+'">'+label+'</button>'
 function weaponField(c,k){
  const key=k?'secondary':'primary',id=c[key]
@@ -102,13 +102,13 @@ function classEditor(c){
    <div class="fields">${select('Lethal   /   '+keyName('G'),'gear.0',items[0],c.gear[0])}${select('Tactical   /   '+keyName('X'),'gear.1',items[1],c.gear[1])}</div>
    <div class="knife"><span>Melee</span><strong>${keyName('V')} &nbsp; Knife</strong></div>
    <button class="kitlist" data-view="perks"><b>Perks <span>›</span></b>${c.perks.map((id,j)=>'<span><i class="tone'+j+'">'+(j+1)+'</i>'+perks[id][0]+(book.pro[id]>=50?' ★':'')+'</span>').join('')}</button>
-   <button class="kitlist" data-view="streaks"><b>Killstreaks <span>›</span></b>${c.streaks.map((id,j)=>'<span><i>'+(j+3)+'</i>'+streaks[id][1]+'<small>'+(streaks[id][0]-(c.perks.includes(9)?1:0))+' kills</small></span>').join('')}</button>
+   <button class="kitlist" data-view="streaks"><b>Scorestreaks <span>›</span></b>${c.streaks.map((id,j)=>'<span><i>'+(j+3)+'</i>'+streaks[id][1]+'<small>'+(streaks[id][0]-(c.perks.includes(9)?100:0))+' pts</small></span>').join('')}</button>
   </aside>
  </div>
  <p class="lockernote">${Je==='pause'?'Changes apply on respawn. ':'Changes save automatically. '}Ratings are out of 100. Bling adds a second primary attachment.</p>`
 }
 function choices(c,streak){
- let html=streak?'<p>Pick three of seven. Select a slot, then a reward. Press 3, 4 or 5 when ready. Unused calls survive respawn.</p>':'<p>Choose one perk in each tier. Equipped perks are automatic. Earn a star at 50 eliminations or objective points.</p>'
+ let html=streak?'<p>Choose three rewards. Earn points in one life from eliminations, assists, enemy tags and objectives. Press 3, 4 or 5 when ready. Earned calls survive respawn.</p>':'<p>Choose one perk in each tier. Equipped perks are automatic. Earn a star at 50 eliminations or objective points.</p>'
  const list=streak?streaks:perks
  let selected=c.streaks
  if(streak)html+='<div class="classbar">'+selected.map((v,k)=>'<button data-replace="'+k+'" class="'+(k===viewClass?'active':'')+'">'+(k+3)+'   /   '+streaks[v][1]+'</button>').join('')+'</div>'
@@ -116,7 +116,7 @@ function choices(c,streak){
   html+=(streak?'':'<h3>'+['01   /   Fieldcraft','02   /   Support','03   /   Survival'][j]+'</h3>')+'<div class="pagegrid">'
   for(const i of ids){
    const active=(streak?selected:c.perks).includes(i)
-   html+='<button class="'+(active?'active':'')+'" data-'+(streak?'reward':'perk')+'="'+i+'"><b>'+(streak?(list[i][0]-(c.perks[1]===9?1:0))+'  /  '+list[i][1]:list[i][0]+(book.pro[i]>=50?'   ★':''))+'</b><small>'+(streak?list[i][2]:list[i][1]+'  ·  '+Math.min(50,book.pro[i])+'/50')+'</small></button>'
+   html+='<button class="'+(active?'active':'')+'" data-'+(streak?'reward':'perk')+'="'+i+'"><b>'+(streak?(list[i][0]-(c.perks[1]===9?100:0))+' PTS  /  '+list[i][1]:list[i][0]+(book.pro[i]>=50?'   ★':''))+'</b><small>'+(streak?list[i][2]:list[i][1]+'  ·  '+Math.min(50,book.pro[i])+'/50')+'</small></button>'
   }
   html+='</div>'
  }
@@ -127,8 +127,9 @@ function career(){
  if(level()===70&&book.prestige<10)J('records').insertAdjacentHTML('beforeend','<button id="prestige">Prestige and restart at level 1</button>')
 }
 function summary(){
+ endTimer()
  const p=rt[0]
- J('summary').insertAdjacentHTML('afterbegin','<p>'+maps[match.map]+'   /   '+modes[match.mode]+'   ·   '+p.assists+' assists   ·   '+p.points+' objective points</p>')
+ J('summary').insertAdjacentHTML('afterbegin','<p>'+maps[match.map]+'   /   '+modes[match.mode]+'   ·   '+p.score+' score   ·   '+p.assists+' assists   ·   '+p.points+' objective points</p>')
  if(individual()||modeIs(19)){
   const top=J('summary').querySelector('.flex')
   top.firstElementChild.textContent=modeIs(19)?match.gate+' gates':p.kills+' eliminations'
@@ -160,7 +161,7 @@ function panel(name,stay=false){
  if(name==='bind')html='<p>Choose an action, then press a letter. Existing keys swap places.</p><div class="pagegrid">'+Object.entries(keyList).map(([k,v])=>'<button data-bind="'+k+'"><b>'+v+'   /   '+(editKey===k?'Press a letter':(book.bind[k]||k).slice(3))+'</b></button>').join('')+'</div>'
  target.innerHTML='<div class="tag"><b></b> YARDLINE   /   '+(name==='class'||name==='perks'||name==='streaks'?escaped(c.name):'MULTIPLAYER')+'</div><h2>'+headings[name]+'</h2>'+html+'<div id="desknav">'+(['perks','streaks'].includes(name)?shortcut('class','Back to class'):'')+'<button class="gold" data-back>Done</button></div>'
  if(['class','perks','streaks'].includes(name)){
-  const links=[['class','Loadouts'],['perks','Perks'],['streaks','Killstreaks']]
+  const links=[['class','Loadouts'],['perks','Perks'],['streaks','Scorestreaks']]
   target.querySelector('h2').outerHTML='<nav class="kitnav" aria-label="Customisation">'+links.map(([id,title])=>viewButton(id,title,id===name)).join('')+'</nav>'
  }
  if(name==='class')displayKits()
@@ -173,8 +174,9 @@ function updated(reopen=true){
  if(Je==='menu')ds()
 }
 function mount(){
- Mc('cast-art').then(image=>castAtlas=image).catch(()=>{})
- J('controlList').innerHTML=bu([['Action','Keyboard','Controller'],['Move / look','WASD / mouse','Sticks'],['Fire / aim','Left / right click','RT / LT'],['Run / slide','Shift / C','LS / B'],['Jump','Space','A'],['Reload','R','X'],['Switch','1, 2 or Q','Y'],['Inspect','F','D-pad up'],['Knife','V','RS'],['Lethal / tactical','G / X','RB / LB'],['Interact / pickup','E','D-pad down'],['Streaks','3, 4, 5','D-pad L, R, View'],['Bonus call','T','Keyboard'],['Scoreboard','Tab','View'],['Pause','Esc','Start']])
+ mountLobby()
+
+ J('controlList').innerHTML=bu([['Action','Keyboard','Controller'],['Move / look','WASD / mouse','Sticks'],['Fire / aim','Left / right click','RT / LT'],['Run / slide','Shift / C','LS / B'],['Jump','Space','A'],['Reload','R','X'],['Switch','1, 2 or Q','Y'],['Inspect','F','D-pad up'],['Knife','V','RS'],['Lethal / tactical','G / X','RB / LB'],['Interact / pickup','E','D-pad down'],['Scorestreaks','3, 4, 5','D-pad L, R, View'],['Bonus call','T','Keyboard'],['Scoreboard','Tab','View'],['Pause','Esc','Start']])
  J('extraOptions').innerHTML=[['autoHop','Bunny hopping'],['announce','Spoken callouts'],['subtitles','Match announcements']].map(([k,v])=>'<label class="set">'+v+'<input type="checkbox" data-pref="'+k+'" '+(book[k]?'checked':'')+'></label>').join('')
  document.addEventListener('keydown',e=>{
   if(!di&&Je==='menu'&&e.code==='Enter'&&!e.repeat&&document.activeElement===document.body){e.preventDefault();J('play').click();return}
@@ -213,7 +215,10 @@ function mount(){
   if('bind'in d){editKey=d.bind;panel(page,true);return}
   if('emblem'in d){book.emblem=+d.emblem;updated();return}
   if('banner'in d){book.banner=+d.banner;updated();return}
-  if('perk'in d){const n=+d.perk;c.perks[tiers.findIndex(ids=>ids.includes(n))]=n;updated();return}
+  if('perk'in d){const n=+d.perk;c.perks[tiers.findIndex(ids=>ids.includes(n))]=n
+   if(n===5&&!c.parts[1])c.parts[1]=c.parts[0]===5?7:5
+   if(n===3)c.parts[1]=0
+   updated();return}
   if('replace'in d){viewClass=+d.replace;panel(page,true);return}
   if('reward'in d){
    const id=+d.reward

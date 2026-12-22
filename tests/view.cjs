@@ -54,7 +54,7 @@ async function exercise(kind){
   }))
   assert.deepEqual(view,[[20,true,true],[49,true,true]])
   await shot('loadouts')
-  await click('#desk [data-back]');await click('#play')
+  await click('#desk [data-back]');await click('#play');await click('#queueStart')
   if(await p.isVisible('#altcapture'))await click('#altcapture')
   await run('zn=0;Vt=1;for(const q of Ke)q.brain.look=100;for(let j=0;j<30;j++)Cy(1/120);null')
   const frame=async name=>{

@@ -79,10 +79,14 @@ const nameOf=x=>typeof x==='string'&&/^[a-zA-Z0-9_]{3,16}$/.test(x)?x.toLowerCas
 function transportValid(data,role){
  if(!data||typeof data!=='object')return false
  if(data.type==='loadout')return data.cl&&typeof data.cl==='object'
+ if(data.type==='chat')return Number.isSafeInteger(data.id)&&typeof data.text==='string'&&data.text.length<=120
+ if(data.type==='vote')return role==='join'&&Number.isSafeInteger(data.id)&&[0,1,2].includes(data.value)
+ if(data.type==='cancel')return role==='host'&&Number.isSafeInteger(data.id)
+ if(data.type==='room')return role==='host'&&Number.isSafeInteger(data.id)&&Array.isArray(data.roster)&&data.roster.length<=12&&Array.isArray(data.maps)&&data.maps.length===3
  if(role==='join')return data.type==='u'&&!!data.u&&[data.u.x,data.u.z,data.u.yaw,data.u.pitch].every(Number.isFinite)
  if(data.type==='start')return data.opts&&Number.isInteger(data.opts.rule)&&data.opts.rule>=0&&data.opts.rule<19&&Number.isInteger(data.opts.map)&&data.opts.map>=0&&data.opts.map<20
  if(data.type!=='s')return false
- return Array.isArray(data.aa)&&data.aa.length<=12&&data.aa.every(a=>Array.isArray(a)&&a.length<=80)&&Array.isArray(data.score)&&data.score.length===2&&data.score.every(Number.isFinite)&&Array.isArray(data.f)&&Array.isArray(data.e)&&!!data.world
+ return Array.isArray(data.aa)&&data.aa.length<=12&&data.aa.every(a=>Array.isArray(a)&&a.length<=84)&&Array.isArray(data.score)&&data.score.length===2&&data.score.every(Number.isFinite)&&Array.isArray(data.f)&&Array.isArray(data.e)&&!!data.world
 }
 const server=http.createServer(async(req,res)=>{
  const url=(req.url||'').split('?')[0]

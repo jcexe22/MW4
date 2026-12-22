@@ -8,10 +8,12 @@ for(const id of weaponIds){
  const type=Math.floor(id/10),rig=[0,1,0,2,1,1,0,0][type],d=defaults[rig]
  const [name,mag,dmg,ms,refill,punch,bloom,shade,form,range,mobility,cycle,splash=0]=profiles[id]
  const rate=ms/1000,pause=cycle==='3-burst'?.29:0
+ const [returnSpeed,raise,settle,bloomStep,twist]=handling[id]
+ const [samples=1,radius=0]=patterns[id]||[]
  const aim=type===3?.0007:bloom*.00025
  catalog[id]={...d,id,name,rig,type,kind:['AR','SMG','LMG','Sniper','Pistol','','Shotgun','Heavy'][type],
   rate,mag,dmg,refill,spread:bloom/1000,aim,pitch:punch/1000,coat:parseInt(shade,16),form,
-  cycle,pause,range,mobility,splash,
+  cycle,pause,range,mobility,splash,returnSpeed,raise,settle,bloomStep,twist,samples,radius,
   tone:[0,15,30,40].includes(id)?1:[.99,1.08,.85,.93,1.11,1.21,.79,.7][type]+(form-4)*.034}
 }
 // Scores share the same underlying tuning as combat and show equipped modifiers.
@@ -29,20 +31,20 @@ const briefs=words('First team to the score limit wins.|Everyone competes indivi
 const perks={
  3:['Marathon','Reach a full sprint and recover from it faster.'],
  5:['Bling','Equip two different primary attachments.'],
- 9:['Hardline','Earn each of your three calls one kill earlier.'],
+ 9:['Hardline','Reduce each scorestreak threshold by 100 points.'],
  25:['Lightweight','Move 4.5% faster while carrying equipment.'],
  20:['Awareness','Reveal moving enemies within 10 on radar and mark nearby devices.'],
  22:['Resilience','Take 35% less area damage. Flash, stun and disruption last half as long.']
 }
 const tiers=[[3,5],[9,25],[20,22]]
 const streaks={
- 0:[3,'UAV','Shows opponents on your radar for up to 30s. Can be shot down.'],
- 3:[4,'Care Package','Claim the marked crate with E. Use a bonus call with T.'],
- 2:[5,'Counter-UAV','Blocks enemy radar for up to 24s. Can be shot down.'],
- 5:[6,'Sentry Gun','Places a destructible guard ahead for up to 24s.'],
- 7:[7,'Attack Helicopter','A helicopter patrols for up to 20s. Can be shot down.'],
- 12:[10,'Pave Low','Armoured air patrol for up to 26s. Can be shot down.'],
- 24:[25,'Tactical Nuke','Ends the match in your favour after a five-second countdown.']
+ 0:[300,'UAV','Shows opponents on your radar for up to 30s. Can be shot down.'],
+ 3:[400,'Care Package','Claim the marked crate with E. Use a bonus call with T.'],
+ 2:[500,'Counter-UAV','Blocks enemy radar for up to 24s. Can be shot down.'],
+ 5:[600,'Sentry Gun','Places a destructible guard ahead for up to 24s.'],
+ 7:[700,'Attack Helicopter','A helicopter patrols for up to 20s. Can be shot down.'],
+ 12:[1000,'Pave Low','Armoured air patrol for up to 26s. Can be shot down.'],
+ 24:[2500,'Tactical Nuke','Ends the match in your favour after a five-second countdown.']
 }
 const orderRewards=(a,b)=>streaks[a][0]-streaks[b][0]
 const rewardIds=Object.keys(streaks).map(Number).sort(orderRewards)

@@ -27,3 +27,16 @@ const profiles={
 const weaponIds=Object.keys(profiles).map(Number)
 const slotFor=id=>id>=40?1:0
 const statLabels=['Accuracy','Damage','Range','Fire rate','Mobility','Control']
+
+// View recovery, aim transition, spread recovery, early shot bloom and visual roll.
+// Deliberately tuned for this game. Never scale the movement controller or the clock.
+const handling={
+  0:[17,19,5,.74,.014], 5:[20,18,7,.52,-.009], 8:[11,16,4,.9,-.039],
+ 11:[15,20,5,.62,.022],13:[26,26,8,.51,-.009],15:[20,23,6,.66,.018],
+ 20:[13,15,4.8,.58,.025],21:[10,12,3.8,.76,-.03],25:[14,11,3.5,.68,.031],
+ 30:[11,13,7,.94,-.036],31:[7.5,9,3,.98,.055],33:[15,16,6,.72,-.02],
+ 40:[15,24,7,.84,.026],42:[24,28,9,.45,-.012],49:[19,25,8,.57,.018],
+ 60:[9,15,4,1,.049],61:[13,12,3.6,.82,-.019],64:[11,17,5,.87,.034],
+ 70:[8,10,3,.91,-.033],71:[12,15,5,.82,.022],74:[7,9,3.5,.95,.041]
+}
+const patterns={60:[10,.084],61:[7,.1],64:[9,.068]}

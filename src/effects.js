@@ -44,9 +44,10 @@ function trigger(p,input){
 const activeSupport=(p,id,hostile=false)=>match.areas.some(a=>a.robot&&a.id===id&&a.hp>0&&a.until>Vt&&enemy(p,Ke[a.by])===hostile)
 const blockedRadar=p=>p.hack>Vt||activeSupport(p,2,true)
 const aware=(p,q)=>has(p,20)&&q.move>.15&&Dt(p,q)<10
+const scanned=(p,q)=>activeSupport(p,0)||q.tagged>Vt||aware(p,q)
 function radar(p,q){
  if(blockedRadar(p)||q.safe>0)return false
- return activeSupport(p,0)||q.tagged>Vt||aware(p,q)||(!part(q,9)&&Vt-q.lastFire<=1.02)
+ return scanned(p,q)||(!part(q,9)&&Vt-q.lastFire<=1.02)
 }
 function decoyBlips(p,scale){
  for(const a of match.areas)if(a.kind==='decoy'&&enemy(p,Ke[a.by])&&a.until>Vt&&(Vt-a.start)%1.12<.84){
@@ -109,10 +110,10 @@ function nearest(p){
  }
  return best
 }
-const requirement=(p,id)=>Math.max(1,streaks[id][0]-(has(p,9)?1:0))
 function damage(p,q,amount,head=false,by='hit'){
  if(!q||!p||!enemy(p,q)||q.hp<=0||q.safe>0||match.roundEnd)return
  if((by==='area'||by==='launcher')&&has(q,22)){amount*=.65;q.resisted=Vt+1.25}
+ const oneShot=q.hp>=q.maxHp&&(by==='hit'||by==='launcher')&&amount>=q.hp
  q.hp=Math.max(0,q.hp-amount)
  q.hurt=.38;q.flinch=1;q.hurtAngle=Math.atan2(p.x-q.x,q.z-p.z);q.lastHit=Vt
  q.brain.alert=p;q.brain.seen=Vt;q.brain.look=0;q.contributors[p.id]=Vt
@@ -120,31 +121,23 @@ function damage(p,q,amount,head=false,by='hit'){
  if(by==='hit')p.hits++
  if(q.hp>0)return
  const prev=q.streak
- q.respawn=_y;q.streak=0;q.deaths++;q.killer=p.name;q.flash=0
+ q.respawn=_y;q.streak=0;q.runScore=0;q.chain=0;q.deaths++;q.killer=p.name;q.flash=0
  if(!modeIs(12,13,14,18,19))drop({...coords(q),y:wy(q),kit:q.kit,ammo:q.ammo[q.kit]})
  if(modeIs(9,11))drop({...coords(q),tag:true,team:q.team})
  if(modeIs(0,16,17))an[p.team]++
  p.kills++;p.hitType=3;p.headshots+=head?1:0
- if(p.hp>0&&by!=='support'){
-  p.streak++;p.best=Math.max(p.streak,p.best)
-  if(!modeIs(12,13,14,18,19))for(const id of p.load.streaks){
-   if(p.streak>=requirement(p,id)&&!p.earned.includes(id)){p.earned.push(id);p.tokens.push(id);useInfo(p,streaks[id][1]+' READY    ['+(p.load.streaks.indexOf(id)+3)+']',2.6);if(own(p))xn('ready',p,.7)}
-  }
- }
+ elimination(p,q,by,head,oneShot)
  if(own(p)){
   if(by==='hit'||by==='launcher')note('gun'+p.kit)
   if(by==='knife')note('Knife')
  }
  for(const id of Object.keys(q.contributors))if(+id!==p.id&&Vt-q.contributors[id]<6){
-  const a=Ke[id];a.assists++;tell(a,'ASSIST   +40')
+  const a=Ke[id];a.assists++;credit(a,40,'ASSIST')
  }
- if(head)mark(p,'Headshot')
- else if(Vt-p.lastKill<2.4)mark(p,'Double kill')
- else if(by==='knife')mark(p,'Close call')
+ if(by==='knife')mark(p,'Close call')
  else if(prev>=5)mark(p,'Shutdown')
  else if(p.streak&&p.streak%5===0)mark(p,'On a roll')
  else if(!qs.length)mark(p,'First blood')
- else tell(p,(p.streak>=3?p.streak+' IN A ROW  /  ':'')+'ELIMINATION   +100')
  p.lastKill=Vt
  qs.unshift({a:p.id,b:q.id,k:p.kit,h:head,t:Vt,by});qs.length=Math.min(qs.length,4)
  if(own(q))beginReplay(p)
@@ -215,7 +208,11 @@ function throwItem(p,slot){
  const detonate=match.areas.find(a=>a.kind==='remote'&&a.by===p.id)
  if(id===4&&detonate&&detonate.until>Vt){burst(p,detonate,4.2,125);detonate.until=0;useInfo(p,'C4  /  DETONATED');return}
  if(modeIs(12,13,14,18,19)||p.meleeOnly){tell(p,'EQUIPMENT DISABLED IN THIS MODE');return}
- if(p.toolDelay>Vt){tell(p,'EQUIPMENT RECOVERING',.6);return}
+ if(p.toolDelay>Vt){
+  if(p.gear[slot]){p.queuedTool=slot;useInfo(p,items[slot][id%10]+'  /  QUEUED',.55)}
+  else tell(p,'EQUIPMENT RECOVERING',.6)
+  return
+ }
  if(!p.gear[slot]){tell(p,items[slot][id%10].toUpperCase()+'   EMPTY',.8);return}
  const delay=.185
  p.gear[slot]--;p.toolDelay=Vt+.46
@@ -224,18 +221,25 @@ function throwItem(p,slot){
  useInfo(p,items[slot][id%10]+'  /  THROWN')
  if(own(p))note('Equipment')
  xn('swap',p,.65)
- const q=aimAt(p,[5,8,17,18].includes(id)?1.5:id===2?23:12)
+ if(id===2){
+  const from=ki(p),dir=Xd(p.yaw,p.pitch),dist=Math.max(.001,lp(from,dir,23)-.02)
+  const end=from.clone().addScaledVector(dir,dist)
+  area(p,end,'throw',delay+.135+.325*dist/23,0,2,{start:Vt+delay,y:end.y,from:{...coords(from),y:from.y},launch:p.yaw})
+  return
+ }
+ const q=landPoint(p,id)
  const flight=[.94,.62,.25,.28,.4,.3,.43,.32,.4,.64,.52,.43,.42,.27,.42,.38,.28,.23,.20,.36][id]
  area(p,q,'throw',delay+flight,1,id,{start:Vt+delay,from:{...coords(p),y:Jn(p)},launch:p.yaw})
 }
 function land(p,a){
  const id=a.power
+ if(id===2)return
  const label=items[+(id>=10)][id%10]
  useInfo(p,label+'  /  '+([4,5,8].includes(id)?'ARMED':[0,1,2,3,9,10,11,14].includes(id)?'IMPACT':'ACTIVE'))
  if(id===17){p.beacon=coords(a);tell(p,'NEXT SPAWN SET');return}
  if(id===4)tell(p,keyName('G')+'   DETONATE')
- if([0,1,2,3,9].includes(id)){
-  burst(p,a,[4.6,3.7,1.35,3][id]||3.3,[125,144,170,97][id]||92)
+ if([0,1,3,9].includes(id)){
+  burst(p,a,[4.6,3.7,0,3][id]||3.3,[125,144,0,97][id]||92)
   if(id===9)for(const s of [-1,1])area(p,{x:a.x+s*2,z:a.z},'delayed',.38,2.6,84)
  }else if(id===4)area(p,a,'remote',32,4,125)
  else if(id===5||id===8)area(p,a,'mine',24,id===5?1.9:2.5,id===5?125:102,{gear:id})
@@ -312,7 +316,7 @@ function activate(p,id){
  if(modeIs(12,13,14,18,19)){tell(p,'STREAKS DISABLED IN THIS MODE');return}
  if(p.hack>Vt||match.nuke){tell(p,'SUPPORT OFFLINE');return}
  const ix=p.tokens.indexOf(id)
- if(ix<0){tell(p,streaks[id][1].toUpperCase()+'    '+(p.earned.includes(id)?'USED':p.streak+' / '+requirement(p,id)),1);return}
+ if(ix<0){tell(p,streaks[id][1].toUpperCase()+'    '+(p.earned.includes(id)?'USED':p.runScore+' / '+requirement(p,id)+' PTS'),1);return}
  xn('ready',p,.84);p.tokens.splice(ix,1)
  if(own(p))note('Streaks')
  radio(p,id)
@@ -343,12 +347,15 @@ function action(p,input){
  if(p.meleeOnly){input.knife=input.fire||(!p.human&&Ke.some(q=>enemy(p,q)&&q.hp>0&&Dt(p,q)<1.8));input.fire=false}
  if(!p.human&&modeIs(14)&&p.ammo[p.kit]===0)input.knife=true
  if(input.knife&&p.cool<=0&&!p.down){
-  p.cool=.49;p.swap=.18;p.kick=1
+  p.cool=.49;p.swap=.18;p.kick=1;p.slashAt=Vt
   const target=Ke.filter(q=>q.hp>0&&enemy(p,q)&&Dt(p,q)<1.82&&Math.abs(mi(Math.atan2(q.x-p.x,p.z-q.z)-p.yaw))<.98&&qr(ki(p),ki(q))).sort((a,b)=>Dt(p,a)-Dt(p,b))[0]
   if(target)damage(p,target,139,false,'knife')
  }
  if(!p.human)return botAction(p,input)
  if(input.pickup&&!p.action&&!modeIs(13,14,18,19)){const d=nearest(p);if(d)equipDrop(p,d);else tell(p,'NO PICKUP IN REACH',.65)}
+ if(p.queuedTool!=null&&p.toolDelay<=Vt){
+  const slot=p.queuedTool;p.queuedTool=null;throwItem(p,slot)
+ }
  if(input.lethal)throwItem(p,0)
  if(input.tactical)throwItem(p,1)
  for(let k=0;k<3;k++)if(input['call'+k])activate(p,p.load.streaks[k])
@@ -359,19 +366,32 @@ function processEffects(dt){
  m.calls=m.calls.filter(c=>Vt-c.time<5)
  m.fx=m.fx.filter(f=>Vt-f.time<.48)
  for(const d of m.drops)if(d.tag)for(const p of Ke)if(p.hp&&d.expire>Vt&&Dt(p,d)<1.35){
-  if(p.team!==d.team)scores(p)
+  if(p.team!==d.team){scores(p);credit(p,75,'TAG CONFIRMED')}
+  else credit(p,25,'TAG DENIED')
   tell(p,p.team===d.team?'DENIED':'CONFIRMED');d.expire=0
  }
  m.drops=m.drops.filter(d=>d.expire>Vt)
  for(const a of m.areas){
   const p=Ke[a.by]
+  if(a.kind==='throw'&&a.power===2){flyBlade(p,a);continue}
   if(a.until<=Vt){
-   if(a.kind==='throw'){land(p,a);xn('impact',a,.35)}
+   if(a.kind==='throw'){
+    const before=Ke.reduce((n,q)=>n+q.hp,0)
+    land(p,a);xn('impact',a,.35)
+    const delta=Math.round(before-Ke.reduce((n,q)=>n+q.hp,0))
+    if(delta>0)useInfo(p,items[0][a.power]+'  /  '+delta+' DAMAGE',1.7)
+   }
    if(a.kind==='delayed')burst(p,a,a.r,a.power,a.support?'support':'area')
    continue
   }
   const kind=a.kind
   if(kind==='throw'||kind==='delayed'||kind==='remote'||kind==='smoke')continue
+  if(kind==='blade'){
+   if(p.hp>0&&p.gear[0]===0&&p.load.gear[0]===2&&Dt(p,a)<a.r&&qr(ki(p),Lt(a.x,Math.max(.18,a.y),a.z))){
+    p.gear[0]=1;a.until=0;useInfo(p,'Throwing Knife  /  RECOVERED')
+   }
+   continue
+  }
   if(kind==='air'){
    fly(a)
    if(!a.power)continue
@@ -388,7 +408,11 @@ function processEffects(dt){
   const targets=living().filter(t=>enemy(p,t)&&Dt(t,a)<a.r&&(!a.robot||!t.safe)).sort((x,y)=>Dt(x,a)-Dt(y,a))
   for(const t of targets){
    if(kind==='mine'){burst(p,a,3.5,a.power);a.until=0;break}
-   if(kind==='sensor')t.tagged=Vt+.85
+   if(kind==='sensor'){
+    scoreEvent(p,t,'ENEMY TAGGED')
+    if(!(t.tagged>Vt))useInfo(p,'CONTACT  /  '+t.name+' ON RADAR',1.25)
+    t.tagged=Vt+.85
+   }
    if(kind==='decoy'&&!t.human){t.brain.route=My(t,a);t.brain.plan=.55}
    if(kind==='gas')t.slow=Vt+(has(t,22)?.25:.5)
    if(a.robot&&(!qr(Lt(a.x,a.y||1,a.z),ki(t))||obscured(a,t)))continue
@@ -399,4 +423,97 @@ function processEffects(dt){
   }
  }
  m.areas=m.areas.filter(a=>a.until>Vt)
+}
+
+// A shotgun performs one trigger action. Resolve each sample against cover before
+// accumulating damage. Accuracy and sound are still accounted once per trigger.
+function scatterRadius(p){
+ const gun=catalog[p.kit]
+ return (gun.radius*(1-.39*p.zoom)+p.move*.014+p.spread*.71+(p.ground?0:.034))*(1-.22*p.crouch)*spreadScale(p)
+}
+function scatter(p,eye,center,limit){
+ const gun=catalog[p.kit],targets=new Map(),supports=new Map()
+ const side=Lt(Math.cos(p.yaw),0,Math.sin(p.yaw)),upAxis=side.clone().cross(center).normalize()
+ const radius=scatterRadius(p),hits=p.hits,id=p.kit
+ let primary=null,first=limit,central=eye.clone().addScaledVector(center,limit)
+ const phase=p.shots*2.39996
+ for(let i=0;i<gun.samples;i++){
+  const angle=phase+i*2.39996,k=radius*Math.sqrt(i/(gun.samples-1))
+  const dir=center.clone().addScaledVector(side,k*Math.cos(angle)).addScaledVector(upAxis,k*Math.sin(angle)).normalize()
+  let dist=lp(eye,dir,78),target=null
+  for(const q of Ke){
+   if(!enemy(p,q)||q.hp<=0||q.safe>0)continue
+   const d=Fd(eye,dir,q.x,q.y,q.z,.296,Jn(q)-q.y+.113,.259)
+   if(d<dist){target=q;dist=d}
+  }
+  const point=eye.clone().addScaledVector(dir,dist),unit=intercept(p,eye,dir,point)
+  if(unit){
+   supports.set(unit.obj,(supports.get(unit.obj)||0)+1)
+   if(!i)central=unit.point
+  }else if(target){
+   targets.set(target,(targets.get(target)||0)+1)
+   if(dist<first){first=dist;primary=target;central=point}
+  }else if(!i)impact(p,eye,dir,point,null,false)
+ }
+ for(const [unit,n] of supports)hurtSupport(p,unit,gun.dmg*n/gun.samples)
+ for(const [q,n] of targets){
+  const power=gun.dmg*rangeScale(gun,Dt(p,q))*n/gun.samples
+  damage(p,q,power)
+ }
+ p.hits=Math.min(p.hits,hits+1)
+ const event=[p.id,central.x,central.y,central.z,false,primary?.id??-1,primary?.hp===0]
+ wp(event);if(jr())to.push(event)
+}
+function shotReticle(p,x,y,col,h){
+ const r=Le(scatterRadius(p)*h*.5/Math.tan(Et.fov*$e/360),14,72)
+ fe.save()
+ fe.lineCap='round'
+ for(let j=0;j<4;j++){
+  const a=j*$e/2
+  fe.beginPath();fe.arc(x,y,r,a+.132,a+$e/2-.132)
+  fe.lineWidth=4;fe.strokeStyle='#071521cc';fe.stroke()
+  fe.lineWidth=1.9;fe.strokeStyle=col;fe.stroke()
+ }
+ _c(x,y,2.65,'#101619');_c(x,y,1.48,col)
+ fe.restore()
+}
+// Compute against the same origin, direction and progress used by the renderer.
+// Sweeping between ticks prevents tunnelling at low render rates.
+function bladePosition(a,t){
+ return Lt(a.from.x,a.from.y,a.from.z).lerp(Lt(a.x,a.y,a.z),Le(t))
+}
+function flyBlade(p,a){
+ if(Vt<a.start)return
+ const t=Le((Vt-a.start)/(a.until-a.start)),eye=bladePosition(a,a.progress||0)
+ const dir=bladePosition(a,t).sub(eye),length=dir.length()
+ dir.normalize()
+ let hit=null,closest=length+.001
+ for(const q of Ke){
+  if(!enemy(p,q)||q.hp<=0||q.safe>0)continue
+  const d=Fd(eye,dir,q.x,q.y-.015,q.z,.323,Jn(q)-q.y+.183,.298)
+  if(d<closest){hit=q;closest=d}
+ }
+ a.progress=t
+ if(hit){
+  const v=eye.addScaledVector(dir,closest)
+  damage(p,hit,140,false,'knife')
+  useInfo(p,'Throwing Knife  /  HIT '+hit.name,2)
+  match.fx.push({...coords(v),y:v.y,r:.61,time:Vt,blade:true})
+  a.until=0
+ }else if(t>=1){
+  useInfo(p,'Knife missed  /  Recover it',2.4)
+  area(p,a,'blade',16,1.6,0,{gear:2,y:a.y})
+ }
+}
+function landPoint(p,id){
+ if([5,8,17,18].includes(id))return aimAt(p,1.5)
+ // A visible actor under the marker is a natural landing spot for a toss.
+ const start=ki(p),dir=Xd(p.yaw,p.pitch)
+ let best=lp(start,dir,12),result=null
+ for(const q of Ke){
+  if(!enemy(p,q)||q.hp<=0)continue
+  const d=Fd(start,dir,q.x,q.y-.03,q.z,.39,Jn(q)-q.y+.23,.39)
+  if(d<best&&qr(start,Lt(q.x,q.y+.27,q.z))){best=d;result=coords(q)}
+ }
+ return result||aimAt(p,12)
 }
