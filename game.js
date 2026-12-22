@@ -15715,13 +15715,15 @@ function drawHand(p,w,h,pixels,depth){
    V[d+2]=inv
    const a=N[j],b=N[j+1],c=N[j+2],nx=M[0]*a+M[4]*b+M[8]*c,ny=M[1]*a+M[5]*b+M[9]*c,nz=M[2]*a+M[6]*b+M[10]*c
    const light=Math.max(0,nx*lightX+ny*.71+nz*lightZ)
-   const lum=.54+.19*ny+.53*light,edge=(1-Math.min(1,Math.abs(nz)))**4
-   let spec=(.36+reflection)*(.39*edge*(ny+1)*29+Math.max(0,light*.65+nz*.49)**12*47)
+   const lum=.54+.19*ny+.53*light
+   const edge=1-Math.min(1,Math.abs(nz)),edge2=edge*edge
+   const shine=Math.max(0,light*.65+nz*.49),cube=shine*shine*shine,sixth=cube*cube
+   let spec=(.36+reflection)*(.39*edge2*edge2*(ny+1)*29+sixth*sixth*47)
    if(glow)spec=210
    V[d+3]=colour[j]*lum+spec
    V[d+4]=colour[j+1]*lum+spec*1.04
    V[d+5]=colour[j+2]*(lum+.037)+spec*1.12
-   V[d+6]=T[u]*256*inv;V[d+7]=T[u+1]*256*inv
+   if(tex){V[d+6]=T[u]*256*inv;V[d+7]=T[u+1]*256*inv}
   }
   const facing=M[0]*(M[5]*M[10]-M[9]*M[6])-M[4]*(M[1]*M[10]-M[9]*M[2])+M[8]*(M[1]*M[6]-M[5]*M[2])
   for(let j=0;j<I.length;j+=3){
@@ -15735,9 +15737,22 @@ function drawHand(p,w,h,pixels,depth){
    const y0=Math.max(0,Math.ceil(Math.min(y,by,cy)-.5)),y1=Math.min(h-1,Math.floor(Math.max(y,by,cy)-.5))
    if(x0>x1||y0>y1)continue
    const dx=(cy-y)/area,dy=(x-cx)/area,ex=(y-by)/area,ey=(bx-x)/area
+   // For wide triangles, clip each row to the three edge half-planes
+   // before interpolating. Thin diagonals can cover very few pixels of their bounds.
+   const span=x1-x0>=12,lx=-dx-ex
+   const ru=span&&dx?1/dx:0,rv=span&&ex?1/ex:0,rl=span&&lx?1/lx:0
    for(let iy=y0;iy<=y1;iy++){
     let u=(x0+.5-x)*dx+(iy+.5-y)*dy,v=(x0+.5-x)*ex+(iy+.5-y)*ey
-    for(let ix=x0,idx=iy*w+x0;ix<=x1;ix++,idx++,u+=dx,v+=ex){
+    let left=x0,right=x1
+    if(span){
+     const uEdge=-(u+.00001)*ru,vEdge=-(v+.00001)*rv,lEdge=-(1.00001-u-v)*rl
+     const start=Math.ceil(Math.max(0,dx>0?uEdge:0,ex>0?vEdge:0,lx>0?lEdge:0))
+     left+=start
+     right=Math.floor(Math.min(x1,dx<0?x0+uEdge:x1,ex<0?x0+vEdge:x1,lx<0?x0+lEdge:x1))
+     // Preserve the original sequence of additions at UV seams.
+     for(let skip=0;skip<start;skip++){u+=dx;v+=ex}
+    }
+    for(let ix=left,idx=iy*w+left;ix<=right;ix++,idx++,u+=dx,v+=ex){
      const l=1-u-v
      if(l<-.00001||u<-.00001||v<-.00001)continue
      const z=A*l+B*u+C*v
