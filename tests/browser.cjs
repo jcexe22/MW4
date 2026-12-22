@@ -28,19 +28,52 @@ async function run(){
   await p.click('[data-view=class]')
   await p.selectOption('[data-field=primary]','13')
   await p.click('[data-view=perks]')
-  await p.click('[data-perk="13"]')
+  assert.equal(await p.locator('[data-perk]').count(),6)
+  await p.click('[data-perk="5"]')
   await p.click('#desknav [data-view=class]')
-  await p.selectOption('[data-field=secondary]','33')
+  assert.equal(await p.locator('[data-field=primary] option').count(),12)
+  assert.equal(await p.locator('[data-field=secondary] option').count(),9)
+  assert.equal(await p.locator('.specs span').count(),12)
+  assert.ok(!(await p.textContent('.locker')).includes('NaN'))
+  await p.selectOption('[data-field=secondary]','74')
+  await p.selectOption('[data-field="parts.1"]','5')
+  await p.click('#desk .kitnav [data-view=streaks]')
+  assert.equal(await p.locator('[data-reward]').count(),7)
+  await p.click('[data-replace="2"]');await p.click('[data-reward="24"]')
   await p.click('#close')
   await p.reload();await p.waitForSelector('#home')
-  assert.deepEqual(await run('[current().primary,current().secondary]'),[13,33])
+  assert.deepEqual(await run('[current().primary,current().secondary,current().parts[1],current().streaks]'),[13,74,5,[0,3,24]])
+  if(process.env.ALL_PAIRS){
+   // Reuse the base map geometry across modes. Rebuild match objects and players each time.
+   for(let map=0;map<20;map++){
+    const count=await run(`(()=>{
+     let count=0
+     for(let mode=0;mode<20;mode++){
+      by({size:4,level:1,target:30,mode:'solo',together:false,kit:13,map:${map},rule:mode,minutes:5})
+      Je='play';zn=0
+      for(let j=0;j<120;j++)Cy(1/120)
+      Kr(0)
+      if(Je!=='play'||match.mode!==mode||match.map!==${map}||!kn.length||Ke.some(p=>!Number.isFinite(p.hp+p.x+p.z)||!catalog[p.kit]))throw Error('Bad state in '+mode)
+      const ctx=Kn(32,16).getContext('2d')
+      ctx.drawImage(Ct,0,0,32,16)
+      const data=ctx.getImageData(6,4,20,8).data,tones=new Set()
+      for(let j=0;j<data.length;j+=4)if(data[j+3]>245)tones.add(data[j]>>2)
+      if(tones.size<=6)throw Error('Missing world in '+mode)
+      count++
+     }
+     Tu(false);return count
+    })()`)
+    assert.equal(count,20);console.log('Map',map,'passed all 20 mode starts, physics and scene checks')
+   }
+   assert.deepEqual(errors,[]);return
+  }
   const results=[]
   for(let i=0;i<20;i++){
    const values=await run(`(()=>{
     book.mode=${i};book.map=${i};launch();zn=0
     for(let j=0;j<480 && Je==="play";j++)Cy(1/120)
     Kr(0)
-    const report=[match.mode,match.map,Ke.length,Ke.every(p=>[p.x,p.z,p.hp,p.kit].every(Number.isFinite)),kn.length,Ke[0].slots,match.zones.length]
+    const report=[match.mode,match.map,Ke.length,Ke.every(p=>[p.x,p.z,p.hp,p.kit].every(Number.isFinite)&&p.slots.every(k=>!!catalog[k])),kn.length,Ke[0].slots,match.zones.length]
     Tu(false);return report
    })()`)
    assert.equal(values[0],i);assert.equal(values[1],i);assert.equal(values[3],true);assert.ok(values[4]>5)
@@ -52,15 +85,15 @@ async function run(){
    for(let j=0;j<240;j++)Cy(1/120)
    a.safe=0;damage(b,a,1000,true);Kr(0);const cam=!!replay
    for(let j=0;j<300;j++)Cy(1/120)
-   for(const [idx,item] of streaks.entries()){
-     match.nuke=null;a.tokens=[idx];a.hack=0;match.emp[a.team]=0;activate(a,idx)
+   for(const idx of rewardIds){
+     match.nuke=null;a.tokens=[idx];a.hack=0;activate(a,idx)
      if(a.tokens.length)throw Error('streak '+idx)
    }
    const victory=match.nuke?.team===a.team
    match.nuke=null
    for(let k=0;k<20;k++){a.load.gear=[k%10,k%10];a.gear=[1,1];a.toolDelay=0;throwItem(a,k<10?0:1)}
    for(let j=0;j<185;j++){Vt+=1/120;processEffects(1/120)}
-   for(let k=0;k<80;k++){a.kit=k;Kr(0)}
+   for(const k of weaponIds){a.kit=k;Kr(0)}
    a.kit=a.slots[0];yp();const saved=rn.rounds
    Tu(false);return [cam,victory,saved]
   })()`)
@@ -97,6 +130,7 @@ async function run(){
    p.ground=true;p.jumpLatch=true
    up(p,{...input,jump:true,hop:true},1/120)
    test(!p.ground&&p.vy>0,'auto hop')
+   p.load.streaks=[0,3,24]
    for(let i=0;i<25;i++){
     q.safe=0;damage(p,q,500,true);cp(q,true);q.safe=0
    }

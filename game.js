@@ -12042,8 +12042,9 @@ site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 si
     let i = new Image();
     // A rejected decode() need not mean an image failed to load in Firefox.
     await new Promise((resolve,reject) => {
-      i.onload = resolve
-      i.onerror = () => reject(new Error("Could not load " + n))
+      const timeout = setTimeout(()=>reject(new Error("Loading timed out for "+n)),18000)
+      i.onload = () => {clearTimeout(timeout);resolve()}
+      i.onerror = () => {clearTimeout(timeout);reject(new Error("Could not load " + n))}
       i.src = t.dataset.file || ("data:image/" + t.dataset.fmt + ";base64," + t.textContent)
     })
     if (e && i.width > e) {
@@ -12067,7 +12068,9 @@ site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 si
     try {
       a = await Mc(i, s);
     } catch {
-      a = await Mc("art-" + n, 768);
+      const alternate = (i.startsWith("hd-") ? "art-" : "hd-") + n;
+      try { a = await Mc(alternate, Math.min(s,768)); }
+      catch { a = await Mc("art-" + n, Math.min(s,768)); }
     }
     if (t !== uc) return;
     let o = It[n] || new en();
@@ -12720,7 +12723,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     return l.push({ x: e.x, z: e.z }), l;
   }
   function Sy(n, e, t, i) {
-    let s = { team: n, id: t, human: e, startIndex: i, slot: 0, modelTeam:n, name: e === 1 ? "Player 1" : e === 2 ? "Player 2" : gy[t], kills: 0, deaths: 0, shots: 0, hits: 0, streak: 0, best: 0, headshots: 0, kit: e ? Ie.kit : i % 3, model: ip(n), x: 0, z: 0, hp: 0 };
+    let s = { team: n, id: t, human: e, startIndex: i, slot: 0, modelTeam:n, name: e === 1 ? "Player 1" : e === 2 ? "Player 2" : gy[t], kills: 0, deaths: 0, shots: 0, hits: 0, streak: 0, best: 0, headshots: 0, kit: e ? Ie.kit : 0, model: ip(n), x: 0, z: 0, hp: 0 };
     return Ke.push(s), s;
   }
   function cp(n, e = false) {
@@ -12737,7 +12740,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
         o > r && (r = o, s = a);
       }
     }
-    Object.assign(n, { ...s, y: 0, vx: 0, vy: 0, vz: 0, ground: true, crouch: 0, zoom: 0, bob: 0, land: 0, move: 0, kick: 0, flash: 0, swayX: 0, swayY: 0, lean: 0, sprint: 0, inspect: 0, yaw: n.team ? $e : 0, pitch: 0, hp: 100, jumpLatch: false, reload: 0, swap: 0, ammo: jt.map((r) => r.mag), cool: 0, burst: 0, respawn: 0, hurt: 0, hit: 0, hurtAngle: 0, hitType: 0, safe: e ? 1.02 : 1.67, lastHit: -12, lastFire: -13, killer: "", badge: "", badgeTime: 0, recover: 0, step: 0, kicker: 0, spread: 0, flinch: 0, brain: { foe: null, look: dn(0.04, 0.27), route: [], plan: 0, dir: 1, strafe: 0, reaction: 0, burst: 0, break: 0, stuck: 0, stall: 0, last: { ...s }, lane: n.startIndex === 3 ? 15 * t : n.startIndex === 4 ? -15 * t : 0, alert: null, seen: 0 } });
+    Object.assign(n, { ...s, y: 0, vx: 0, vy: 0, vz: 0, ground: true, crouch: 0, zoom: 0, bob: 0, land: 0, move: 0, kick: 0, flash: 0, swayX: 0, swayY: 0, lean: 0, sprint: 0, inspect: 0, yaw: n.team ? $e : 0, pitch: 0, hp: 100, jumpLatch: false, reload: 0, swap: 0, ammo: Array.from({length:80},(_,id)=>jt[id]?.mag||0), cool: 0, burst: 0, respawn: 0, hurt: 0, hit: 0, hurtAngle: 0, hitType: 0, safe: e ? 1.02 : 1.67, lastHit: -12, lastFire: -13, killer: "", badge: "", badgeTime: 0, recover: 0, step: 0, kicker: 0, spread: 0, flinch: 0, brain: { foe: null, look: dn(0.04, 0.27), route: [], plan: 0, dir: 1, strafe: 0, reaction: 0, burst: 0, break: 0, stuck: 0, stall: 0, last: { ...s }, lane: n.startIndex === 3 ? 15 * t : n.startIndex === 4 ? -15 * t : 0, alert: null, seen: 0 } });
     District.spawn(n, e);
   }
   function by(n) {
@@ -12809,21 +12812,34 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   function up(n, e, t, i = false) {
     let s = !!e.crouch && n.ground, r = e.aim && !n.reload && !n.swap, a = e.sprint && !r && !s && !e.fire && !n.reload && e.z > 0.18;
-    n.crouch = ci(n.crouch, s ? 1 : 0, 15, t), n.zoom = ci(n.zoom, r ? 1 : 0, District.has(n,10) || District.pro(n,0) ? 29 : 19, t), n.sprint = ci(n.sprint, a ? 1 : 0, a && District.has(n,3) || !a && District.has(n,23) ? 18 : 11, t);
-    let o = (a ? 7.26 : s ? 2.53 : r ? 3.47 : 5.35) * (jt[n.kit].rig === 1 ? 1.058 : jt[n.kit].rig === 2 ? 0.951 : 1), l = Math.max(1, Math.hypot(e.x, e.z)), c = Math.cos(n.yaw), h = Math.sin(n.yaw), u = (c * e.x + h * e.z) / l, f = (h * e.x - c * e.z) / l;
+    n.crouch = ci(n.crouch, s ? 1 : 0, 15, t), n.zoom = ci(n.zoom, r ? 1 : 0, 19, t), n.sprint = ci(n.sprint, a ? 1 : 0, District.has(n,3) ? 19 : 11, t);
+    let o = (a ? 7.26 : s ? 2.53 : r ? 3.47 : 5.35), l = Math.max(1, Math.hypot(e.x, e.z)), c = Math.cos(n.yaw), h = Math.sin(n.yaw), u = (c * e.x + h * e.z) / l, f = (h * e.x - c * e.z) / l;
     o = District.moving(n,e,t,o);
     n.vx = ci(n.vx, o * u, n.ground ? 17 : 4.6, t), n.vz = ci(n.vz, o * f, n.ground ? 17 : 4.6, t), e.jump && n.ground && !n.jumpLatch && (n.vy = 7.06, n.ground = false, i || xn("jump", n)), n.jumpLatch = e.jump, n.x += n.vx * t, n.z += n.vz * t, Cc(n);
     n.travel += Math.hypot(n.vx, n.vz) * t;
     let p = wy(n);
-    n.vy -= 19.6 * t, n.y += n.vy * t, n.y <= p ? (n.vy < -3.1 && (n.land = 1, i || xn("land", n)), n.y = p, n.vy = 0, n.ground = true) : n.ground = false, n.lean = ci(n.lean, e.x, 9, t), n.move = ci(n.move, n.ground ? Le(Math.hypot(n.vx, n.vz) / 5.36) : 0, 11, t), n.bob += Math.hypot(n.vx, n.vz) * t * 1.81, n.step -= t, n.move > 0.39 && n.ground && n.step <= 0 && !s && !i && (n.step = a ? 0.27 : 0.34, !District.has(n,17) && xn("step", n));
+    n.vy -= 19.6 * t, n.y += n.vy * t, n.y <= p ? (n.vy < -3.1 && (n.land = 1, i || xn("land", n)), n.y = p, n.vy = 0, n.ground = true) : n.ground = false, n.lean = ci(n.lean, e.x, 9, t), n.move = ci(n.move, n.ground ? Le(Math.hypot(n.vx, n.vz) / 5.36) : 0, 11, t), n.bob += Math.hypot(n.vx, n.vz) * t * 1.81, n.step -= t, n.move > 0.39 && n.ground && n.step <= 0 && !s && !i && (n.step = a ? 0.27 : 0.34, xn("step", n));
   }
   function Ey(n, e, t) {
     District.action(n, e); if (!n.hp) return;
     for (let s of ["cool", "flash", "hurt", "hit", "safe", "badgeTime", "inspect", "swap"]) n[s] = Math.max(0, n[s] - t);
     for (let [s, r] of [["kick", 17], ["kicker", 10], ["land", 13], ["spread", 5], ["swayX", 13], ["swayY", 13], ["flinch", 12]]) n[s] *= Math.exp(-t * r);
-    Vt - n.lastHit > 5.25 && !n.down && n.hp < n.maxHp && (n.hp = Math.min(n.maxHp, n.hp + 11 * t)), n.yaw = mi(e.yaw), n.pitch = Le(e.pitch, -1.44, 1.44), e.kit >= 0 && e.kit !== n.kit && n.slots.includes(e.kit) && !n.swap && (n.slot = n.slots.indexOf(e.kit), n.kit = e.kit, District.stat(n,"Swaps"), n.swap = District.has(n,16) || District.part(n,12) ? 0.24 : 0.38, n.reload = 0, n.inspect = 0, xn("swap", n));
+    Vt - n.lastHit > 5.25 && !n.down && n.hp < n.maxHp && (n.hp = Math.min(n.maxHp, n.hp + 11 * t)), n.yaw = mi(e.yaw), n.pitch = Le(e.pitch, -1.44, 1.44);
+    // Switching and throwing can arrive in one network update. Retain the
+    // switch until the current hand action is over, then recheck ownership.
+    if (e.kit >= 0 && n.slots.includes(e.kit)) n.nextKit = e.kit;
+    if (!n.swap && n.nextKit >= 0) {
+      const target = n.nextKit;
+      n.nextKit = -1;
+      if (target !== n.kit && n.slots.includes(target)) {
+        n.slot = n.slots.indexOf(target); n.kit = target;
+        n.burst = n.pendingFire = n.reload = n.inspect = 0;
+        n.swap = District.part(n,12) ? 0.24 : 0.38;
+        District.stat(n,"Swaps"); xn("swap", n);
+      }
+    }
     let i = jt[n.kit];
-    n.reload > 0 && (n.reload = Math.max(0, n.reload - t * (District.has(n,0) || District.part(n,6) ? 1.5 : 1)), n.reload || (n.ammo[n.kit] = District.capacity(n), xn("ready", n))), !n.swap && !District.modeIs(14) && (e.reload || n.ammo[n.kit] === 0) && n.ammo[n.kit] < District.capacity(n) && !n.reload && (n.reload = i.refill, n.inspect = 0, District.stat(n,"Reloads"), xn("reload", n)), e.inspect && !n.swap && !n.inspect && !n.reload && (District.stat(n,"Inspections"), n.inspect = 1.48), (e.fire || e.aim || e.sprint) && (n.inspect = 0), up(n, e, t), e.fire && !n.cool && !n.swap && !n.reload && n.ammo[n.kit] > 0 && n.sprint < 0.65 && Ay(n);
+    n.reload > 0 && (n.reload = Math.max(0, n.reload - t * (District.part(n,6) ? 1.5 : 1)), n.reload || (n.ammo[n.kit] = District.capacity(n), xn("ready", n))), !n.swap && !District.modeIs(14) && (e.reload || n.ammo[n.kit] === 0) && n.ammo[n.kit] < District.capacity(n) && !n.reload && (n.reload = i.refill, n.inspect = 0, District.stat(n,"Reloads"), xn("reload", n)), e.inspect && !n.swap && !n.inspect && !n.reload && (District.stat(n,"Inspections"), n.inspect = 1.48), (e.fire || e.aim || e.sprint) && (n.inspect = 0), up(n, e, t), District.trigger(n,e) && Ay(n);
   }
   function Fd(n, e, t, i, s, r, a, o) {
     let l = (t - r - n.x) / (e.x || 1e-9), c = (t + r - n.x) / (e.x || 1e-9), h = (i - n.y) / (e.y || 1e-9), u = (i + a - n.y) / (e.y || 1e-9), f = (s - o - n.z) / (e.z || 1e-9), p = (s + o - n.z) / (e.z || 1e-9), g = Math.max(0, Math.min(l, c), Math.min(h, u), Math.min(f, p));
@@ -12831,7 +12847,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   function Ay(n) {
     let e = jt[n.kit], t = ki(n), i = !n.human, s = i ? ap[Ie.level].error : 0, r = Le(1 + (an[n.team] - an[1 - n.team]) * 0.017, 0.81, 1.14), a = i ? s * r + (n.ground ? 0 : 0.015) : (qt(e.spread, e.aim, n.zoom) + n.move * e.move * (1 - n.zoom * 0.65) + n.spread + (n.ground ? 0 : 0.052)) * (1 - 0.38 * n.crouch), o = dn(0, ps), l = Math.sqrt(Math.random()) * a * District.spreadScale(n) * (i ? 1.72 : 1), c = Xd(n.yaw + Math.cos(o) * l, n.pitch + n.kicker + Math.sin(o) * l), h = lp(t, c, 78), u = null, f = false;
-    n.ammo[n.kit]--, n.safe = 0, n.cool = e.rate, n.flash = 0.061, n.kick = 1, n.shots++, n.lastFire = Vt, n.brain.burst++;
+    n.ammo[n.kit]--, n.safe = 0, n.cool = e.pause && !n.burst ? e.pause : e.rate, n.flash = 0.061, n.kick = 1, n.shots++, n.lastFire = Vt, n.brain.burst++;
     for (let _ of Ke) {
       if (!District.enemy(n,_) || _.hp <= 0 || _.safe > 0) continue;
       let m = Fd(t, c, _.x, Jn(_) - 0.161, _.z, 0.18, 0.361, 0.175), d = Fd(t, c, _.x, _.y, _.z, 0.292, Jn(_) - _.y - 0.151, 0.236);
@@ -12839,7 +12855,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     }
     let p = t.clone().addScaledVector(c, h);
     i || (n.kicker += e.pitch * (District.part(n,14) || District.part(n,13) && n.zoom ? .76 : 1) * (1 - 0.56 * n.zoom), n.spread = Math.min(n.spread + e.spread * 0.741, 0.029));
-    District.impact(n,t,c,p,u,f);
+    if (District.impact(n,t,c,p,u,f)) { u=null; f=false; }
     let g = [n.id, p.x, p.y, p.z, f, u?.id ?? -1, u?.hp === 0];
     wp(g), jr() && to.push(g);
   }
@@ -12876,7 +12892,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     e += District.award(n, Oi === n.team);
     return rn.xp += e, rn.rounds++, rn.wins += Oi === n.team ? 1 : 0, rn.kills += n.kills, rn.deaths += n.deaths, rn.hits += n.hits, rn.shots += n.shots, rn.best = Math.max(rn.best, n.best), rn.history.unshift({ day: (/* @__PURE__ */ new Date()).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }), result: Oi === -1 ? "Draw" : Oi === n.team ? "Win" : "Loss", score: District.displayScore(n,District.individual()?0:n.team) + " \u2013 " + District.displayScore(n,District.individual()?1:1-n.team), kills: n.kills, deaths: n.deaths, xp: e }), rn.history.length = Math.min(12, rn.history.length), eo(), e;
   }
-  var _i = "", to = [], zi = null, fp = 0, Zs = 0, li = null, Iy = 0, Js = 0, tr = () => Ie.mode === "lan" && _i === "join", jr = () => Ie.mode === "lan" && _i === "host", Zr = () => District.connected(), Va = "x y z yaw pitch hp vx vy vz ground crouch move bob lean flash kick sprint zoom reload kit swap inspect safe hit hitType hurt hurtAngle badge badgeTime killer respawn land kicker lastFire lastHit kills deaths shots hits streak best headshots ammo spread slot slots team gear tokens earned points assists travel slide blind slow hack tagged down action holding maxHp meleeOnly prop castAt castEnd castId changed".split(" ");
+  var _i = "", to = [], zi = null, fp = 0, Zs = 0, li = null, Iy = 0, Js = 0, tr = () => Ie.mode === "lan" && _i === "join", jr = () => Ie.mode === "lan" && _i === "host", Zr = () => District.connected(), Va = "x y z yaw pitch hp vx vy vz ground crouch move bob lean flash kick sprint zoom reload kit swap inspect safe hit hitType hurt hurtAngle badge badgeTime killer respawn land kicker lastFire lastHit kills deaths shots hits streak best headshots ammo spread slot slots team gear tokens earned points assists travel slide blind slow hack tagged down action holding maxHp meleeOnly prop castAt castEnd castId utilityUntil utilityText resisted beacon".split(" ");
   function Jr(packet) { District.send(packet); }
   function no() { _i = ""; zi = li = null; to = []; Ie.mode = "solo"; District.disconnect(); Fi(); }
   function dp() { if (Je !== "menu") Tu(false); no(); us("Party disconnected"); }
@@ -12901,10 +12917,10 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     if (jr() && n.type === "u" && n.id === Js) {
       let t = n.u;
       if (!t || ![t.x, t.z, t.yaw, t.pitch].every(Number.isFinite)) return;
-      let i = Number.isInteger(t.kit) && t.kit >= 0 && t.kit < 80 ? t.kit : zi?.kit ?? -1;
+      let i = Number.isInteger(t.kit) && jt[t.kit] ? t.kit : zi?.kit ?? -1;
       const previous=zi; zi = { x: Le(t.x, -1, 1), z: Le(t.z, -1, 1), yaw: mi(t.yaw), pitch: Le(t.pitch, -1.44, 1.44), kit: i };
-      for (let s of ["aim", "fire", "reload", "jump", "crouch", "sprint", "inspect", "knife", "pickup", "hop", "use", "lethal", "tactical", "rotate", "call0", "call1", "call2", "bonus"]) zi[s] = !!t[s];
-      for(const k of ["pickup","knife","call0","call1","call2","bonus","inspect","rotate","lethal","tactical"]) if(previous?.[k]) zi[k]=true;
+      for (let s of ["aim", "fire", "reload", "jump", "crouch", "sprint", "inspect", "knife", "pickup", "hop", "use", "lethal", "tactical", "call0", "call1", "call2", "bonus"]) zi[s] = !!t[s];
+      for(const k of ["pickup","knife","call0","call1","call2","bonus","inspect","lethal","tactical"]) if(previous?.[k]) zi[k]=true;
       fp = performance.now();
     }
     if (!tr()) return;
@@ -12923,6 +12939,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       if (Number.isInteger(s[Va.indexOf("kit")]) && jt[s[Va.indexOf("kit")]]) {
         for (let l = 0; l < Va.length; l++) {
           let c = Va[l], h = s[l];
+          if(c==="beacon"){ i.beacon=h&&Number.isFinite(h.x)&&Number.isFinite(h.z)?{x:h.x,z:h.z}:null; continue; }
           typeof h == typeof i[c] && typeof h != "object" && (i[c] = h), ["ammo","slots","gear","tokens","earned"].includes(c) && Array.isArray(h) && h.every(Number.isFinite) && (i[c] = h);
         }
         r && a.hp > 0 && i.hp > 0 && (i.yaw = a.yaw, i.pitch = a.pitch, !e && Dt(i, a) < 1 && (i.x = qt(i.x, a.x, 0.65), i.z = qt(i.z, a.z, 0.65), i.y = qt(i.y, a.y, 0.55), Cc(i))), o === 0 && i.reload > 0 && xn("reload", i), o > 0 && i.reload === 0 && xn("ready", i);
@@ -12941,7 +12958,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     if (!li) li = t;
     else {
       li.kit >= 0 && t.kit < 0 && (t.kit = li.kit);
-      for (let i of ["jump", "fire", "inspect", "reload", "knife", "pickup", "lethal", "tactical", "rotate", "call0", "call1", "call2", "bonus"]) li[i] && (t[i] = true);
+      for (let i of ["jump", "fire", "inspect", "reload", "knife", "pickup", "lethal", "tactical", "call0", "call1", "call2", "bonus"]) li[i] && (t[i] = true);
       li = t;
     }
     !zn && e.hp > 0 && (e.yaw = mi(t.yaw), e.pitch = Le(t.pitch, -1.44, 1.44), up(e, t, n, true), e.swayX *= Math.exp(-13 * n), e.swayY *= Math.exp(-13 * n)), Zs -= n, Zs <= 0 && (Zs = 1 / 60, Jr({ type: "u", u: li, id: Js }), li = null);
@@ -13141,7 +13158,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       if (Je !== "play" || !pi || e.pointerType === "mouse") return;
       let t = e.target, i = t.dataset.touch;
       if (i === "use") ls.pick = true;
-      const press={lethal:'KeyG',tactical:'KeyX',knife:'KeyV',call0:'Digit3',call1:'Digit4',call2:'Digit5',bonus:'KeyT',rotate:'KeyB'};
+      const press={lethal:'KeyG',tactical:'KeyX',knife:'KeyV',call0:'Digit3',call1:'Digit4',call2:'Digit5',bonus:'KeyT'};
       if (press[i]) { Su.add(press[i]); e.preventDefault(); return; }
       if (i === "pause") return Xs();
       if (i === "switch") {
@@ -13270,6 +13287,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       if (!a && !District.radar(n,r)) continue;
       _c((r.x - n.x) * s, (r.z - n.z) * s, a ? 3.6 : 4.31, a ? fi[r.team] : "#ff463e");
     }
+    District.decoyBlips(n,s);
     fe.restore(), fe.beginPath(), fe.moveTo(e, t - 7), fe.lineTo(e + 5.7, t + 6), fe.lineTo(e, t + 3.6), fe.lineTo(e - 5.7, t + 6), fe.closePath(), fe.fillStyle = "#ffe171", fe.fill();
   }
   function Xy(n, e, t) {
@@ -13338,7 +13356,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
         mt(v + 105 + C * I, x - 6, I - 2, 13, "#fff3"), mt(v + 105 + C * I, x - 6, (I - 2) * Le(n.hp * 10 / n.maxHp - C), 13, n.hp < 35 ? "#ff7957" : h);
       }
       let T = a - A - 24;
-      mt(T, x - 28, A, 57, os, 4), mt(a - 28, x - 28, 4, 57, "#ffc457"), vt(jt[n.kit].name, T + 16, x - 6, 20, "#fff"), vt(jt[n.kit].kind.toUpperCase(), T + 16, x + 13, 11, "#d9ddde", "left", An), vt(su(n.ammo[n.kit]), a - 89, x + 3, 39, n.ammo[n.kit] < 6 ? "#ffb444" : "#fff", "right", Vr), vt("/ " + District.capacity(n), a - 82, x + 5, 18, "#ccd5d9"), !pi && !g && (oi(), vt(n.kills + " K   /   " + n.deaths + " D", l, o - 22, 13, "#fff", "center", An), oi(false));
+      mt(T, x - 28, A, 57, os, 4), mt(a - 28, x - 28, 4, 57, "#ffc457"), vt(jt[n.kit].name, T + 16, x - 6, 20, "#fff"), vt(jt[n.kit].kind.toUpperCase()+" / "+jt[n.kit].cycle.toUpperCase(), T + 16, x + 13, 11, "#d9ddde", "left", An), vt(su(n.ammo[n.kit]), a - 89, x + 3, 39, n.ammo[n.kit] < 6 ? "#ffb444" : "#fff", "right", Vr), vt("/ " + District.capacity(n), a - 82, x + 5, 18, "#ccd5d9"), !pi && !g && (oi(), vt(n.kills + " K   /   " + n.deaths + " D", l, o - 22, 13, "#fff", "center", An), oi(false));
     }
     zn > 0 ? (mt(l - 194, c - 61, 388, 124, os, 5), vt(District.modeName(), l, c - 32, 15, h, "center", An), vt("READY   " + Math.ceil(zn), l, c + 11, 51, "#fff", "center", Vr), vt(District.mapName() + "   /   " + District.limit(), l, c + 42, 12, "#ccd5d9", "center", An)) : p && (mt(0, 0, a, o, "#060c164d"), mt(l - 192, c - 43, 384, 98, os, 4), vt("Eliminated by " + n.killer, l, c - 15, 24, "#ffb68f", "center"), vt(District.canRespawn(n) ? "RESPAWN IN " + n.respawn.toFixed(1) + "s" : "SPECTATING", l, c + 23, 23, "white", "center", An)), District.overlay(n,a,o), Ge.showFps && vt(Math.round(Ha) + " FPS", a - 16, o - 10, 12, "#fff", "right", An), (io.has("Tab") || vp()?.buttons[8]?.pressed) && Xy(n, a, o), fe.restore();
   }
@@ -13564,7 +13582,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       openView()
       js()
       ky()
-      await Promise.all([Jd(), document.fonts.load("bold 72px Cond"), document.fonts.load("50px Display"), document.fonts.load("14px Mono")])
+      await Promise.all([Jd(), Promise.allSettled(["bold 72px Cond","50px Display","14px Mono"].map(font=>document.fonts.load(font)))])
       J("loadMsg").textContent = "Preparing the yard…"
       J("meter").style.width = "81%"
       await new Promise(t => requestAnimationFrame(t))
@@ -13704,61 +13722,84 @@ async function recoverView(error) {
 }
 
   const District=(()=>{
-// Art direction and arcade tuning. One entry for each named inventory item.
-// Values are inventory count, hit points, game interval in ms, animation duration,
-// camera feedback, spread, painted finish, profile family. No physical specifications.
-const profiles=[
- [30,28,105,1.88,14,8,'4b5656',0],[27,24,83,1.72,12,9,'3a4542',1],[22,35,132,2.04,20,7,'b89c70',2],[32,25,91,1.84,11,10,'646450',3],[20,39,164,1.98,22,6,'795333',4],
- [30,30,113,1.92,13,6,'41494b',5],[33,26,98,1.78,11,8,'ab936c',6],[35,23,82,2.06,12,10,'586554',7],[28,33,119,2.12,19,10,'8f4d2d',8],[30,25,89,1.7,12,8,'333c40',9],
- [24,18,61,1.34,8,16,'353e40',4],[25,26,99,1.54,13,12,'525960',2],[26,17,55,1.46,8,15,'bfa579',6],[50,16,65,1.98,7,13,'5e674b',7],[20,19,58,1.24,9,18,'474e50',0],
- [36,19,69,1.44,9,14,'333a41',5],[30,24,87,1.62,12,13,'9a5334',8],[21,18,59,1.33,8,16,'4c5951',1],[42,18,68,1.89,10,15,'5d6264',3],[32,20,71,1.48,9,12,'44494c',9],
- [48,29,109,2.28,14,9,'637052',3],[70,33,129,2.94,18,11,'95603b',8],[85,26,92,3.16,12,10,'596053',2],[45,30,113,2.19,15,8,'8c926a',7],[80,37,148,3.37,21,9,'505958',4],
- [75,28,98,3.08,14,12,'917f5c',5],[60,38,157,2.87,22,10,'3f484c',0],[90,34,131,3.55,19,10,'655e4c',1],[66,30,107,2.85,15,11,'b39263',6],[50,32,121,2.4,17,9,'985239',9],
- [12,56,345,2.13,27,9,'625a4a',0],[8,82,550,2.71,38,11,'515c5f',2],[6,68,387,2.22,28,8,'85502f',3],[16,46,246,1.99,23,10,'4e5550',4],[10,59,325,2.17,27,9,'9b5731',8],
- [5,88,670,2.4,35,8,'5c624c',5],[5,92,740,2.56,37,9,'8b6140',1],[7,85,615,2.43,33,7,'586a50',7],[9,72,470,2.36,32,8,'b3956c',6],[15,49,284,2.05,22,9,'907957',9],
- [12,34,200,1.12,9,14,'484f54',0],[6,63,470,1.92,26,17,'b5b1a5',4],[15,29,164,1.13,8,13,'404649',5],[7,53,354,1.48,22,14,'c4b99f',2],[8,42,254,1.19,13,12,'71513c',8],
- [14,31,181,1.09,10,14,'494e4b',3],[20,24,140,1.28,7,11,'85704e',7],[6,62,426,2.07,25,16,'444b4d',1],[17,28,151,1.1,8,15,'343e43',9],[13,32,192,1.17,10,13,'8a9290',6],
- [23,19,78,1.45,10,18,'3d464a',5],[19,16,57,1.22,9,21,'454c4a',0],[18,20,81,1.39,10,17,'434f50',1],[25,17,64,1.46,8,19,'4a5651',3],[26,16,61,1.66,8,19,'626955',2],
- [24,18,70,1.48,9,15,'887959',6],[22,21,86,1.5,10,18,'825539',8],[21,19,71,1.33,11,22,'4e5457',7],[17,22,90,1.28,12,16,'8b9092',4],[16,17,56,1.16,9,23,'363f42',9],
- [8,72,560,2.07,28,41,'474f50',5],[12,45,246,2.56,18,47,'606b59',7],[10,54,335,2.68,20,44,'5a6355',3],[2,92,655,1.51,34,49,'824426',4],[7,61,404,2.13,23,38,'363f42',6],
- [5,83,709,1.93,33,42,'a26537',8],[6,76,615,1.89,30,40,'8c522e',0],[11,47,294,2.51,20,45,'515753',2],[14,59,495,2.92,24,39,'69674e',1],[6,80,674,1.98,32,41,'865031',9],
- [1,116,980,2.26,33,12,'657453',0],[1,102,735,1.58,22,16,'865333',8],[2,98,1100,2.83,32,11,'535d49',5],[1,128,1340,3.32,36,9,'8a8664',2],[2,111,1060,2.48,34,15,'8b5932',4],
- [2,105,1010,2.38,31,13,'718059',6],[5,70,471,2.67,20,15,'5e6656',3],[1,107,810,1.72,23,17,'565f61',9],[1,124,1210,2.85,38,10,'667354',1],[4,82,654,2.9,26,14,'5a604d',7]
-]
+// Stable save and pose-sheet IDs. Match tuning is in arcade units only.
+// Name, magazine, damage, interval (ms), reload, kick, spread, finish, shape,
+// effective distance, held speed, fire cycle, splash radius.
+const profiles={
+  0:['M4A1',30,28,105,1.88,14,8,'4b5656',0,29,1,'Auto'],
+  5:['M16A4',30,32,81,1.92,13,6,'41494b',5,36,.98,'3-burst'],
+  8:['AK-47',28,35,125,2.12,22,11,'8f4d2d',8,28,.96,'Auto'],
+ 11:['UMP45',25,26,99,1.54,13,12,'525960',2,20,1.04,'Auto'],
+ 13:['P90',50,16,65,1.98,7,16,'5e674b',7,15,1.08,'Auto'],
+ 15:['MP5',36,19,69,1.44,9,14,'333a41',5,18,1.058,'Auto'],
+ 20:['L86 LSW',48,29,109,2.28,14,9,'637052',3,33,.89,'Auto'],
+ 21:['RPD',70,33,129,2.94,18,11,'95603b',8,34,.83,'Auto'],
+ 25:['M249 SAW',75,26,92,3.08,16,12,'917f5c',5,30,.8,'Auto'],
+ 30:['Intervention',12,71,445,2.13,27,8,'625a4a',0,47,.92,'Single'],
+ 31:['Barrett .50cal',8,88,550,2.71,38,11,'515c5f',2,51,.84,'Single'],
+ 33:['M21 EBR',16,46,246,1.99,23,10,'4e5550',4,41,.951,'Single'],
+ 40:['USP .45',12,34,200,1.12,12,14,'484f54',0,17,1.06,'Single'],
+ 42:['M9',15,27,156,1.13,8,12,'404649',5,15,1.09,'Single'],
+ 49:['Sig P226',13,32,192,1.17,10,13,'8a9290',6,19,1.07,'Single'],
+ 60:['SPAS-12',8,92,560,2.07,28,41,'474f50',5,8,.92,'Single'],
+ 61:['AA-12',12,47,246,2.56,18,47,'606b59',7,6,.87,'Auto'],
+ 64:['M1014',7,67,404,2.13,23,38,'363f42',6,10,.94,'Single'],
+ 70:['AT4-HS',1,116,980,2.26,33,12,'657453',0,35,.69,'Single',3.9],
+ 71:['Thumper',1,102,735,1.58,22,16,'865333',8,25,.82,'Single',3.3],
+ 74:['RPG-7',2,111,1060,2.48,34,15,'8b5932',4,32,.65,'Single',4.4]
+}
+const weaponIds=Object.keys(profiles).map(Number)
+const slotFor=id=>id>=40?1:0
+const statLabels=['Accuracy','Damage','Range','Fire rate','Mobility','Control']
 
 // Shared game data. All balance numbers are abstract Yardline arcade units.
 const words=s=>s.split('|')
-const groups=words("Assault Rifles|Submachine Guns|Light Machine Guns|Sniper Rifles|Handguns|Machine Pistols|Shotguns|Launchers")
-const names=[
- "M4A1|FAMAS|SCAR-H|TAR-21|FAL|M16A4|ACR|F2000|AK-47|G36C",
- "MP5K|UMP45|Vector|P90|Mini-Uzi|MP5|AK-74u|Skorpion|PP-90M1|MP7",
- "L86 LSW|RPD|MG4|AUG HBAR|M240|M249 SAW|M60E4|PKP Pecheneg|MK46|RPK",
- "Intervention|Barrett .50cal|WA2000|M21 EBR|Dragunov|M40A3|R700|L118A|MSR|RSASS",
- "USP .45|.44 Magnum|M9|Desert Eagle|M1911|P99|Five-seveN|MP412|Glock 17|Sig P226",
- "PP2000|G18|M93 Raffica|TMP|FMG9|MP9|Skorpion Vz. 61|MAC-10|Beretta 92FS Auto|Micro-Uzi",
- "SPAS-12|AA-12|Striker|Ranger|M1014|Model 1887|W1200|USAS-12|KSG-12|Remington 870",
- "AT4-HS|Thumper|Stinger|Javelin|RPG-7|SMAW|XM25|M320 GLM|Carl Gustaf|M202 FLASH"
-].flatMap(words)
+const groups={0:'Assault Rifles',1:'Submachine Guns',2:'Light Machine Guns',3:'Sniper Rifles',4:'Handguns',6:'Shotguns',7:'Launchers'}
+const names=Object.fromEntries(weaponIds.map(id=>[id,profiles[id][0]]))
 const defaults=jt.slice()
-const catalog=names.map((name,id)=>{
+const catalog=Object.create(null)
+for(const id of weaponIds){
  const type=Math.floor(id/10),rig=[0,1,0,2,1,1,0,0][type],d=defaults[rig]
- const [mag,dmg,ms,refill,punch,bloom,shade,form]=profiles[id]
- return {...d,id,name,rig,type,kind:['AR','SMG','LMG','Sniper','Pistol','Auto','Shotgun','Heavy'][type],
-  rate:ms/1000,mag,dmg,refill,spread:bloom/1000,pitch:punch/1000,coat:parseInt(shade,16),form,
+ const [name,mag,dmg,ms,refill,punch,bloom,shade,form,range,mobility,cycle,splash=0]=profiles[id]
+ const rate=ms/1000,pause=cycle==='3-burst'?.29:0
+ const aim=type===3?.0007:bloom*.00025
+ catalog[id]={...d,id,name,rig,type,kind:['AR','SMG','LMG','Sniper','Pistol','','Shotgun','Heavy'][type],
+  rate,mag,dmg,refill,spread:bloom/1000,aim,pitch:punch/1000,coat:parseInt(shade,16),form,
+  cycle,pause,range,mobility,splash,
   tone:[0,15,30,40].includes(id)?1:[.99,1.08,.85,.93,1.11,1.21,.79,.7][type]+(form-4)*.034}
-})
+}
+// Scores share the same underlying tuning as combat and show equipped modifiers.
+function ratings(gun,c,k){
+ const parts=k?[c.parts[2]]:c.parts.slice(0,2)
+ const spread=gun.spread*(parts.includes(7)?.88:1)*(parts.includes(10)?.94:1)
+ const kick=gun.pitch*(parts.includes(14)||parts.includes(13)?.76:1)
+ const interval=gun.rate+(gun.pause? (gun.pause-gun.rate)/3:0)
+ return [100-1800*spread,gun.dmg/1.2,gun.range*1.9,6.5/interval,gun.mobility*86*(c.perks.includes(25)?1.045:1),100-2000*kick].map(n=>Le(Math.round(n),1,100))
+}
 const maps=words('Pier 09|Blackwater|Terminal 04|Foundry|Overpass|Coldfront|Dustbowl|Metro|Skyline|Dry Dock|Old Town|Depot|Refinery|Substation|Crossroads|Harbor|Ironworks|Summit|Downtown|Junction')
 const modes=words('Team Deathmatch|Free-for-All|Search & Destroy|Domination|Headquarters|Hardpoint|Capture the Flag|Demolition|Sabotage|Kill Confirmed|Ground War|Team Tactical|Infected|Gun Game|One in the Chamber|King of the Hill|1v1 Arena|2v2 Arena|Prop Hunt|Parkour Trials')
 const briefs=words('First team to the score limit wins.|Everyone competes individually. Highest elimination count wins.|Attackers hold E at A or B. Defenders hold E to disarm. One life per round, first to three.|Stand in A, B or C to capture. Owned zones score every few seconds.|Secure the active HQ and hold it until it relocates.|Own the moving hill. Only an uncontested team scores.|Touch the other flag and bring it back to your base.|Attackers hold E at both sites. Defenders hold E to disarm. Respawns enabled.|Take the centre case and hold E at the opposing base. Guard the timer.|Collect orange tags to score and blue tags to deny.|Six per side compete over three control points.|Small squads race to confirm tags.|Runners survive until time runs out. Tagged players join the infected.|Advance through ten weapons with eliminations. Everyone competes individually.|One round. Eliminations return one round. Three lives, last player wins.|Stay inside the central hill to score.|One opponent. No backup.|Two players per side. Work together.|Hunters track moving crates. Surviving props win when time runs out.|Sprint through the numbered gates in order. Finish before time runs out.')
-const perks=[
- ['Sleight of Hand','Reload faster. Pro improves the aim transition.'],['Scavenger','Collect supply from dropped kits.'],['Ghost','Hide from radar scans.'],['Marathon','Build sprint speed sooner.'],['Flak Jacket','Take less area damage.'],['Bling','Choose a second primary attachment.'],['One Man Army','Press B once per life to rotate your class.'],['Blind Eye','Automated support ignores you.'],
- ['Stopping Power','Adds a small hit bonus.'],['Hardline','Earn each selected streak one point earlier.'],['Quickdraw','Aim faster.'],['Assassin','Hide from scans and electronic marking.'],['Danger Close','Increases arcade area effects.'],['Overkill','Equip two different primaries.'],['Juggernaut','Higher maximum health.'],['Toughness','Less camera flinch.'],['Fast Hands','Swap slots and use equipment faster.'],
- ['Ninja','Quiet footsteps.'],['Commando','Longer knife reach.'],['Steady Aim','Reduce unaimed spread.'],['SitRep','See nearby enemy devices.'],['Engineer','Convert enemy supplies on pickup.'],['Tactical Mask','Shorter disorientation.'],['Dexterity','Recover from sprint sooner.'],['Last Stand','One short sidearm chance on defeat.']
-]
-const tiers=[[0,8],[8,17],[17,25]]
-const streaks=[
- [3,'UAV','Radar sweeps'],[3,'RC-XD','Remote scout burst'],[4,'Counter-UAV','Blocks opposing radar'],[4,'Care Package','One supply drop'],[5,'Predator Missile','Target marker burst'],[5,'Sentry Gun','Automated guard'],[5,'Napalm Strike','Temporary hazard zone'],[7,'Harrier Strike','Strike and patrol'],[7,'Valkyrie Rockets','Two marker bursts'],[7,'Attack Dogs','Pursuit wave'],[8,'Blackbird','Advanced team scan'],[8,'Emergency Airdrop','Four supply drops'],[9,'Pave Low','Heavy patrol'],[9,'Stealth Bomber','Delayed strip strike'],[9,'Strafe Run','Five passes'],[9,'Reaper','Five timed bursts'],[10,'Rolling Thunder','Wide travelling wave'],[11,'AC-130','Heavy support'],[11,'Chopper Gunner','Rapid support'],[11,'Gunship','Aerial patrol'],[15,'EMP','60 seconds of disruption'],[15,'Juggernaut','Armour and a heavy kit'],[17,'Osprey Gunner','Resupply and patrol'],[25,'M.O.A.B.','Team clear and double XP'],[25,'Tactical Nuke','Countdown to victory']
-]
+// Keep the IDs of surviving rewards to migrate existing class and career records.
+const perks={
+ 3:['Marathon','Reach a full sprint and recover from it faster.'],
+ 5:['Bling','Equip two different primary attachments.'],
+ 9:['Hardline','Earn each of your three calls one kill earlier.'],
+ 25:['Lightweight','Move 4.5% faster while carrying equipment.'],
+ 20:['Awareness','Reveal moving enemies within 10 on radar and mark nearby devices.'],
+ 22:['Resilience','Take 35% less area damage. Flash, stun and disruption last half as long.']
+}
+const tiers=[[3,5],[9,25],[20,22]]
+const streaks={
+ 0:[3,'UAV','Shows opponents on your radar for up to 30s. Can be shot down.'],
+ 3:[4,'Care Package','Claim the marked crate with E. Use a bonus call with T.'],
+ 2:[5,'Counter-UAV','Blocks enemy radar for up to 24s. Can be shot down.'],
+ 5:[6,'Sentry Gun','Places a destructible guard ahead for up to 24s.'],
+ 7:[7,'Attack Helicopter','A helicopter patrols for up to 20s. Can be shot down.'],
+ 12:[10,'Pave Low','Armoured air patrol for up to 26s. Can be shot down.'],
+ 24:[25,'Tactical Nuke','Ends the match in your favour after a five-second countdown.']
+}
+const orderRewards=(a,b)=>streaks[a][0]-streaks[b][0]
+const rewardIds=Object.keys(streaks).map(Number).sort(orderRewards)
 const items=[words('Frag|Semtex|Throwing Knife|Impact Grenade|C4|Claymore|Molotov|Thermite|Proximity Mine|Cluster Grenade'),words('Flashbang|Stun Grenade|Smoke Grenade|Decoy|EMP Grenade|Gas Grenade|Signal Flare|Tactical Insertion|Field Supply|Sensor Grenade')]
 const attachments=words('Factory|Red Dot|Reflex|Scope|Aperture|Extended Mag|Fast Mag|Grip|Stock|Suppressor|Tape|Long Sight|Sling|Cheek Pad|Rubber Pad|Sight Hood|Steel Trim|Wood Trim|Canvas Wrap|Black Trim')
 const camos=words('Factory|Woodland|Desert|Urban|Arctic|Olive Drab|Sandstone|Three Colour Desert|Chocolate Chip|Khaki|Charcoal|Digital Woodland|Digital Desert|Digital Urban|Tiger Stripe|Red Tiger|Blue Tiger|Flecktarn|Brushstroke|Splinter|DPM|Gold|Silver|Bronze|Polished Steel|Black Steel|Classic Heritage|Veteran|Prestige|Royal|Mastery')
@@ -13768,19 +13809,24 @@ const banners=words('Midnight City|Northern Lights|Industrial Dawn|Golden Horizo
 const titles=words('The Veteran|The Specialist|The Collector|The Champion|The Pioneer|The Original|The Legend|The Underdog|The Marathoner|The Perfectionist|The Master|The Rival|The Elite|The Unstoppable|The Prestige')
 const ranks=words('Recruit|Iron|Bronze|Silver|Gold|Platinum|Diamond|Obsidian|Royal|Legendary|Master Prestige')
 const integer=(v,lo,hi,def=lo)=>Number.isInteger(+v)&&+v>=lo&&+v<=hi?+v:def
-const baseClass=i=>({name:'Custom '+String(i+1).padStart(2,'0'),primary:[0,15,30,20,8,4,17,25,39,6][i],secondary:40+i*3,gear:[0,0],perks:[7,15,17],streaks:[0,3,24],camo:[0,0],parts:[0,0,0],skin:i})
+const baseClass=i=>({name:'Custom '+String(i+1).padStart(2,'0'),primary:[0,15,30,20,8,5,13,25,31,11][i],secondary:[40,42,60,49,74,64,71,61,70,40][i],gear:[0,0],perks:[3,25,20],streaks:[0,3,7],camo:[0,0],parts:[0,0,0],skin:i})
+function migrateSlot(raw,slot,fallback){
+ if(!Number.isInteger(raw)||raw<0||raw>79||slotFor(raw)!==slot)return fallback
+ if(catalog[raw])return raw
+ const group=Math.floor(raw/10)
+ return weaponIds.find(id=>Math.floor(id/10)===group)??40
+}
 function cleanClass(raw,i=0){
  const d=baseClass(i),a=raw||{},pair=(key,k,max)=>integer(a[key]?.[k],0,max)
  d.name=String(a.name||d.name).replace(/[^a-z0-9 ._-]/gi,'').slice(0,16)||d.name
- d.primary=integer(a.primary,0,39,d.primary)
- d.perks=tiers.map(([lo,hi],n)=>integer(a.perks?.[n],lo,hi-1,d.perks[n]))
- d.secondary=integer(a.secondary,d.perks[1]===13?0:40,79,d.secondary)
- if(d.secondary===d.primary)d.secondary=40
+ d.primary=migrateSlot(a.primary,0,d.primary)
+ d.secondary=migrateSlot(a.secondary,1,d.secondary)
+ d.perks=tiers.map((ids,n)=>ids.includes(a.perks?.[n])?a.perks[n]:d.perks[n])
  d.parts=[pair('parts',0,19),d.perks[0]===5?pair('parts',1,19):0,pair('parts',2,19)]
  if(d.parts[1]===d.parts[0])d.parts[1]=0
  d.gear=[0,1].map(j=>pair('gear',j,9))
  d.camo=[0,1].map(j=>pair('camo',j,30))
- d.streaks=Array.from(new Set([...(Array.isArray(a.streaks)?a.streaks.filter(x=>Number.isInteger(x)&&streaks[x]):[]),0,3,24])).slice(0,3).sort((x,y)=>x-y)
+ d.streaks=Array.from(new Set([...(Array.isArray(a.streaks)?a.streaks.filter(x=>Number.isInteger(x)&&streaks[x]):[]),...d.streaks])).slice(0,3).sort(orderRewards)
  d.skin=integer(a.skin,0,19,i)
  return d
 }
@@ -13789,7 +13835,7 @@ const readJSON=key=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{
 function cleanSave(x={}){
  const z={classes:Array.from({length:10},(_,i)=>cleanClass(x.classes?.[i],i)),active:integer(x.active,0,9),map:integer(x.map,0,19),mode:integer(x.mode,0,19),
    title:integer(x.title,0,14),banner:integer(x.banner,0,14,2),emblem:integer(x.emblem,0,29,4),prestige:integer(x.prestige,0,10),offset:integer(x.offset,0,1e9),
-   medals:{},pro:Array.from({length:25},(_,i)=>integer(x.pro?.[i],0,1e7)),minutes:[3,5,8,10].includes(x.minutes)?x.minutes:5,
+   medals:{},pro:Array.from({length:26},(_,i)=>integer(x.pro?.[i],0,1e7)),minutes:[3,5,8,10].includes(x.minutes)?x.minutes:5,
    totals:{},counts:{},days:{},bind:{},autoHop:x.autoHop!==false,announce:!!x.announce,subtitles:x.subtitles!==false}
  for(const k of ['totals','counts','days','medals'])for(const [n,v] of Object.entries(x[k]||{}))if(/^[a-z0-9.-]{1,40}$/i.test(n)&&Number.isFinite(v))z[k][n]=v
  for(const [k,v]of Object.entries(x.bind||{}))if(/^(Key[A-Z]|Digit[1-9]|Space|ShiftLeft|ControlLeft)$/.test(k)&&/^Key[A-Z]$/.test(v))z.bind[k]=v
@@ -13802,7 +13848,7 @@ const current=()=>book.classes[Math.min(book.active,slots()-1)]
 function save(){if(account){scheduleSync();return}try{localStorage.setItem(saveKey,JSON.stringify(book))}catch{Mu=false}scheduleSync()}
 const pick=(set,i)=>set[i%set.length]
 const escaped=t=>String(t).replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';')
-const has=(p,id)=>!!p?.load?.perks.includes(id)
+const has=(p,id)=>!!p?.load?.perks.includes(id)&&!modeIs(12,13,14,18,19)
 const pro=(p,id)=>has(p,id)&&p.mastered?.includes(id)
 const part=(p,id)=>p.slot?p.load?.parts[2]===id:p.load?.parts[0]===id||p.load?.parts[1]===id
 const scoreDays=()=>new Date().toISOString().slice(0,10)
@@ -13828,7 +13874,7 @@ function award(p,won){
  note('Matches');if(won)note('Wins')
  note('Eliminations',p.kills);note('Headshots',p.headshots);note('Hits',p.hits);note('Shots',p.shots)
  note('Distance',Math.round(p.travel||0));note('Assists',p.assists||0);note('Objectives',p.points||0)
- for(const id of p.load.perks)book.pro[id]+=p.kills+(p.points||0)
+ for(const id of p.load.perks)if(has(p,id))book.pro[id]+=p.kills+(p.points||0)
  note('map'+match.map);note('mode'+match.mode)
  for(const row of challenges())if(row.value>=row.goal&&!book.counts[row.id]){book.counts[row.id]=1;xp+=row.xp}
  for(const key in book.days)if(key.slice(0,10)<new Date(Date.now()-8*86400000).toISOString().slice(0,10))delete book.days[key]
@@ -13993,8 +14039,8 @@ function start(){
  const map=integer(Ie.map,0,19,book.map),mode=integer(Ie.rule,0,19,book.mode)
  changeMap(map);addProps()
  match={map,mode,round:1,attack:0,roundEnd:0,double:[false,false],drops:[],areas:[],fx:[],zones:[],flags:[],bomb:null,caseId:-1,
-  serial:0,scans:[0,0],black:[0,0],jam:[0,0],emp:[0,0],next:1,until:0,text:'',end:integer(Ie.minutes,1,10,5)*60,force:null,champ:null,
-  nuke:null,gate:0,rotation:0,nextRotate:30,gunOrder:[0,15,27,43,52,62,37,7,44,30]}
+  serial:0,calls:[],next:1,until:0,text:'',end:integer(Ie.minutes,1,10,5)*60,force:null,champ:null,
+  nuke:null,gate:0,rotation:0,nextRotate:30,gunOrder:[0,15,25,42,13,60,33,5,49,30]}
  if(modeIs(2)){match.end=90;Ie.target=3}
  if(modeIs(7))match.attack=0
  if(modeIs(6))Ie.target=3
@@ -14049,26 +14095,27 @@ function equip(p,cl){
  p.slots=[p.load.primary,p.load.secondary];p.slot=0
  if(modeIs(13))p.slots=[match.gunOrder[Math.min(9,p.kills)]]
  if(modeIs(14))p.slots=[40]
- p.kit=p.slots[0];p.gear=modeIs(13,14,18,19)?[0,0]:[1,1]
+ p.kit=p.slots[0];p.gear=modeIs(12,13,14,18,19)?[0,0]:[1,1]
  for(const id of p.slots)p.ammo[id]=modeIs(14)?1:capacity(p,id)
  if(own(p))for(const id of p.slots)sheet(id)
- p.maxHp=has(p,14)?120:100;p.reload=0;p.swap=0
+ p.maxHp=100;p.reload=0;p.swap=0
 }
 function spawn(p,initial){
  const home=yy(p.x,p.z,.325)?coords(p):spot(p.x,p.z)
  Object.assign(p,home)
  if(p.beacon&&!initial){Object.assign(p,p.beacon);p.beacon=null}
  const bot=baseClass(p.id%10)
- // Only a minority of opponents counter automated support or scans.
- bot.perks=[[2,0,1,3,5,7,4,0,2,3,1,0][p.id%12],15,17]
- bot.primary=[0,15,30,8,10,6,15,31,0,21,0,12][p.id]
+ bot.primary=[0,15,30,8,13,5,15,31,0,21,0,11][p.id]
+ bot.perks=[3,p.id%3?9:25,p.id%2?22:20]
+ bot.streaks=p.id%4<2?[0,5,7]:[0,2,12]
+ bot.gear=[p.id%2,p.id%3===0?2:1]
  const remote=p.human&&!own(p)
  p.name=p.human?(remote?partner||'Guest':account||'Player'):gy[p.id]
- p.classIndex=book.active
+ p.botCall=Vt+1.2;p.botThrow=Vt+5+p.id%5
  equip(p,p.human?(remote?remoteKit:current()):bot)
  p.mastered=own(p)?book.pro.map((v,i)=>v>=50?i:-1):[]
  p.points??=0;p.assists??=0;p.travel??=0;p.lastKill??=-10;p.tokens??=[]
- Object.assign(p,{hp:p.maxHp,earned:[],slide:0,slideAfter:0,blind:0,slow:0,tagged:0,hack:0,holding:0,action:"",use:false,down:0,changed:false,contributors:{},toolDelay:0,castAt:-1,castEnd:-1,castId:0,stood:false,meleeOnly:false,prop:false})
+ Object.assign(p,{hp:p.maxHp,earned:[],slide:0,slideAfter:0,blind:0,slow:0,tagged:0,hack:0,holding:0,action:"",use:false,down:0,fireLatch:false,pendingFire:0,nextKit:-1,utilityUntil:0,utilityText:"",resisted:0,contributors:{},toolDelay:0,castAt:-1,castEnd:-1,castId:0,meleeOnly:false,prop:false})
  if(modeIs(12,18))role(p)
  if(own(p))replay=null
 }
@@ -14106,7 +14153,7 @@ function roundWin(team){
 function resetRound(){
  const m=match
  m.round++;m.attack=1-m.attack;m.roundEnd=0;m.end=Vt+90;m.bomb=null;m.areas=[];m.drops=[];m.fx=[];m.nuke=null
- m.scans=[0,0];m.black=[0,0];m.jam=[0,0];m.emp=[0,0]
+ m.calls=[]
  for(const p of Ke){p.streak=0;p.tokens=[];p.beacon=null;cp(p,true)}
  clearProps();addProps();zn=2.4;er=90;historyFrames=[];qs=[]
 }
@@ -14244,7 +14291,7 @@ function limit(){
 function commands(p,i){
  const edge=(code,touch)=>{const v=Ba(code)||ls[touch];if(v)ls[touch]=false;return !!v}
  i.use=!!(kt('KeyE')||ls.use);i.pickup=edge('KeyE','pick');i.knife=edge('KeyV','knife')
- i.lethal=edge('KeyG','lethal');i.tactical=edge('KeyX','tactical');i.rotate=Ba('KeyB')
+ i.lethal=edge('KeyG','lethal');i.tactical=edge('KeyX','tactical')
  i.call0=edge('Digit3','call0');i.call1=edge('Digit4','call1');i.call2=edge('Digit5','call2')
  i.bonus=edge('KeyT','bonus');i.hop=book.autoHop
 }
@@ -14262,13 +14309,50 @@ function moving(p,input,dt,speed){
  }
  if(part(p,8)&&input.aim)speed*=1.13
  if(p.meleeOnly)speed*=1.22
+ else if(!p.prop&&!modeIs(19))speed*=catalog[p.kit].mobility*(has(p,25)?1.045:1)
  return p.down?1:Vt<p.slow?speed*.52:speed
 }
-const spreadScale=p=>(has(p,19)&&!p.zoom?.76:1)*(part(p,7)?.88:1)*(part(p,10)?.94:1)
+const spreadScale=p=>(part(p,7)?.88:1)*(part(p,10)?.94:1)
 const zoomFov=p=>catalog[p.kit].fov*(part(p,3)?.65:part(p,11)?.78:part(p,2)?.93:1)
+// A short input buffer keeps a click made while coming out of sprint.
+// The original automatic cycle still runs on the fixed simulation tick.
+function trigger(p,input){
+ const gun=catalog[p.kit],fresh=input.fire&&!p.fireLatch
+ p.fireLatch=!!input.fire
+ if(p.swap||p.reload||p.ammo[p.kit]<=0||p.meleeOnly||p.prop||modeIs(19)){
+  p.burst=0;p.pendingFire=0;return false
+ }
+ if(fresh)p.pendingFire=Vt+.12
+ if(p.cool>0||p.sprint>=.65)return false
+ const sustained=gun.cycle==='Auto'||!p.human
+ if(!p.burst&&!(sustained&&input.fire)&&!(p.pendingFire>Vt))return false
+ if(gun.pause&&!p.burst)p.burst=Math.min(3,p.ammo[p.kit])
+ if(p.burst)p.burst--
+ p.pendingFire=0
+ return true
+}
+const activeSupport=(p,id,hostile=false)=>match.areas.some(a=>a.robot&&a.id===id&&a.hp>0&&a.until>Vt&&enemy(p,Ke[a.by])===hostile)
+const blockedRadar=p=>p.hack>Vt||activeSupport(p,2,true)
+const aware=(p,q)=>has(p,20)&&q.move>.15&&Dt(p,q)<10
 function radar(p,q){
- if(match.emp[p.team]>Vt||match.jam[p.team]>Vt||p.hack>Vt||q.safe>0)return false
- return match.black[p.team]>Vt||(!has(q,11)&&(q.tagged>Vt||!has(q,2)&&match.scans[p.team]>Vt))||(!part(q,9)&&Vt-q.lastFire<=1.02)
+ if(blockedRadar(p)||q.safe>0)return false
+ return activeSupport(p,0)||q.tagged>Vt||aware(p,q)||(!part(q,9)&&Vt-q.lastFire<=1.02)
+}
+function decoyBlips(p,scale){
+ for(const a of match.areas)if(a.kind==='decoy'&&enemy(p,Ke[a.by])&&a.until>Vt&&(Vt-a.start)%1.12<.84){
+  _c((a.x-p.x)*scale,(a.z-p.z)*scale,4.31,'#ff463e')
+ }
+}
+function useInfo(p,text,time=1.65){
+ p.utilityUntil=Vt+time;p.utilityText=text
+}
+function radio(p,id,down=false){
+ match.calls.unshift({by:p.id,id,down,time:Vt})
+ match.calls.length=Math.min(4,match.calls.length)
+ if(book.announce&&window.speechSynthesis){
+  const side=own(p)?'Your':enemy(rt[0],p)?'Enemy':'Friendly'
+  speechSynthesis.speak(new SpeechSynthesisUtterance(side+' '+streaks[id][1]+(down?' destroyed':' called in')))
+ }
 }
 function drop(obj){
  match.drops.push({uid:++match.serial,born:Vt,turn:((match.serial*2.39)%ps),y:0,...obj,expire:Vt+23})
@@ -14276,8 +14360,11 @@ function drop(obj){
 }
 function equipDrop(p,d){
  if(d.crate){
-  if(d.team!==p.team&&!has(p,21))return
-  p.tokens.push(d.reward);tell(p,streaks[d.reward][1]+'   READY');d.expire=0
+  if(enemy(p,Ke[d.by])||!streaks[d.reward])return
+  p.tokens.push(d.reward)
+  const slot=p.load.streaks.indexOf(d.reward)
+  useInfo(p,streaks[d.reward][1]+' READY   ['+(slot<0?keyName('T'):slot+3)+']',3)
+  tell(p,'CARE PACKAGE CLAIMED');d.expire=0
  }else{
   if(!catalog[d.kit]||modeIs(12,13,14,18,19))return
   if(p.slots.includes(d.kit)){
@@ -14285,7 +14372,8 @@ function equipDrop(p,d){
    if(p.kit===d.kit)p.reload=0
    tell(p,catalog[d.kit].name+'   AMMO FULL');d.expire=0
   }else{
-   const old={kit:p.kit,ammo:p.ammo[p.kit]}
+   const slot=slotFor(d.kit),old={kit:p.slots[slot],ammo:p.ammo[p.slots[slot]]}
+   p.slot=slot;p.burst=p.pendingFire=0
    p.slots[p.slot]=p.kit=d.kit
    p.ammo[p.kit]=Le(d.ammo??capacity(p),0,capacity(p))
    p.reload=0;p.inspect=0;p.swap=.32
@@ -14304,7 +14392,7 @@ function nearest(p){
  let best,score=Infinity
  for(const d of match.drops){
   if(d.tag||d.expire<=Vt||Dt(p,d)>2.8)continue
-  if(d.crate?d.team!==p.team&&!has(p,21):!catalog[d.kit]||modeIs(12,13,14,18,19))continue
+  if(d.crate?enemy(p,Ke[d.by]):!catalog[d.kit]||modeIs(12,13,14,18,19))continue
   const angle=Math.abs(mi(Math.atan2(d.x-p.x,p.z-d.z)-p.yaw))
   const k=Dt(p,d)+angle*.46+(p.slots.includes(d.kit)?1:0)-(d.crate?.8:0)
   if(k<score&&clearPath(p,d)){best=d;score=k}
@@ -14314,16 +14402,13 @@ function nearest(p){
 const requirement=(p,id)=>Math.max(1,streaks[id][0]-(has(p,9)?1:0))
 function damage(p,q,amount,head=false,by='hit'){
  if(!q||!p||!enemy(p,q)||q.hp<=0||q.safe>0||match.roundEnd)return
- if(by==='area')amount*=(has(q,4)?.55:1)*(has(p,12)?1.15:1)
+ if((by==='area'||by==='launcher')&&has(q,22)){amount*=.65;q.resisted=Vt+1.25}
  q.hp=Math.max(0,q.hp-amount)
- q.hurt=.38;q.flinch=has(q,15)?.35:1;q.hurtAngle=Math.atan2(p.x-q.x,q.z-p.z);q.lastHit=Vt
+ q.hurt=.38;q.flinch=1;q.hurtAngle=Math.atan2(p.x-q.x,q.z-p.z);q.lastHit=Vt
  q.brain.alert=p;q.brain.seen=Vt;q.brain.look=0;q.contributors[p.id]=Vt
  p.hit=.166;p.hitType=head?2:1
  if(by==='hit')p.hits++
  if(q.hp>0)return
- if(has(q,24)&&!q.stood&&by==='hit'&&!head&&!modeIs(12,13,14,18)){
-  q.stood=true;q.hp=20;q.down=Vt+4;q.downBy=p.id;q.slot=1;q.kit=q.slots[1];q.reload=0;tell(q,'LAST STAND',4);return
- }
  const prev=q.streak
  q.respawn=_y;q.streak=0;q.deaths++;q.killer=p.name;q.flash=0
  if(!modeIs(12,13,14,18,19))drop({...coords(q),y:wy(q),kit:q.kit,ammo:q.ammo[q.kit]})
@@ -14333,11 +14418,11 @@ function damage(p,q,amount,head=false,by='hit'){
  if(p.hp>0&&by!=='support'){
   p.streak++;p.best=Math.max(p.streak,p.best)
   if(!modeIs(12,13,14,18,19))for(const id of p.load.streaks){
-   if(p.streak>=requirement(p,id)&&!p.earned.includes(id)){p.earned.push(id);p.tokens.push(id);if(own(p))announce(streaks[id][1]+' ready')}
+   if(p.streak>=requirement(p,id)&&!p.earned.includes(id)){p.earned.push(id);p.tokens.push(id);useInfo(p,streaks[id][1]+' READY    ['+(p.load.streaks.indexOf(id)+3)+']',2.6);if(own(p))xn('ready',p,.7)}
   }
  }
  if(own(p)){
-  note('gun'+p.kit)
+  if(by==='hit'||by==='launcher')note('gun'+p.kit)
   if(by==='knife')note('Knife')
  }
  for(const id of Object.keys(q.contributors))if(+id!==p.id&&Vt-q.contributors[id]<6){
@@ -14360,10 +14445,27 @@ function damage(p,q,amount,head=false,by='hit'){
 function visual(q,r=3){match.fx.push({...coords(q),y:q.y??.75,r,time:Vt});if(rt[0]&&Dt(rt[0],q)<12)xn('impact',rt[0],.85)}
 function burst(p,q,r,strength,by='area'){
  visual(q,r)
- for(const t of Ke)if(enemy(p,t)&&t.hp>0&&Dt(q,t)<r)damage(p,t,strength*(1-.52*Dt(q,t)/r),false,by)
+ for(const t of Ke)if(enemy(p,t)&&t.hp>0){
+  const dy=Le(q.y||0,t.y,Jn(t))-(q.y||0),dist=Math.hypot(Dt(q,t),dy)
+  if(dist<r)damage(p,t,strength*(1-.64*dist/r),false,by)
+ }
 }
 function impact(p,origin,dir,hit,target,head){
+ const gun=catalog[p.kit]
+ const unit=intercept(p,origin,dir,hit)
+ if(unit){
+  hit.copy(unit.point)
+  hurtSupport(p,unit.obj,gun.dmg*(gun.splash?1.8:1))
+  if(gun.splash)burst(p,hit,gun.splash,gun.dmg,'launcher')
+  return true
+ }
  const prop=breakables.find(b=>!b.broken&&Math.abs(hit.x-b.x)<=b.wall.w/2+.01&&Math.abs(hit.z-b.z)<=b.wall.d/2+.01&&hit.y<=b.wall.h+.01)
+ if(gun.splash){
+  if(prop)removeProp(prop)
+  if(target)p.hits++
+  burst(p,hit,gun.splash,gun.dmg*rangeScale(gun,origin.distanceTo(hit)),'launcher')
+  return
+ }
  if(!target&&prop){
   removeProp(prop);visual(hit,1.2)
   if(prop.glass){
@@ -14377,14 +14479,23 @@ function impact(p,origin,dir,hit,target,head){
   }else burst(p,prop,5,132)
   return
  }
- const gun=catalog[p.kit]
- if(gun.type===7){burst(p,hit,3.3,gun.dmg);if(target)p.hits++;return}
- if(target)damage(p,target,(modeIs(14)?175:gun.dmg)*(head?1.93:1)*(has(p,8)?1.09:1)*(gun.type===6?Le(1.35-Dt(p,target)/32,.48,1.35):1),head)
+ if(target)damage(p,target,(modeIs(14)?175:gun.dmg*rangeScale(gun,Dt(p,target)))*(head?1.93:1),head)
+}
+function rangeScale(gun,dist){
+ const factor=Math.max(0,dist-gun.range)/gun.range
+ return gun.type===6?Le(1.18-.92*factor,.26,1.18):Le(1-.47*factor,.53,1)
 }
 function aimAt(p,length=14){
  const eye=ki(p),dir=Xd(p.yaw,Math.min(p.pitch,.4))
  const pos=eye.addScaledVector(dir,Math.max(0,lp(eye,dir,length)-.3))
- return spot(Le(pos.x,-16.9,16.9),Le(pos.z,-23.9,23.9))
+ const q=spot(Le(pos.x,-16.9,16.9),Le(pos.z,-23.9,23.9))
+ if(qr(ki(p),Lt(q.x,.22,q.z))&&Dt(q,p)<=length+.1)return q
+ // A short throw near cover must stay on the near side of the wall.
+ for(let d=Math.min(length,Dt(p,pos));d>.4;d-=.35){
+  const x=p.x+Math.sin(p.yaw)*d,z=p.z-Math.cos(p.yaw)*d
+  if(yy(x,z,.12)&&qr(ki(p),Lt(x,.22,z)))return {x,z}
+ }
+ return coords(p)
 }
 function area(p,q,kind,duration,radius,strength=0,extra={}){
  match.areas.push({...coords(q),kind,by:p.id,start:Vt,until:Vt+duration,r:radius,power:strength,next:Vt,...extra})
@@ -14392,14 +14503,15 @@ function area(p,q,kind,duration,radius,strength=0,extra={}){
 function throwItem(p,slot){
  const id=p.load.gear[slot]+slot*10
  const detonate=match.areas.find(a=>a.kind==='remote'&&a.by===p.id)
- if(id===4&&detonate&&detonate.until>Vt){burst(p,detonate,4.2,125);detonate.until=0;tell(p,'REMOTE ACTIVATED');return}
+ if(id===4&&detonate&&detonate.until>Vt){burst(p,detonate,4.2,125);detonate.until=0;useInfo(p,'C4  /  DETONATED');return}
  if(modeIs(12,13,14,18,19)||p.meleeOnly){tell(p,'EQUIPMENT DISABLED IN THIS MODE');return}
- if(p.down||p.toolDelay>Vt){tell(p,'EQUIPMENT RECOVERING',.6);return}
+ if(p.toolDelay>Vt){tell(p,'EQUIPMENT RECOVERING',.6);return}
  if(!p.gear[slot]){tell(p,items[slot][id%10].toUpperCase()+'   EMPTY',.8);return}
- const quick=has(p,16),delay=quick?.126:.185
- p.gear[slot]--;p.toolDelay=Vt+(quick?.31:.46)
+ const delay=.185
+ p.gear[slot]--;p.toolDelay=Vt+.46
  p.castAt=Vt;p.castEnd=Vt+delay*2.48;p.castId=id
- p.inspect=0;p.swap=Math.max(p.swap,quick?.16:.24)
+ p.inspect=0;p.swap=Math.max(p.swap,.24)
+ useInfo(p,items[slot][id%10]+'  /  THROWN')
  if(own(p))note('Equipment')
  xn('swap',p,.65)
  const q=aimAt(p,[5,8,17,18].includes(id)?1.5:id===2?23:12)
@@ -14408,109 +14520,137 @@ function throwItem(p,slot){
 }
 function land(p,a){
  const id=a.power
+ const label=items[+(id>=10)][id%10]
+ useInfo(p,label+'  /  '+([4,5,8].includes(id)?'ARMED':[0,1,2,3,9,10,11,14].includes(id)?'IMPACT':'ACTIVE'))
  if(id===17){p.beacon=coords(a);tell(p,'NEXT SPAWN SET');return}
  if(id===4)tell(p,keyName('G')+'   DETONATE')
  if([0,1,2,3,9].includes(id)){
   burst(p,a,[4.6,3.7,1.35,3][id]||3.3,[125,144,170,97][id]||92)
   if(id===9)for(const s of [-1,1])area(p,{x:a.x+s*2,z:a.z},'delayed',.38,2.6,84)
  }else if(id===4)area(p,a,'remote',32,4,125)
- else if(id===5||id===8)area(p,a,'mine',24,id===5?1.9:2.5,id===5?125:102)
+ else if(id===5||id===8)area(p,a,'mine',24,id===5?1.9:2.5,id===5?125:102,{gear:id})
  else if(id===6||id===7)area(p,a,'heat',id===6?6:4,id===6?3.6:2.1,id===6?19:32)
  else if(id===12)area(p,a,'smoke',7,4)
  else if(id===13)area(p,a,'decoy',8,7)
  else if(id===15)area(p,a,'gas',6,3.8,11)
  else if(id===18)area(p,a,'supply',18,2.25)
- else if(id===19||id===16)area(p,a,'sensor',id===19?10:5,id===19?6:10)
+ else if(id===19||id===16)area(p,a,'sensor',id===19?10:5,id===19?6:10,0,{gear:id})
  else{
   visual(a,5)
   for(const t of living())if(enemy(p,t)&&Dt(t,a)<6.5){
-   const power=has(t,22)?.2:1
+   const power=has(t,22)?.5:1
+   if(has(t,22))t.resisted=Vt+1.25
+   useInfo(p,label+'  /  AFFECTED '+t.name)
    if(id===10)t.blind=Vt+power*1.6
    if(id===11)t.slow=Vt+power*3.5
    if(id===14)t.hack=Vt+power*7
   }
  }
 }
-function supplies(p,count){
- for(let n=0;n<count;n++){
-  const angle=p.yaw+[0,1.3,-1.3,2.9][n],pos=spot(p.x+Math.sin(angle)*2,p.z-Math.cos(angle)*2)
-  if(!clearPath(p,pos)||Dt(pos,p)>2.6)Object.assign(pos,coords(p),{y:wy(p)})
-  drop({...pos,crate:true,team:p.team,reward:pick([0,2,4,5,6,8,9,12,14,18],Math.floor(Math.random()*10))})
- }
+// A single entity owns the timer, model, health and radar or attack effect.
+// Removing the last UAV immediately stops its scan, including in free-for-all.
+const supportTypes={
+ 0:{seconds:30,hp:100,alt:10.5,speed:.22,radius:11},
+ 2:{seconds:24,hp:130,alt:11.5,speed:.19,radius:13},
+ 5:{seconds:24,hp:140,alt:0,period:.8,power:27,reach:13},
+ 7:{seconds:20,hp:210,alt:8.6,speed:.25,radius:10,period:1.2,power:26,reach:20},
+ 12:{seconds:26,hp:320,alt:9.5,speed:.17,radius:12,period:.95,power:31,reach:23}
 }
-// Streaks are game effects. Player-directed passes follow the reticle. AI patrols choose targets.
-const patrols={
- 1:[6,1,112,3,'scout'],5:[21,.8,29,12,'guard'],7:[12,2,32,20,'patrol'],9:[11,.7,42,2,'pack'],
- 12:[18,1.4,44,25,'patrol'],17:[12,1.5,100,4.5,'direct'],18:[12,.42,42,3,'direct'],
- 19:[15,.9,52,16,'patrol'],22:[12,1,32,19,'patrol']
+function fly(a){
+ const cfg=supportTypes[a.id],angle=a.phase+(Vt-a.start)*cfg.speed
+ a.x=cfg.radius*Math.cos(angle);a.z=cfg.radius*1.32*Math.sin(angle)
+ a.y=cfg.alt+.35*Math.sin(Vt+a.phase)
+ a.heading=Math.atan2(-Math.sin(angle),-1.32*Math.cos(angle))
+}
+function deploySupport(p,id){
+ const cfg=supportTypes[id],air=cfg.alt>0
+ const pos=air?coords(p):aimAt(p,2)
+ const a={...pos,y:0,kind:air?'air':'guard',by:p.id,id,robot:true,phase:p.id*1.22+(++match.serial)*2.4,
+  start:Vt,until:Vt+cfg.seconds,next:Vt+1.2,hp:cfg.hp,maxHp:cfg.hp,title:streaks[id][1],
+  r:cfg.reach||0,period:cfg.period,power:cfg.power||0}
+ if(air)fly(a)
+ match.areas.push(a)
+}
+// Use the same world-space position as the drawn model. The nearest wall
+// or player limits this ray, and allied support cannot absorb a shot.
+function intercept(p,origin,dir,hit){
+ let best=origin.distanceTo(hit),obj=null
+ for(const a of match.areas){
+  if(!a.robot||a.hp<=0||a.until<=Vt||!enemy(p,Ke[a.by]))continue
+  const ground=a.kind==='guard',rotor=a.id===7||a.id===12
+  const radius=ground?.46:rotor?1.86:1.45,half=ground?.64:rotor?1.02:.72
+  const v=Lt(a.x,a.y+(ground?.61:0),a.z).sub(origin)
+  const d=v.dot(dir)
+  if(d<=0||d>best+radius)continue
+  const near=v.addScaledVector(dir,-d)
+  if((near.x**2+near.z**2)/radius**2+near.y**2/half**2>1)continue
+  if(d>=best||!qr(origin,Lt(a.x,a.y+(ground?.61:0),a.z)))continue
+  best=d;obj=a
+ }
+ return obj?{obj,point:origin.clone().addScaledVector(dir,best)}:null
+}
+function hurtSupport(p,a,amount){
+ a.hp=Math.max(0,a.hp-Math.ceil(amount));a.hurt=Vt+.21
+ p.hit=.17;p.hitType=a.hp?1:3;p.hits++
+ if(!a.hp){
+  a.until=0;visual({...a,y:a.y||.8},3.5);radio(Ke[a.by],a.id,true)
+  p.utilityUntil=0; tell(p,a.title.toUpperCase()+' DESTROYED');xn('score',p,.8)
+ }else{xn('hit',p,.7);useInfo(p,a.title+'  /  '+a.hp+' HP',.8)}
 }
 function activate(p,id){
  if(!streaks[id]){tell(p,'NO BONUS CALL');return}
  if(modeIs(12,13,14,18,19)){tell(p,'STREAKS DISABLED IN THIS MODE');return}
- if(p.hack>Vt||match.emp[p.team]>Vt||match.nuke){tell(p,'SUPPORT OFFLINE');return}
+ if(p.hack>Vt||match.nuke){tell(p,'SUPPORT OFFLINE');return}
  const ix=p.tokens.indexOf(id)
  if(ix<0){tell(p,streaks[id][1].toUpperCase()+'    '+(p.earned.includes(id)?'USED':p.streak+' / '+requirement(p,id)),1);return}
- xn('ready',p,.84)
- p.tokens.splice(ix,1);if(own(p))note('Streaks')
- const side=p.team,other=1-side,q=aimAt(p,22)
- announce(p.name+'  /  '+streaks[id][1])
- if([0,2,10,13,14,16].includes(id)){
-  const q=Xd(p.yaw,0)
-  area(p,{x:p.x+q.x*16,z:p.z+q.z*16},'flyover',5,0,0,{heading:p.yaw})
+ xn('ready',p,.84);p.tokens.splice(ix,1)
+ if(own(p))note('Streaks')
+ radio(p,id)
+ useInfo(p,streaks[id][1]+'  /  CALLED IN')
+ if(id===3){
+  const pos=aimAt(p,2)
+  drop({...pos,by:p.id,crate:true,team:p.team,reward:Cd([0,2,5,7,12])})
+  useInfo(p,'CARE PACKAGE    ['+keyName('E')+'] CLAIM',3)
+ }else if(id===24)match.nuke={team:p.team,by:p.id,time:Vt+5}
+ else deploySupport(p,id)
+}
+function botAction(p,input){
+ if(modeIs(12,13,14,18,19)||match.nuke)return
+ if(p.tokens.length&&Vt>=p.botCall&&p.hack<=Vt){
+  const id=p.tokens.find(k=>!activeSupport(p,k))
+  if(id!=null)activate(p,id)
+  p.botCall=Vt+2.5
  }
- if(id===0)match.scans[side]=Vt+30
- if(id===2)match.jam[other]=Vt+30
- if(id===3||id===11||id===22)supplies(p,id===3?1:4)
- if(id===4||id===7)area(p,q,'delayed',.78,5.6,150,{support:true})
- if(id===6)area(p,q,'heat',9,5,27,{support:true})
- if(id===8||id===15)area(p,q,'guided',id===8?2.7:6.5,3.4,133,{count:id===8?2:5,next:Vt+.5,title:streaks[id][1]})
- if(id===10)match.black[side]=Vt+28
- if([13,14,16].includes(id)){
-  const count=id===14?5:9
-  for(let k=0;k<count;k++)area(p,{x:q.x+(id===16?(k%3-1)*2:0),z:q.z+(k-(count-1)/2)*(id===14?5:3.6)},'delayed',.7+k*(id===13?.09:.31),id===16?5.2:3.75,id===14?92:130,{support:true,stealth:id===13})
+ // Bots use their own stock, with a delay between throws.
+ if(input.fire&&p.brain.foe&&Vt>p.botThrow&&Dt(p,p.brain.foe)<12&&p.gear.some(Boolean)){
+  p.botThrow=Vt+10
+  throwItem(p,p.gear[p.id%2]?p.id%2:1-p.id%2)
  }
- if(patrols[id]){
-  const [time,period,power,r,kind]=patrols[id]
-  for(let j=0;j<(id===9?3:1);j++)area(p,id===5?aimAt(p,2):id===9||id===1?p:q,kind,time,r,power,{period,robot:true,j,title:streaks[id][1]})
- }
- if(id===20||id===23){
-  match.emp[other]=Vt+60;match.black[other]=match.scans[other]=match.jam[side]=0
-  match.areas=match.areas.filter(a=>Ke[a.by].team===side||!(a.robot||a.kind==='sensor'))
- }
- if(id===21){p.hp=p.maxHp=265;p.slots[0]=p.kit=25;p.slot=0;p.ammo[25]=capacity(p);p.reload=0}
- if(id===23){for(const t of living())if(enemy(p,t)){t.safe=0;damage(p,t,1000,false,'support')}match.double[side]=true}
- if(id===24)match.nuke={team:side,by:p.id,time:Vt+5}
 }
 function action(p,input){
  p.use=input.use
- if(p.down){input.crouch=true;input.jump=false;if(Vt>p.down){damage(Ke[p.downBy],p,999,false,'down');return}}
  if(p.prop||modeIs(19)){input.fire=false;return}
  if(p.meleeOnly){input.knife=input.fire||(!p.human&&Ke.some(q=>enemy(p,q)&&q.hp>0&&Dt(p,q)<1.8));input.fire=false}
  if(!p.human&&modeIs(14)&&p.ammo[p.kit]===0)input.knife=true
  if(input.knife&&p.cool<=0&&!p.down){
   p.cool=.49;p.swap=.18;p.kick=1
-  const target=Ke.filter(q=>q.hp>0&&enemy(p,q)&&Dt(p,q)<(has(p,18)?2.65:1.82)&&Math.abs(mi(Math.atan2(q.x-p.x,p.z-q.z)-p.yaw))<.98&&qr(ki(p),ki(q))).sort((a,b)=>Dt(p,a)-Dt(p,b))[0]
+  const target=Ke.filter(q=>q.hp>0&&enemy(p,q)&&Dt(p,q)<1.82&&Math.abs(mi(Math.atan2(q.x-p.x,p.z-q.z)-p.yaw))<.98&&qr(ki(p),ki(q))).sort((a,b)=>Dt(p,a)-Dt(p,b))[0]
   if(target)damage(p,target,139,false,'knife')
  }
- if(!p.human)return
+ if(!p.human)return botAction(p,input)
  if(input.pickup&&!p.action&&!modeIs(13,14,18,19)){const d=nearest(p);if(d)equipDrop(p,d);else tell(p,'NO PICKUP IN REACH',.65)}
  if(input.lethal)throwItem(p,0)
  if(input.tactical)throwItem(p,1)
- if(input.rotate&&!has(p,6))tell(p,'ONE MAN ARMY REQUIRED')
- if(input.rotate&&p.changed)tell(p,'CLASS CHANGE USED')
- if(input.rotate&&has(p,6)&&!p.changed&&!modeIs(13,14)){
-  const c=own(p)?book.classes[(p.classIndex+1)%slots()]:otherClass
-  if(c){equip(p,c);p.changed=true;p.hp=Math.min(p.hp,p.maxHp);tell(p,c.name)}
- }
  for(let k=0;k<3;k++)if(input['call'+k])activate(p,p.load.streaks[k])
  if(input.bonus)activate(p,p.tokens.find(id=>!p.load.streaks.includes(id)))
 }
 function processEffects(dt){
  const m=match
+ m.calls=m.calls.filter(c=>Vt-c.time<5)
  m.fx=m.fx.filter(f=>Vt-f.time<.48)
- for(const d of m.drops)for(const p of Ke)if(p.hp&&d.expire>Vt&&Dt(p,d)<1.35){
-  if(d.tag){if(p.team!==d.team)scores(p);tell(p,p.team===d.team?'DENIED':'CONFIRMED');d.expire=0}
-  else if(!d.crate&&has(p,1)&&!d.taken&&clearPath(p,d)){p.ammo[p.kit]=capacity(p);p.gear[0]=1;d.taken=true;tell(p,'RESUPPLIED')}
+ for(const d of m.drops)if(d.tag)for(const p of Ke)if(p.hp&&d.expire>Vt&&Dt(p,d)<1.35){
+  if(p.team!==d.team)scores(p)
+  tell(p,p.team===d.team?'DENIED':'CONFIRMED');d.expire=0
  }
  m.drops=m.drops.filter(d=>d.expire>Vt)
  for(const a of m.areas){
@@ -14521,29 +14661,27 @@ function processEffects(dt){
    continue
   }
   const kind=a.kind
-  if(kind==='throw'||kind==='delayed'||kind==='remote'||kind==='flyover')continue
-  if(kind==='pack'||kind==='scout'){
-   const q=living().filter(t=>enemy(p,t)&&!has(t,7)).sort((x,y)=>Dt(a,x)-Dt(a,y))[a.j%2]||goal(p)
-   if(q){const move=Math.min(1,dt*7/Math.max(.01,Dt(a,q)));a.x=qt(a.x,q.x,move);a.z=qt(a.z,q.z,move)}
+  if(kind==='throw'||kind==='delayed'||kind==='remote'||kind==='smoke')continue
+  if(kind==='air'){
+   fly(a)
+   if(!a.power)continue
   }
   if(Vt<a.next)continue
   a.next=Vt+(a.period||.36)
-  if(kind==='guided'||kind==='direct'){
-   if(!p.hp){a.until=0;continue}
-   Object.assign(a,aimAt(p,22));burst(p,a,a.r,a.power,'support')
-   if(kind==='guided'){a.next=Vt+1.21;if(--a.count===0)a.until=0}
+  if(kind==='supply'){
+   for(const t of living())if(!enemy(t,p)&&Dt(a,t)<a.r){
+    if(!t.gear[0]||!t.gear[1]||t.ammo[t.kit]<capacity(t))useInfo(t,'FIELD SUPPLY  /  REFILLED')
+    t.ammo[t.kit]=capacity(t);t.gear=[1,1]
+   }
    continue
   }
-  if(kind==='supply'){for(const t of living())if(!enemy(t,p)&&Dt(a,t)<a.r){t.ammo[t.kit]=capacity(t);t.gear=[1,1]}continue}
-  const targets=living().filter(t=>enemy(p,t)&&Dt(t,a)<a.r&&(!a.robot||!has(t,7))).sort((x,y)=>Dt(x,a)-Dt(y,a))
+  const targets=living().filter(t=>enemy(p,t)&&Dt(t,a)<a.r&&(!a.robot||!t.safe)).sort((x,y)=>Dt(x,a)-Dt(y,a))
   for(const t of targets){
    if(kind==='mine'){burst(p,a,3.5,a.power);a.until=0;break}
-   if(kind==='scout'){burst(p,a,3.8,a.power,'support');a.until=0;break}
    if(kind==='sensor')t.tagged=Vt+.85
    if(kind==='decoy'&&!t.human){t.brain.route=My(t,a);t.brain.plan=.55}
-   if(kind==='gas'&&!has(t,22))t.slow=Vt+.5
-   if(kind==='gas'&&has(t,22))continue
-   if(kind==='guard'&&!qr(Lt(a.x,1,a.z),ki(t)))continue
+   if(kind==='gas')t.slow=Vt+(has(t,22)?.25:.5)
+   if(a.robot&&(!qr(Lt(a.x,a.y||1,a.z),ki(t))||obscured(a,t)))continue
    if(a.power){
     damage(p,t,a.power,false,a.robot||a.support?'support':'area')
     if(a.robot){a.trace={...coords(t),time:Vt};visual(t,1.1);break}
@@ -14904,6 +15042,28 @@ function supportProp(kind){
   Dd(obj,0,.87,-.539,.089,.019,dark)
   F(obj,casework,0,1.066,-.067,.237,.135,.21,.017)
   Mn(obj,cu,0,1.075,-.178,.044,.032,.016)
+ }else if(kind==='helicopter'){
+  const glass=ze('_visor',0x5c777c)
+  Mn(obj,casework,0,0,0,.91,.87,1.97)
+  Mn(obj,glass,0,.1,-1.13,.84,.72,1.19)
+  Mn(obj,dark,0,-.42,-.95,.79,.45,1.36)
+  Mn(obj,casework,0,.72,.12,.62,.4,1.15)
+  Qs(obj,dark,[0,.75,0],[0,1.31,0],.085,12)
+  Qs(obj,casework,[0,.11,1],[0,.52,4.7],.24,12)
+  F(obj,dark,0,.9,4.62,.15,1.51,.59,.06,0,-.28)
+  F(obj,casework,0,.47,4.27,2,.12,.44,.035)
+  F(obj,tape,0,.46,4,.5,.47,.14,.02)
+  for(const k of [-1,1]){
+   F(obj,dark,k*.89,.03,.14,.08,.71,1.23,.03)
+   F(obj,glass,k*.932,.18,.13,.03,.28,.79,.01)
+   F(obj,casework,k*.94,-.16,.14,.044,.31,1.17,.018)
+   Mn(obj,casework,k*.78,-.39,.83,.31,.26,.96)
+   Mn(obj,dark,k*.47,.74,-.07,.28,.29,.92)
+   for(const j of [-1,1])Qs(obj,dark,[k*.65,-.46,j*.7],[k*.94,-1.02,j*.7],.055)
+   Qs(obj,dark,[k*.94,-1.02,1.52],[k*.94,-1.02,-1.47],.071)
+   Qs(obj,dark,[k*.94,-1.02,-1.47],[k*.94,-.88,-1.78],.071)
+   Mn(obj,k>0?cu:Qd,k*.98,.01,.59,.066,.056,.054)
+  }
  }else{
   Mn(obj,casework,0,0,0,.74,.71,2.41)
   Mn(obj,ze('_visor',0x42525a),0,.22,-1.31,.69,.55,1.04)
@@ -14917,6 +15077,13 @@ function supportProp(kind){
   F(obj,casework,0,.64,2.35,.123,1.24,.67,.038,0,-.33)
  }
  yu(obj)
+ if(kind==='helicopter'){
+  obj.rotor=xt(obj,0,1.31,0);obj.tail=xt(obj,.21,1,4.63)
+  for(let k=0;k<2;k++){
+   F(obj.rotor,dark,0,0,0,7.8,.044,.15,.015,k*$e/2)
+   F(obj.tail,dark,0,0,0,.064,1.44,.1,.012,0,k*$e/2)
+  }
+ }
  return obj
 }
 function supportItems(){
@@ -14925,7 +15092,7 @@ function supportItems(){
  function get(kind){
   if(!supportPool.has(kind))supportPool.set(kind,[])
   const pool=supportPool.get(kind),n=used.get(kind)||0
-  if(n>=8)return
+  if(n>=24)return
   const model=pool[n]||(pool[n]=supportProp(kind))
   used.set(kind,n+1);model.visible=true;return model
  }
@@ -14936,24 +15103,20 @@ function supportItems(){
   obj.rotation.y=d.turn
  }
  for(const a of match.areas){
+  if(!a.robot||a.hp<=0||a.until<=Vt)continue
   if(a.kind==='guard'){
    const obj=get('guard')
    if(!obj)continue
    obj.position.set(a.x,0,a.z)
    obj.rotation.y=a.trace?Math.atan2(a.x-a.trace.x,a.z-a.trace.z):Math.sin(Vt*1.6)*1.4
-  }else if(a.kind==='patrol'||a.kind==='direct'||a.kind==='flyover'){
-   const obj=get('flyover')
+  }else if(a.kind==='air'){
+   const heli=a.id===7||a.id===12
+   const obj=get(heli?'helicopter':'flyover')
    if(!obj)continue
-   const t=Vt-a.start
-   if(a.kind==='flyover'){
-    const d=qt(-35,35,Le(t/5))
-    obj.position.set(a.x+Math.cos(a.heading)*d,9,a.z+Math.sin(a.heading)*d)
-    obj.rotation.set(0,-a.heading-$e/2,-.18)
-   }else{
-    const r=t*.55
-    obj.position.set(a.x+Math.cos(r)*10,9+.32*Math.sin(t),a.z+Math.sin(r)*10)
-    obj.rotation.set(0,$e-r,.29)
-   }
+   obj.position.set(a.x,a.y,a.z)
+   obj.rotation.set(0,-a.heading,heli?.06:.16)
+   obj.scale.setScalar(a.id===12?1.13:heli?.93:.86)
+   if(heli){obj.rotor.rotation.y=Vt*37;obj.tail.rotation.x=Vt*45}
   }
  }
  for(const [kind,pool]of supportPool)for(let j=used.get(kind)||0;j<pool.length;j++)pool[j].visible=false
@@ -14965,36 +15128,62 @@ function keyCap(label,x,y,active=false){
  mt(x,y,22,21,active?'#172027':'#f1f2ec',3)
  vt(label,x+11,y+11,15,active?'white':'#0e1418','center')
 }
-const perkMarks=words('↻|+|◒|»|⬟|◇|⇄|◉|✦|−|»|◒|✧|Ⅱ|+|⬟|⇄|◌|†|◎|◈|⚙|⬡|»|✚')
+// The radio and health bars are drawn from the same entities the simulation uses.
+function callFeed(p,w){
+ const x=w/2
+ let row=0
+ for(const call of match.calls){
+  const who=Ke[call.by],bad=enemy(p,who),side=who===p?'YOU':bad?'ENEMY':'FRIENDLY'
+  const color=bad?'#ff9279':who===p?keyFill:'#83d6ff',y=110+row*29
+  const label=streaks[call.id][1].toUpperCase()+(call.down?' DOWN':'')
+  const text=side+(who===p?'':'  '+who.name)+'    /    '+label
+  fe.save();fe.font='bold 17px Cond'
+  const width=Math.ceil(fe.measureText(text).width)+40
+  fe.globalAlpha=Le((5-Vt+call.time)*2)
+  mt(x-width/2,y,width,26,panelInk,3);mt(x-width/2,y,4,26,color)
+  vt(text,x,y+14,17,color,'center')
+  fe.restore()
+  if(++row===2)break
+ }
+}
 function equipmentHUD(p,w,h){
- const m=match,disabled=m.emp[p.team]>Vt||p.hack>Vt
- const locked=modeIs(19,12,18,13,14),thin=w<825,base=thin?190:231
+ const m=match,disabled=p.hack>Vt
+ const locked=modeIs(19,12,18,13,14),thin=w<825,base=thin?196:244
  const bottom=h-(pi?73:92),left=w-24-base
  if(!locked){
-  let i=0
-  for(const id of p.load.perks){
-   const col=['#88daff','#ff9885','#f4da84'][i]
-   const y=(thin?143:176)+i*27
-   const active=id===0&&p.reload||id===1&&p.badge==='RESUPPLIED'&&p.badgeTime>0||id===3&&p.sprint>.4||id===10&&p.zoom>.4||id===15&&p.flinch>.01||id===16&&(p.swap||p.castEnd>Vt)||id===17&&p.move>.1||id===24&&p.down
-   const label=perks[id][0]+(pro(p,id)?'  ★':'')+(id===6?'  ['+keyName('B')+']':'')
-   mt(24,y,thin?148:167,24,active?col:panelInk,3)
-   mt(24,y,3,24,col)
-   vt(perkMarks[id],42,y+12,15,active?'#101b22':col,'center','bold FONTpx sans-serif')
-   vt(label,58,y+13,15,active?'#101b22':'#f4f6f6')
-   i++
+  const top=thin?192:205
+  for(const [i,id] of p.load.perks.entries()){
+   const col=['#88daff','#ff9885','#f4da84'][i],y=top+i*29
+   const boosted=id===3&&p.sprint>.1||id===25&&p.move>.1||id===22&&p.resisted>Vt||id===20&&!blockedRadar(p)&&Ke.some(q=>enemy(p,q)&&q.hp&&q.safe<=0&&aware(p,q))
+   const status=id===9?'−1':id===5?p.load.parts[1]?'×2':'1/2':boosted?'ON':''
+   mt(24,y,169,26,boosted?col:panelInk,3);mt(24,y,3,26,col)
+   vt(i+1,41,y+14,16,boosted?'#101b22':col,'center')
+   vt(perks[id][0]+(pro(p,id)?' ★':''),56,y+14,17,boosted?'#101b22':'#f4f6f6')
+   vt(status,184,y+14,14,boosted?'#101b22':col,'right')
   }
   const alerts=[]
-  for(const [until,label]of [[m.scans[p.team],'UAV'],[m.black[p.team],'BLACKBIRD'],[m.jam[p.team],'RADAR JAMMED'],[m.emp[p.team],'EMP'],[p.hack,'DISRUPTED'],[p.slow,'SLOWED']]){
-   if(until>Vt)alerts.push(label+'  '+Math.ceil(until-Vt)+'s')
+  if(disabled)alerts.push(['DISRUPTED',p.hack,true])
+  if(p.slow>Vt)alerts.push(['SLOWED',p.slow,true])
+  for(const a of m.areas){
+   if(!a.robot||!a.hp||a.until<=Vt)continue
+   const hostile=enemy(p,Ke[a.by])
+   if(!alerts.some(r=>r[0]===a.title&&r[2]===hostile))alerts.push([a.title,a.until,hostile,a])
   }
-  for(const a of m.areas)if(a.by===p.id&&(a.robot||a.kind==='guided')&&!a.j)alerts.push((a.title||a.kind).toUpperCase()+'  '+Math.ceil(a.until-Vt)+'s')
-  if(alerts.length){
-   const y=(thin?143:176)+86
-   for(let n=0;n<Math.min(3,alerts.length);n++){
-    mt(24,y+n*24,168,22,'#122531e8',2);vt(alerts[n],35,y+n*24+11,14,'#9be6ff')
-   }
+  alerts.sort((a,b)=>Number(b[2])-Number(a[2])||b[1]-a[1])
+  const bonus=p.tokens.find(id=>!p.load.streaks.includes(id))
+  const start=bottom-117
+  const available=Math.floor((start-(bonus!=null?38:0)-(top+96))/26)
+  for(let k=0;k<Math.min(4,available,alerts.length);k++){
+   const [label,until,bad,a]=alerts[k],y=top+95+k*26
+   const col=bad?'#ff997b':'#8ddaef'
+   const angle=a?mi(Math.atan2(a.x-p.x,p.z-a.z)-p.yaw):0
+   const dir=!a?'!':angle<-.32?'◀':angle>.32?'▶':a.kind==='air'?'▲':'◆'
+   mt(24,y,thin?185:209,24,panelInk,3)
+   vt(dir,40,y+13,12,col,'center','bold FONTpx sans-serif')
+   vt(label,54,y+13,16,col)
+   vt(Math.ceil(until-Vt)+'s',thin?201:225,y+13,15,col,'right')
   }
-  if(!disabled&&(m.scans[p.team]>Vt||m.black[p.team]>Vt)){
+  if(!blockedRadar(p)&&activeSupport(p,0)){
    const r=w<740?53:69
    fe.save();fe.translate(23+r,23+r);fe.rotate((Vt%2)*$e)
    fe.beginPath();fe.moveTo(0,0);fe.arc(0,0,r,-1.24,0);fe.fillStyle='#7ee4fa30';fe.fill()
@@ -15002,24 +15191,28 @@ function equipmentHUD(p,w,h){
   }
   for(let j=0;j<3;j++){
    const id=p.load.streaks[j],amount=p.tokens.filter(t=>t===id).length,need=requirement(p,id)
-   const on=!!amount&&!disabled,spent=!on&&p.earned?.includes(id),y=bottom-102+j*34
+   const on=!!amount&&!disabled,spent=!on&&p.earned?.includes(id),y=start+j*39
    const ink=on?'#10181c':'#fbf9f2',fill=on?keyFill:panelInk
-   mt(24,y,base,30,fill,3);keyCap(String(j+3),30,y+4,on)
-   vt(streaks[id][1].toUpperCase(),60,y+16,thin?13:15,ink)
-   vt(disabled?'EMP':on?amount>1?'×'+amount:'READY':spent?'USED':p.streak+'/'+need,base+15,y+16,14,on?'#151f22':keyFill,'right')
-   mt(24,y+29,base*Le(p.streak/need),2,on?'white':keyFill)
+   mt(24,y,base,34,fill,3);keyCap(String(j+3),30,y+6,on)
+   vt(streaks[id][1].toUpperCase(),60,y+18,thin?13:16,ink)
+   vt(disabled?'EMP':on?amount>1?'×'+amount:'READY':spent?'USED':p.streak+'/'+need,base+15,y+18,thin?14:16,on?'#151f22':keyFill,'right')
+   mt(24,y+32,base*Le(p.streak/need),2,on?'white':keyFill)
   }
-  const bonus=p.tokens.find(id=>!p.load.streaks.includes(id))
-  if(bonus!=null){mt(24,bottom-139,base,30,keyFill,3);keyCap(keyName('T'),30,bottom-135,true);vt(streaks[bonus][1],60,bottom-123,15,'#13191c')}
+  if(bonus!=null){mt(24,start-37,base,32,keyFill,3);keyCap(keyName('T'),30,start-32,true);vt(streaks[bonus][1],60,start-20,16,'#13191c')}
+  if(p.utilityUntil>Vt){
+   mt(left,bottom-178,base,30,panelInk,3)
+   vt(p.utilityText,left+base/2,bottom-162,thin?13:15,keyFill,'center')
+  }
   for(let j=0;j<2;j++){
-   const enabled=p.gear[j]>0,remote=!j&&m.areas.some(a=>a.by===p.id&&a.kind==='remote')
-   const y=bottom-128+31*j
-   mt(left,y,base,28,panelInk,3);keyCap(keyName(j?'X':'G'),left+5,y+3)
-   vt(remote?'Detonate':items[j][p.load.gear[j]],left+35,y+15,16,enabled||remote?'white':'#b5b8bc')
-   vt(remote?'ARMED':enabled?'× '+p.gear[j]:'EMPTY',w-33,y+15,14,enabled||remote?keyFill:'#c8c8c8','right')
+   const enabled=p.gear[j]>0,remote=!j&&m.areas.some(a=>a.by===p.id&&a.kind==='remote'&&a.until>Vt)
+   const y=bottom-144+40*j
+   mt(left,y,base,36,panelInk,3);keyCap(keyName(j?'X':'G'),left+6,y+7)
+   gearArt(p.load.gear[j]+10*j,left+46,y+19,.42,-.2)
+   vt(remote?'Detonate':items[j][p.load.gear[j]],left+65,y+19,thin?14:17,enabled||remote?'white':'#b5b8bc')
+   vt(remote?'ARMED':enabled?'× '+p.gear[j]:'EMPTY',w-33,y+19,thin?12:15,enabled||remote?keyFill:'#c8c8c8','right')
   }
  }else if(!modeIs(19)){
-  mt(24,bottom-32,base,28,panelInk,3);vt('STREAKS OFF   /   '+modes[m.mode].toUpperCase(),32,bottom-17,13,keyFill)
+  mt(24,bottom-32,base,28,panelInk,3);vt('FIXED KIT   /   '+modes[m.mode].toUpperCase(),32,bottom-17,13,keyFill)
  }
  if(p.slots.length===2&&!p.meleeOnly&&!p.prop){
   for(const j of [0,1]){
@@ -15107,18 +15300,27 @@ function flightArt(a,w,h){
  if(sy>h+32||sy< -32||x< -32||x>w+32)return
  const size=Le(.11+1.25/(1+Dt(rt[0],a)*travel*1.5),.17,1.26)
  gearArt(a.power,x,sy,size,t*9.4)
- if(t>.26){fe.beginPath();fe.arc(x,sy,9,0,ps*(1-t));fe.strokeStyle=ownCast?'#f4d89a':'#f79773';fe.lineWidth=1.7;fe.stroke()}
+ if(t>.15){
+  const col=ownCast?keyFill:enemy(rt[0],Ke[a.by])?'#ff8a6b':'#93defb'
+  fe.beginPath();fe.arc(x,sy,14,-$e/2,ps*(1-t)-$e/2);fe.strokeStyle=col;fe.lineWidth=2.5;fe.stroke()
+  if(ownCast||Dt(rt[0],a)<6){
+   const name=items[+(a.power>=10)][a.power%10]
+   mt(x-64,sy-45,128,23,panelInk,3);vt(name,x,sy-33,15,col,'center')
+  }
+ }
 }
 function actionArt(p,w,h){
  castArt(p,w,h)
  for(const a of match.areas){
+  if(a.robot&&(!a.hp||a.until<=Vt))continue
+  if(a.kind==='air'||a.kind==='guard')supportArt(p,a,w,h)
   if(a.trace&&Vt-a.trace.time<.17){
-   const u=Lt(a.x,a.kind==='patrol'?8:1.2,a.z).project(Et),v=Lt(a.trace.x,.94,a.trace.z).project(Et)
+   const u=Lt(a.x,a.y||1.2,a.z).project(Et),v=Lt(a.trace.x,.94,a.trace.z).project(Et)
    if(v.z>0&&v.z<1&&u.z>0&&u.z<1)oc(w*(1+u.x)/2,h*(1-u.y)/2,w*(1+v.x)/2,h*(1-v.y)/2,'#ffe79b',2)
   }
   if(!['gas','heat','mine','sensor','supply','guard','remote','decoy','smoke'].includes(a.kind))continue
   const dist=Dt(p,a)
-  if(dist>30||enemy(p,Ke[a.by])&&!has(p,20)&&!clearPath(p,a))continue
+  if(dist>30||enemy(p,Ke[a.by])&&!(has(p,20)&&dist<12)&&!clearPath(p,a))continue
   const v=Lt(a.x,.28,a.z).project(Et)
   if(v.z<=0||v.z>=1)continue
   const x=w*(1+v.x)/2,y=h*(1-v.y)/2,sz=Le(h/(dist+1),11,185)
@@ -15131,8 +15333,8 @@ function actionArt(p,w,h){
     fe.globalAlpha=Math.sin(phase*$e);mt(xx-r,yy-r,r*2,r*2,g);fe.globalAlpha=1
    }
   }else if(a.kind==='guard'){
-   if(Cn)drawSupply(a,w,h,true)
-  }else gearArt(a.kind==='mine'?8:a.kind==='sensor'?19:4,x,y,Le(sz*.004,.16,.9),.22)
+   if(Cn&&clearPath(p,a))drawSupply(a,w,h,true)
+  }else gearArt(a.gear??({supply:18,decoy:13,remote:4}[a.kind]??4),x,y,Le(sz*.004,.16,.9),.22)
  }
 }
 
@@ -15152,6 +15354,48 @@ function drawSupply(d,w,h,guard=false){
   mt(-3,-29,6,21,'#eee3c7');mt(-10,-22,20,6,'#eee3c7')
  }
  fe.restore()
+}
+// Compatibility renderer projects the same target that WebGL renders in 3D.
+function airSilhouette(a,x,y,size,ink){
+ const rotor=a.id===7||a.id===12
+ fe.save();fe.translate(x,y);fe.scale(size/100,size/100)
+ if(Math.cos(a.heading-rt[0].yaw)<0)fe.scale(-1,1)
+ const path=(shape,color)=>{fe.fillStyle=color;fe.fill(new Path2D(shape))}
+ if(rotor){
+  path('M-35 -9 L-25 -19 L5 -17 L18 -9 L64 1 L84 -31 L95 -30 L88 4 L99 10 L53 10 L18 8 L2 23 L-44 23 Q-74 22 -61 5 L-49 -6Z','#1a2426')
+  path('M-59 5 L-47 -5 L-23 -6 L-28 6Z','#85a1ac')
+  path('M-18 -4 L4 -4 L2 14 L-19 14Z M12 -4 L29 1 L20 10 L11 10Z','#455450')
+  oc(-35,20,-26,31,'#18262e',4);oc(1,15,10,31,'#18262e',4);oc(-48,31,14,31,'#18262e',4)
+  oc(-11,-15,-11,-27,'#20282a',5)
+  const spin=Math.cos(Vt*41)
+  oc(-11-90*spin,-31,-11+90*spin,-23,'#151d20',3)
+  oc(-11-90*Math.sin(Vt*41),-24,-11+90*Math.sin(Vt*41),-31,'#303734c9',3)
+  _c(86,-20,6,ink)
+ }else{
+  path('M-101 -6 L-12 -16 L-6 -47 L8 -47 L19 -13 L94 -6 L106 5 L22 9 L11 23 L-11 23 L-28 10 L-106 5Z','#1e2c33')
+  path('M-12 -14 L0 -33 L13 -14 L10 14 L0 21 L-10 12Z','#536462')
+  path('M-9 0 Q0 -12 9 0 L6 11 L-6 11Z','#91aaba')
+  for(const side of [-1,1])_c(side*97,1,3.8,ink)
+ }
+ fe.restore()
+}
+function supportArt(p,a,w,h){
+ const hostile=enemy(p,Ke[a.by]),col=hostile?'#ff896b':'#84dfff'
+ const air=a.kind==='air',pos=Lt(a.x,air?a.y:.82,a.z)
+ if(!qr(ki(p),pos))return
+ const d=pos.distanceTo(ki(p)),v=pos.project(Et)
+ if(v.z<=0||v.z>=1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.2)return
+ const x=w*(1+v.x)/2,y=h*(1-v.y)/2
+ const size=Le(h/(2*d*Math.tan(Et.fov*$e/360))*(a.id===12?3.4:2.8),16,218)
+ if(air&&Cn)airSilhouette(a,x,y,size,col)
+ const label=hostile?'ENEMY ':'ALLY '
+ const cy=y-size*(air?.52:.45)-22,bar=a.id===7?193:152
+ mt(x-bar/2,cy-12,bar,25,panelInk,3)
+ vt(label+a.title.toUpperCase(),x,cy+1,15,a.hurt>Vt?'white':col,'center')
+ mt(x-bar/2,cy+12,bar,4,'#293233');mt(x-bar/2,cy+12,bar*a.hp/a.maxHp,4,a.hurt>Vt?'white':col)
+ if(hostile&&air&&Math.abs(v.x)<.25&&Math.abs(v.y)<.32){
+  mt(x-63,y+size*.45+9,126,20,panelInk,2);vt('SHOOT DOWN',x,y+size*.45+20,13,col,'center')
+ }
 }
 
 // A replay contains poses only. Temporarily present the recorded world without advancing its simulation.
@@ -15258,7 +15502,7 @@ function overlay(p,w,h){
  }
  for(const a of m.areas){
   const ally=!enemy(p,Ke[a.by]),dist=Dt(p,a),color=ally?'#a8e6fa':'#ff977a'
-  if(a.kind==='flyover')continue
+  if(a.robot||a.until<=Vt)continue
   if(a.kind==='throw'){
    flightArt(a,w,h)
   }else if(a.kind==='smoke'){
@@ -15268,7 +15512,10 @@ function overlay(p,w,h){
     const x=(1+v.x)*c,y=(1-v.y)*b,r=h*a.r/dist,gr=fe.createRadialGradient(x,y,0,x,y,r)
     gr.addColorStop(0,'#afb2afff');gr.addColorStop(.55,'#a8adadf8');gr.addColorStop(1,'#969b9c00');mt(x-r,y-r,2*r,2*r,gr)
    }
-  }else if((ally||has(p,20)||dist<7||a.robot)&&!a.stealth)dot(a,(a.title||a.kind).toUpperCase(),color,a.kind==='guard'?1.32:.62)
+  }else if(ally||has(p,20)&&dist<12||dist<7&&clearPath(p,a)){
+   const name=a.gear!=null?items[+(a.gear>=10)][a.gear%10]:({heat:'Fire',remote:'C4',supply:'Field Supply',delayed:'Cluster'}[a.kind]||a.kind)
+   dot(a,name.toUpperCase()+(ally?'  '+Math.ceil(a.until-Vt)+'s':''),color,.68)
+  }
  }
  for(const [i,site] of m.zones.entries()){
   if(site.dead||modeIs(19)&&i!==m.gate)continue
@@ -15283,13 +15530,15 @@ function overlay(p,w,h){
    if(clearPath(p,d)){if(d.crate&&Cn)drawSupply(d,w,h);dot(d,d.tag?'TAG':'SUPPLY',fi[d.team],d.tag?.67:.94)}
   }else if(Dt(d,p)<12&&clearPath(p,d))drawDrop(p,d,w,h)
  }
+ if(p.beacon)dot(p.beacon,'NEXT SPAWN','#a9e9ab',.92)
  const status=m.nuke?'TACTICAL NUKE   '+Math.ceil(m.nuke.time-Vt):m.until>Vt&&book.subtitles?m.text:modeIs(2)?'ROUND '+m.round+'    /    '+(m.attack===p.team?'ATTACK':'DEFEND'):modeIs(12)?p.meleeOnly?'INFECTED  /  KNIFE':'SURVIVE':modeIs(18)?p.prop?'PROP  /  HIDE':'HUNT THE CRATES':modeIs(19)?'GATE '+Math.min(10,m.gate+1)+' / 10':modeIs(14)?Math.max(0,3-p.deaths)+' LIVES':individual()?'YOU       /       RIVAL':''
  if(status){mt(c-153,82,306,24,'#10171de6',3);vt(status,c,94,14,'#ffdd93','center',An)}
+ callFeed(p,w)
  if(p.hp<=0)return
  const d=nearest(p)
  if(Cn&&d&&!d.crate&&!sheets.has(d.kit))sheet(d.kit)
  if(p.action||d){
-  const key=keyName('E'),text=p.action?'HOLD '+key+'   /   '+p.action:key+'   /   '+(d.crate?'CLAIM DROP':p.slots.includes(d.kit)?'REFILL '+catalog[d.kit].name:catalog[p.kit].name+'   →   '+catalog[d.kit].name)
+  const key=keyName('E'),text=p.action?'HOLD '+key+'   /   '+p.action:key+'   /   '+(d.crate?'CLAIM DROP':p.slots.includes(d.kit)?'REFILL '+catalog[d.kit].name:(slotFor(d.kit)?'SECONDARY':'PRIMARY')+'   →   '+catalog[d.kit].name)
   mt(c-148,b+114,296,33,'#0b1116ea',3);vt(text,c,b+131,16,'#ffe4a1','center',An)
   if(p.action)mt(c-148,b+147,296*Le(p.holding),3,'#ffbe46')
  }
@@ -15371,13 +15620,14 @@ const shortcut=(key,label)=>'<button data-view="'+key+'">'+label+'</button>'
 function weaponField(c,k){
  const key=k?'secondary':'primary',id=c[key]
  let options=''
- for(let t=k&&c.perks[1]!==13?4:0;t<(k?8:4);t++){
+ for(const t of (k?[4,6,7]:[0,1,2,3])){
   options+='<optgroup label="'+groups[t]+'">'
-  for(let i=t*10;i<t*10+10;i++)if(!k||c.primary!==i)options+='<option value="'+i+'"'+(id===i?' selected':'')+'>'+names[i]+'</option>'
+  for(const i of weaponIds)if(catalog[i].type===t)options+='<option value="'+i+'"'+(id===i?' selected':'')+'>'+names[i]+'</option>'
   options+='</optgroup>'
  }
  const gun=catalog[id],extra=c.parts[k*2]===5||!k&&c.parts[1]===5
- const stats=[['Magazine',gun.mag+(extra?Math.ceil(gun.mag*.3):0)],['Damage',gun.dmg],['Rate',(1/gun.rate).toFixed(1)+'/s'],['Reload',(gun.refill/(c.perks[0]===0||c.parts[k*2]===6||!k&&c.parts[1]===6?1.5:1)).toFixed(2)+'s']]
+ const stats=ratings(gun,c,k)
+ const detail=gun.cycle+'  ·  '+(gun.mag+(extra?Math.ceil(gun.mag*.3):0))+' rounds  ·  '+(gun.refill/(c.parts[k*2]===6||!k&&c.parts[1]===6?1.5:1)).toFixed(2)+'s reload'
  const finish=c.camo[k]
  return `<article class="weapon">
   <div class="wpheading"><span><b>${k+1}</b> ${k?'Secondary':'Primary'}</span><small>${groups[gun.type]}</small></div>
@@ -15386,7 +15636,8 @@ function weaponField(c,k){
    <div class="kit-profile"><img src="${J('kit-profiles').src}" alt="" style="left:-${(id%8)*100}%;top:-${Math.floor(id/8)*100}%"></div>
    <canvas width="896" height="504" data-sheet="${id}" data-finish="${finish}" aria-hidden="true"></canvas>
   </div>
-  <div class="specs">${stats.map(([label,stat])=>'<span>'+label+'<b>'+stat+'</b></span>').join('')}</div>
+  <div class="handling">${detail}</div>
+  <div class="specs" aria-label="Arcade ratings out of 100">${stats.map((stat,j)=>'<span>'+statLabels[j]+'<b>'+stat+'</b><i style="width:'+stat+'%"></i></span>').join('')}</div>
   <div class="fields">${select('Attachment','parts.'+(k*2),attachments,c.parts[k*2])}${select('Camo','camo.'+k,camos,finish)}</div>
   ${!k&&c.perks[0]===5?select('Bling slot','parts.1',attachments,c.parts[1]):''}
  </article>`
@@ -15402,21 +15653,21 @@ function classEditor(c){
    <div class="fields">${select('Lethal   /   '+keyName('G'),'gear.0',items[0],c.gear[0])}${select('Tactical   /   '+keyName('X'),'gear.1',items[1],c.gear[1])}</div>
    <div class="knife"><span>Melee</span><strong>${keyName('V')} &nbsp; Knife</strong></div>
    <button class="kitlist" data-view="perks"><b>Perks <span>›</span></b>${c.perks.map((id,j)=>'<span><i class="tone'+j+'">'+(j+1)+'</i>'+perks[id][0]+(book.pro[id]>=50?' ★':'')+'</span>').join('')}</button>
-   <button class="kitlist" data-view="streaks"><b>Killstreaks <span>›</span></b>${c.streaks.map((id,j)=>'<span><i>'+(j+3)+'</i>'+streaks[id][1]+'<small>'+requirement({load:c},id)+' kills</small></span>').join('')}</button>
+   <button class="kitlist" data-view="streaks"><b>Killstreaks <span>›</span></b>${c.streaks.map((id,j)=>'<span><i>'+(j+3)+'</i>'+streaks[id][1]+'<small>'+(streaks[id][0]-(c.perks.includes(9)?1:0))+' kills</small></span>').join('')}</button>
   </aside>
  </div>
- <p class="lockernote">${Je==='pause'?'Changes apply on respawn. ':'Changes save automatically. '}Overkill unlocks a second primary. Bling unlocks a second attachment.</p>`
+ <p class="lockernote">${Je==='pause'?'Changes apply on respawn. ':'Changes save automatically. '}Ratings are out of 100. Bling adds a second primary attachment.</p>`
 }
 function choices(c,streak){
- let html=streak?'<p>Pick three. Click a selected streak to replace it, then choose its replacement. Death resets your run. Earned calls stay available.</p>':'<p>Choose one perk in each tier. Earn 50 eliminations or objective points with a perk for Pro status.</p>'
+ let html=streak?'<p>Pick three of seven. Select a slot, then a reward. Press 3, 4 or 5 when ready. Unused calls survive respawn.</p>':'<p>Choose one perk in each tier. Equipped perks are automatic. Earn a star at 50 eliminations or objective points.</p>'
  const list=streak?streaks:perks
  let selected=c.streaks
  if(streak)html+='<div class="classbar">'+selected.map((v,k)=>'<button data-replace="'+k+'" class="'+(k===viewClass?'active':'')+'">'+(k+3)+'   /   '+streaks[v][1]+'</button>').join('')+'</div>'
- for(const [j,[lo,hi]] of (streak?[[0,25]]:tiers).entries()){
-  html+=(streak?'':'<h3>'+['01   /   Fieldcraft','02   /   Combat','03   /   Awareness'][j]+'</h3>')+'<div class="pagegrid">'
-  for(let i=lo;i<hi;i++){
+ for(const [j,ids] of (streak?[rewardIds]:tiers).entries()){
+  html+=(streak?'':'<h3>'+['01   /   Fieldcraft','02   /   Support','03   /   Survival'][j]+'</h3>')+'<div class="pagegrid">'
+  for(const i of ids){
    const active=(streak?selected:c.perks).includes(i)
-   html+='<button class="'+(active?'active':'')+'" data-'+(streak?'reward':'perk')+'="'+i+'"><b>'+(streak?(list[i][0]-(c.perks[1]===9?1:0))+'  /  '+list[i][1]:list[i][0]+(book.pro[i]>=50?'   ★ PRO':''))+'</b><small>'+(streak?list[i][2]:list[i][1]+'  ·  '+Math.min(50,book.pro[i])+'/50')+'</small></button>'
+   html+='<button class="'+(active?'active':'')+'" data-'+(streak?'reward':'perk')+'="'+i+'"><b>'+(streak?(list[i][0]-(c.perks[1]===9?1:0))+'  /  '+list[i][1]:list[i][0]+(book.pro[i]>=50?'   ★':''))+'</b><small>'+(streak?list[i][2]:list[i][1]+'  ·  '+Math.min(50,book.pro[i])+'/50')+'</small></button>'
   }
   html+='</div>'
  }
@@ -15435,7 +15686,7 @@ function summary(){
   top.lastElementChild.textContent=modeIs(19)?Math.floor(Vt)+'s':'Best run '+p.best
  }
 }
-const keyList={KeyW:'Forward',KeyS:'Back',KeyA:'Left',KeyD:'Right',KeyR:'Reload',KeyF:'Inspect',KeyQ:'Switch',KeyC:'Crouch / slide',KeyE:'Interact',KeyV:'Knife',KeyG:'Lethal',KeyX:'Tactical',KeyB:'Change class',KeyT:'Bonus call'}
+const keyList={KeyW:'Forward',KeyS:'Back',KeyA:'Left',KeyD:'Right',KeyR:'Reload',KeyF:'Inspect',KeyQ:'Switch',KeyC:'Crouch / slide',KeyE:'Interact',KeyV:'Knife',KeyG:'Lethal',KeyX:'Tactical',KeyT:'Bonus call'}
 const binding=code=>Object.keys(keyList).find(k=>(book.bind[k]||k)===code)||code
 function panel(name,stay=false){
  const c=current(),target=J('pages'),scroll=stay?J('desk').scrollTop:0
@@ -15454,7 +15705,7 @@ function panel(name,stay=false){
    html+='<h3>'+title+'</h3><div class="grid3">'+group.map(q=>'<div class="stat">'+q.name+'<div class="bar"><div style="width:'+Math.min(100,100*q.value/q.goal)+'%"></div></div><small>'+Math.min(q.goal,q.value)+' / '+q.goal+'   ·   '+(book.counts[q.id]?'Complete':'+'+q.xp+' XP')+'</small></div>').join('')+'</div>'
   }
  }
- if(name==='stats')for(const [key,list] of [['Medals',Object.entries(book.medals)],['Modes',modes.map((v,i)=>[v,book.totals['mode'+i]])],['Maps',maps.map((v,i)=>[v,book.totals['map'+i]])],['Equipment',names.map((v,i)=>[v,book.totals['gun'+i]])]]){
+ if(name==='stats')for(const [key,list] of [['Medals',Object.entries(book.medals)],['Modes',modes.map((v,i)=>[v,book.totals['mode'+i]])],['Maps',maps.map((v,i)=>[v,book.totals['map'+i]])],['Equipment',[...weaponIds.map(i=>[names[i],book.totals['gun'+i]]),['Knife',book.totals.Knife]]]]){
   html+='<h3>'+key+'</h3><div class="grid3">'+(list.length?list.map(([k,v])=>'<div class="stat">'+escaped(k)+'<b>'+(v||0)+'</b></div>').join(''):'<p>No medals yet.</p>')+'</div>'
  }
  if(name==='bind')html='<p>Choose an action, then press a letter. Existing keys swap places.</p><div class="pagegrid">'+Object.entries(keyList).map(([k,v])=>'<button data-bind="'+k+'"><b>'+v+'   /   '+(editKey===k?'Press a letter':(book.bind[k]||k).slice(3))+'</b></button>').join('')+'</div>'
@@ -15474,7 +15725,7 @@ function updated(reopen=true){
 }
 function mount(){
  Mc('cast-art').then(image=>castAtlas=image).catch(()=>{})
- J('controlList').innerHTML=bu([['Action','Keyboard','Controller'],['Move / look','WASD / mouse','Sticks'],['Fire / aim','Left / right click','RT / LT'],['Run / slide','Shift / C','LS / B'],['Jump','Space','A'],['Reload','R','X'],['Switch','1, 2 or Q','Y'],['Inspect','F','D-pad up'],['Knife','V','RS'],['Lethal / tactical','G / X','RB / LB'],['Interact / pickup','E','D-pad down'],['Streaks','3, 4, 5','D-pad L, R, View'],['Bonus call','T','Keyboard'],['One Man Army','B','Keyboard'],['Scoreboard','Tab','View'],['Pause','Esc','Start']])
+ J('controlList').innerHTML=bu([['Action','Keyboard','Controller'],['Move / look','WASD / mouse','Sticks'],['Fire / aim','Left / right click','RT / LT'],['Run / slide','Shift / C','LS / B'],['Jump','Space','A'],['Reload','R','X'],['Switch','1, 2 or Q','Y'],['Inspect','F','D-pad up'],['Knife','V','RS'],['Lethal / tactical','G / X','RB / LB'],['Interact / pickup','E','D-pad down'],['Streaks','3, 4, 5','D-pad L, R, View'],['Bonus call','T','Keyboard'],['Scoreboard','Tab','View'],['Pause','Esc','Start']])
  J('extraOptions').innerHTML=[['autoHop','Bunny hopping'],['announce','Spoken callouts'],['subtitles','Match announcements']].map(([k,v])=>'<label class="set">'+v+'<input type="checkbox" data-pref="'+k+'" '+(book[k]?'checked':'')+'></label>').join('')
  document.addEventListener('keydown',e=>{
   if(!di&&Je==='menu'&&e.code==='Enter'&&!e.repeat&&document.activeElement===document.body){e.preventDefault();J('play').click();return}
@@ -15513,12 +15764,12 @@ function mount(){
   if('bind'in d){editKey=d.bind;panel(page,true);return}
   if('emblem'in d){book.emblem=+d.emblem;updated();return}
   if('banner'in d){book.banner=+d.banner;updated();return}
-  if('perk'in d){const n=+d.perk;c.perks[n<8?0:n<17?1:2]=n;updated();return}
+  if('perk'in d){const n=+d.perk;c.perks[tiers.findIndex(ids=>ids.includes(n))]=n;updated();return}
   if('replace'in d){viewClass=+d.replace;panel(page,true);return}
   if('reward'in d){
    const id=+d.reward
    if(c.streaks.includes(id))viewClass=c.streaks.indexOf(id)
-   else{c.streaks[viewClass]=id;c.streaks.sort((a,b)=>a-b);viewClass=(c.streaks.indexOf(id)+1)%3}
+   else{c.streaks[viewClass]=id;c.streaks.sort(orderRewards);viewClass=(c.streaks.indexOf(id)+1)%3}
    updated();return
   }
   if(b.id==='prestige'&&level()===70&&book.prestige<10){
@@ -15531,11 +15782,11 @@ function mount(){
 }
 
 // Same-origin multiplayer. Static hosting and the standalone build use local saves and bot matches.
-let account='',partner='',remoteKit=baseClass(1),otherClass=baseClass(2),looking=false
+let account='',partner='',remoteKit=baseClass(1),looking=false
 let service=false,statusInfo={},stream,roomId='',syncTimeout,offlineProfile,posted=Promise.resolve(),sequence=0,lastPacket=-1
 let available=false,hasLoggedOut=false
 let queuedInput=null
-const edges=['inspect','knife','pickup','lethal','tactical','rotate','call0','call1','call2','bonus']
+const edges=['inspect','knife','pickup','lethal','tactical','call0','call1','call2','bonus']
 function clearEdges(cmd){for(const k of edges)cmd[k]=false}
 async function api(action,body){
  const res=await fetch('./api/'+action,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin'}:{cache:'no-store',credentials:'same-origin'})
@@ -15553,25 +15804,25 @@ function scheduleSync(){
  clearTimeout(syncTimeout);syncTimeout=setTimeout(persist,700)
  if(_i)shareClass()
 }
-function shareClass(){send({type:'loadout',cl:current(),second:book.classes[(book.active+1)%slots()]})}
+function shareClass(){send({type:'loadout',cl:current()})}
 function send(msg){
  if(!roomId)return
  if(msg.type==='u'){
-  if(queuedInput?.id===roomId){
+  if(queuedInput?.id===roomId&&queuedInput.matchId===msg.id){
    const old=queuedInput.input||{},next=msg.u
    for(const k of [...edges,'reload','jump','fire'])if(old[k])next[k]=true
    if(next.kit<0&&old.kit>=0)next.kit=old.kit
    queuedInput.input={...next}
    return
   }
-  const pending=queuedInput={id:roomId,input:{...msg.u}}
+  const pending=queuedInput={id:roomId,matchId:msg.id,input:{...msg.u}}
   // Only one input request may be in flight. Fold motion into the next
   // request without letting a newer position erase a pending button tap.
   const drain=async()=>{
    try{
     while(queuedInput===pending&&pending.input&&roomId===pending.id){
      const u=pending.input;pending.input=null
-     const response=await fetch('./api/relay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pending.id,msg:{type:'u',u,seq:++sequence}})})
+     const response=await fetch('./api/relay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pending.id,msg:{type:'u',id:pending.matchId,u,seq:++sequence}})})
      if(!response.ok)break
     }
    }finally{if(queuedInput===pending)queuedInput=null}
@@ -15605,8 +15856,10 @@ function applyWorld(snapshot){
 function validSnapshot(data){
  const obj=data.world?.state
  if(!obj||obj.mode!==match?.mode||obj.map!==match?.map||!Number.isFinite(data.world.time)||!Array.isArray(data.world.broken)||!Array.isArray(data.world.kits))return false
- if(!['zones','areas','drops','flags','fx','jam','black','emp','scans','double'].every(k=>Array.isArray(obj[k])&&obj[k].length<=160))return false
- if(!data.aa.every(a=>a.length===Va.length&&a.every(v=>typeof v==='string'?v.length<96:true)&&[0,1].includes(a[Va.indexOf('team')])&&[0,1].includes(a[Va.indexOf('slot')])&&Array.isArray(a[Va.indexOf('ammo')])&&a[Va.indexOf('ammo')].length===80))return false
+ if(!['zones','areas','drops','flags','fx','calls','double'].every(k=>Array.isArray(obj[k])&&obj[k].length<=160))return false
+ if(!Array.isArray(data.aa)||data.aa.length!==Ke.length||!data.aa.every(a=>a.length===Va.length&&catalog[a[Va.indexOf('kit')]]&&a[Va.indexOf('slots')]?.every(id=>catalog[id])&&a[Va.indexOf('tokens')]?.every(id=>streaks[id])&&a.every(v=>typeof v==='string'?v.length<96:true)&&[0,1].includes(a[Va.indexOf('team')])&&[0,1].includes(a[Va.indexOf('slot')])&&Array.isArray(a[Va.indexOf('ammo')])&&a[Va.indexOf('ammo')].length===80))return false
+ if(obj.calls.some(c=>!c||!Ke[c.by]||!streaks[c.id])||obj.areas.some(a=>!a||!Ke[a.by]||a.robot&&!streaks[a.id]))return false
+ if(obj.drops.some(d=>!d||(d.crate?(!Ke[d.by]||!streaks[d.reward]):!d.tag&&!catalog[d.kit])))return false
  if(!data.e.every(e=>Array.isArray(e)&&e.length===7&&e.slice(0,4).every(Number.isFinite)))return false
  return ['zones','areas','drops','flags','fx'].every(k=>obj[k].every(z=>z&&Number.isFinite(z.x)&&Number.isFinite(z.z)))
 }
@@ -15615,10 +15868,10 @@ function receive(data){
  const msg=data.msg
  if(!roomId||data.id!==roomId||!msg)return
  if(msg.type==='loadout'){
-  remoteKit=cleanClass(msg.cl);otherClass=cleanClass(msg.second)
+  remoteKit=cleanClass(msg.cl)
   return
  }
- if(msg.type==='start'){lastPacket=-1}
+ if(msg.type==='start'){lastPacket=-1;queuedInput=null}
  if(msg.type==='s'&&!validSnapshot(msg))return
  if(msg.type==='u'||msg.type==='s'){
   if(msg.seq<=lastPacket&&!msg.done)return
@@ -15628,7 +15881,7 @@ function receive(data){
 }
 function disconnect(){
  queuedInput=null;roomId='';partner='';looking=false;_i='';Ie.mode='solo';sequence=0;lastPacket=-1
- remoteKit=baseClass(1);otherClass=baseClass(2)
+ remoteKit=baseClass(1)
 }
 function updateStatus(info){
  const oldRoom=roomId
@@ -15738,7 +15991,7 @@ function obscured(p,q){
  }
  return false
 }
-return {catalog,defaults,has,pro,part,capacity,modeIs,role,individual,enemy,blockedRadar:p=>p.hack>Vt||match.emp[p.team]>Vt||match.jam[p.team]>Vt,goal,award,ready,spawn,leave,start,moving,action,commands,damage,radar,impact,spreadScale,zoomFov,
+return {catalog,defaults,has,pro,part,capacity,modeIs,role,individual,enemy,blockedRadar,decoyBlips,trigger,goal,award,ready,spawn,leave,start,moving,action,commands,damage,radar,impact,spreadScale,zoomFov,
  mapId:()=>built,environment,finished,winner,step,canRespawn,displayScore,limit,stat:(p,key)=>{if(own(p))note(key)},drawCrate,obscured,
  overlay,render,look,clearPaint,drawHand,mapName:()=>maps[match.map].toUpperCase(),modeName:()=>modes[match.mode].toUpperCase(),
  refresh,level,launch,mount,career,summary,binding,reset:()=>{book=cleanSave();save();refresh()},

@@ -1,36 +1,51 @@
 // Shared game data. All balance numbers are abstract Yardline arcade units.
 const words=s=>s.split('|')
-const groups=words("Assault Rifles|Submachine Guns|Light Machine Guns|Sniper Rifles|Handguns|Machine Pistols|Shotguns|Launchers")
-const names=[
- "M4A1|FAMAS|SCAR-H|TAR-21|FAL|M16A4|ACR|F2000|AK-47|G36C",
- "MP5K|UMP45|Vector|P90|Mini-Uzi|MP5|AK-74u|Skorpion|PP-90M1|MP7",
- "L86 LSW|RPD|MG4|AUG HBAR|M240|M249 SAW|M60E4|PKP Pecheneg|MK46|RPK",
- "Intervention|Barrett .50cal|WA2000|M21 EBR|Dragunov|M40A3|R700|L118A|MSR|RSASS",
- "USP .45|.44 Magnum|M9|Desert Eagle|M1911|P99|Five-seveN|MP412|Glock 17|Sig P226",
- "PP2000|G18|M93 Raffica|TMP|FMG9|MP9|Skorpion Vz. 61|MAC-10|Beretta 92FS Auto|Micro-Uzi",
- "SPAS-12|AA-12|Striker|Ranger|M1014|Model 1887|W1200|USAS-12|KSG-12|Remington 870",
- "AT4-HS|Thumper|Stinger|Javelin|RPG-7|SMAW|XM25|M320 GLM|Carl Gustaf|M202 FLASH"
-].flatMap(words)
+const groups={0:'Assault Rifles',1:'Submachine Guns',2:'Light Machine Guns',3:'Sniper Rifles',4:'Handguns',6:'Shotguns',7:'Launchers'}
+const names=Object.fromEntries(weaponIds.map(id=>[id,profiles[id][0]]))
 const defaults=jt.slice()
-const catalog=names.map((name,id)=>{
+const catalog=Object.create(null)
+for(const id of weaponIds){
  const type=Math.floor(id/10),rig=[0,1,0,2,1,1,0,0][type],d=defaults[rig]
- const [mag,dmg,ms,refill,punch,bloom,shade,form]=profiles[id]
- return {...d,id,name,rig,type,kind:['AR','SMG','LMG','Sniper','Pistol','Auto','Shotgun','Heavy'][type],
-  rate:ms/1000,mag,dmg,refill,spread:bloom/1000,pitch:punch/1000,coat:parseInt(shade,16),form,
+ const [name,mag,dmg,ms,refill,punch,bloom,shade,form,range,mobility,cycle,splash=0]=profiles[id]
+ const rate=ms/1000,pause=cycle==='3-burst'?.29:0
+ const aim=type===3?.0007:bloom*.00025
+ catalog[id]={...d,id,name,rig,type,kind:['AR','SMG','LMG','Sniper','Pistol','','Shotgun','Heavy'][type],
+  rate,mag,dmg,refill,spread:bloom/1000,aim,pitch:punch/1000,coat:parseInt(shade,16),form,
+  cycle,pause,range,mobility,splash,
   tone:[0,15,30,40].includes(id)?1:[.99,1.08,.85,.93,1.11,1.21,.79,.7][type]+(form-4)*.034}
-})
+}
+// Scores share the same underlying tuning as combat and show equipped modifiers.
+function ratings(gun,c,k){
+ const parts=k?[c.parts[2]]:c.parts.slice(0,2)
+ const spread=gun.spread*(parts.includes(7)?.88:1)*(parts.includes(10)?.94:1)
+ const kick=gun.pitch*(parts.includes(14)||parts.includes(13)?.76:1)
+ const interval=gun.rate+(gun.pause? (gun.pause-gun.rate)/3:0)
+ return [100-1800*spread,gun.dmg/1.2,gun.range*1.9,6.5/interval,gun.mobility*86*(c.perks.includes(25)?1.045:1),100-2000*kick].map(n=>Le(Math.round(n),1,100))
+}
 const maps=words('Pier 09|Blackwater|Terminal 04|Foundry|Overpass|Coldfront|Dustbowl|Metro|Skyline|Dry Dock|Old Town|Depot|Refinery|Substation|Crossroads|Harbor|Ironworks|Summit|Downtown|Junction')
 const modes=words('Team Deathmatch|Free-for-All|Search & Destroy|Domination|Headquarters|Hardpoint|Capture the Flag|Demolition|Sabotage|Kill Confirmed|Ground War|Team Tactical|Infected|Gun Game|One in the Chamber|King of the Hill|1v1 Arena|2v2 Arena|Prop Hunt|Parkour Trials')
 const briefs=words('First team to the score limit wins.|Everyone competes individually. Highest elimination count wins.|Attackers hold E at A or B. Defenders hold E to disarm. One life per round, first to three.|Stand in A, B or C to capture. Owned zones score every few seconds.|Secure the active HQ and hold it until it relocates.|Own the moving hill. Only an uncontested team scores.|Touch the other flag and bring it back to your base.|Attackers hold E at both sites. Defenders hold E to disarm. Respawns enabled.|Take the centre case and hold E at the opposing base. Guard the timer.|Collect orange tags to score and blue tags to deny.|Six per side compete over three control points.|Small squads race to confirm tags.|Runners survive until time runs out. Tagged players join the infected.|Advance through ten weapons with eliminations. Everyone competes individually.|One round. Eliminations return one round. Three lives, last player wins.|Stay inside the central hill to score.|One opponent. No backup.|Two players per side. Work together.|Hunters track moving crates. Surviving props win when time runs out.|Sprint through the numbered gates in order. Finish before time runs out.')
-const perks=[
- ['Sleight of Hand','Reload faster. Pro improves the aim transition.'],['Scavenger','Collect supply from dropped kits.'],['Ghost','Hide from radar scans.'],['Marathon','Build sprint speed sooner.'],['Flak Jacket','Take less area damage.'],['Bling','Choose a second primary attachment.'],['One Man Army','Press B once per life to rotate your class.'],['Blind Eye','Automated support ignores you.'],
- ['Stopping Power','Adds a small hit bonus.'],['Hardline','Earn each selected streak one point earlier.'],['Quickdraw','Aim faster.'],['Assassin','Hide from scans and electronic marking.'],['Danger Close','Increases arcade area effects.'],['Overkill','Equip two different primaries.'],['Juggernaut','Higher maximum health.'],['Toughness','Less camera flinch.'],['Fast Hands','Swap slots and use equipment faster.'],
- ['Ninja','Quiet footsteps.'],['Commando','Longer knife reach.'],['Steady Aim','Reduce unaimed spread.'],['SitRep','See nearby enemy devices.'],['Engineer','Convert enemy supplies on pickup.'],['Tactical Mask','Shorter disorientation.'],['Dexterity','Recover from sprint sooner.'],['Last Stand','One short sidearm chance on defeat.']
-]
-const tiers=[[0,8],[8,17],[17,25]]
-const streaks=[
- [3,'UAV','Radar sweeps'],[3,'RC-XD','Remote scout burst'],[4,'Counter-UAV','Blocks opposing radar'],[4,'Care Package','One supply drop'],[5,'Predator Missile','Target marker burst'],[5,'Sentry Gun','Automated guard'],[5,'Napalm Strike','Temporary hazard zone'],[7,'Harrier Strike','Strike and patrol'],[7,'Valkyrie Rockets','Two marker bursts'],[7,'Attack Dogs','Pursuit wave'],[8,'Blackbird','Advanced team scan'],[8,'Emergency Airdrop','Four supply drops'],[9,'Pave Low','Heavy patrol'],[9,'Stealth Bomber','Delayed strip strike'],[9,'Strafe Run','Five passes'],[9,'Reaper','Five timed bursts'],[10,'Rolling Thunder','Wide travelling wave'],[11,'AC-130','Heavy support'],[11,'Chopper Gunner','Rapid support'],[11,'Gunship','Aerial patrol'],[15,'EMP','60 seconds of disruption'],[15,'Juggernaut','Armour and a heavy kit'],[17,'Osprey Gunner','Resupply and patrol'],[25,'M.O.A.B.','Team clear and double XP'],[25,'Tactical Nuke','Countdown to victory']
-]
+// Keep the IDs of surviving rewards to migrate existing class and career records.
+const perks={
+ 3:['Marathon','Reach a full sprint and recover from it faster.'],
+ 5:['Bling','Equip two different primary attachments.'],
+ 9:['Hardline','Earn each of your three calls one kill earlier.'],
+ 25:['Lightweight','Move 4.5% faster while carrying equipment.'],
+ 20:['Awareness','Reveal moving enemies within 10 on radar and mark nearby devices.'],
+ 22:['Resilience','Take 35% less area damage. Flash, stun and disruption last half as long.']
+}
+const tiers=[[3,5],[9,25],[20,22]]
+const streaks={
+ 0:[3,'UAV','Shows opponents on your radar for up to 30s. Can be shot down.'],
+ 3:[4,'Care Package','Claim the marked crate with E. Use a bonus call with T.'],
+ 2:[5,'Counter-UAV','Blocks enemy radar for up to 24s. Can be shot down.'],
+ 5:[6,'Sentry Gun','Places a destructible guard ahead for up to 24s.'],
+ 7:[7,'Attack Helicopter','A helicopter patrols for up to 20s. Can be shot down.'],
+ 12:[10,'Pave Low','Armoured air patrol for up to 26s. Can be shot down.'],
+ 24:[25,'Tactical Nuke','Ends the match in your favour after a five-second countdown.']
+}
+const orderRewards=(a,b)=>streaks[a][0]-streaks[b][0]
+const rewardIds=Object.keys(streaks).map(Number).sort(orderRewards)
 const items=[words('Frag|Semtex|Throwing Knife|Impact Grenade|C4|Claymore|Molotov|Thermite|Proximity Mine|Cluster Grenade'),words('Flashbang|Stun Grenade|Smoke Grenade|Decoy|EMP Grenade|Gas Grenade|Signal Flare|Tactical Insertion|Field Supply|Sensor Grenade')]
 const attachments=words('Factory|Red Dot|Reflex|Scope|Aperture|Extended Mag|Fast Mag|Grip|Stock|Suppressor|Tape|Long Sight|Sling|Cheek Pad|Rubber Pad|Sight Hood|Steel Trim|Wood Trim|Canvas Wrap|Black Trim')
 const camos=words('Factory|Woodland|Desert|Urban|Arctic|Olive Drab|Sandstone|Three Colour Desert|Chocolate Chip|Khaki|Charcoal|Digital Woodland|Digital Desert|Digital Urban|Tiger Stripe|Red Tiger|Blue Tiger|Flecktarn|Brushstroke|Splinter|DPM|Gold|Silver|Bronze|Polished Steel|Black Steel|Classic Heritage|Veteran|Prestige|Royal|Mastery')
@@ -40,19 +55,24 @@ const banners=words('Midnight City|Northern Lights|Industrial Dawn|Golden Horizo
 const titles=words('The Veteran|The Specialist|The Collector|The Champion|The Pioneer|The Original|The Legend|The Underdog|The Marathoner|The Perfectionist|The Master|The Rival|The Elite|The Unstoppable|The Prestige')
 const ranks=words('Recruit|Iron|Bronze|Silver|Gold|Platinum|Diamond|Obsidian|Royal|Legendary|Master Prestige')
 const integer=(v,lo,hi,def=lo)=>Number.isInteger(+v)&&+v>=lo&&+v<=hi?+v:def
-const baseClass=i=>({name:'Custom '+String(i+1).padStart(2,'0'),primary:[0,15,30,20,8,4,17,25,39,6][i],secondary:40+i*3,gear:[0,0],perks:[7,15,17],streaks:[0,3,24],camo:[0,0],parts:[0,0,0],skin:i})
+const baseClass=i=>({name:'Custom '+String(i+1).padStart(2,'0'),primary:[0,15,30,20,8,5,13,25,31,11][i],secondary:[40,42,60,49,74,64,71,61,70,40][i],gear:[0,0],perks:[3,25,20],streaks:[0,3,7],camo:[0,0],parts:[0,0,0],skin:i})
+function migrateSlot(raw,slot,fallback){
+ if(!Number.isInteger(raw)||raw<0||raw>79||slotFor(raw)!==slot)return fallback
+ if(catalog[raw])return raw
+ const group=Math.floor(raw/10)
+ return weaponIds.find(id=>Math.floor(id/10)===group)??40
+}
 function cleanClass(raw,i=0){
  const d=baseClass(i),a=raw||{},pair=(key,k,max)=>integer(a[key]?.[k],0,max)
  d.name=String(a.name||d.name).replace(/[^a-z0-9 ._-]/gi,'').slice(0,16)||d.name
- d.primary=integer(a.primary,0,39,d.primary)
- d.perks=tiers.map(([lo,hi],n)=>integer(a.perks?.[n],lo,hi-1,d.perks[n]))
- d.secondary=integer(a.secondary,d.perks[1]===13?0:40,79,d.secondary)
- if(d.secondary===d.primary)d.secondary=40
+ d.primary=migrateSlot(a.primary,0,d.primary)
+ d.secondary=migrateSlot(a.secondary,1,d.secondary)
+ d.perks=tiers.map((ids,n)=>ids.includes(a.perks?.[n])?a.perks[n]:d.perks[n])
  d.parts=[pair('parts',0,19),d.perks[0]===5?pair('parts',1,19):0,pair('parts',2,19)]
  if(d.parts[1]===d.parts[0])d.parts[1]=0
  d.gear=[0,1].map(j=>pair('gear',j,9))
  d.camo=[0,1].map(j=>pair('camo',j,30))
- d.streaks=Array.from(new Set([...(Array.isArray(a.streaks)?a.streaks.filter(x=>Number.isInteger(x)&&streaks[x]):[]),0,3,24])).slice(0,3).sort((x,y)=>x-y)
+ d.streaks=Array.from(new Set([...(Array.isArray(a.streaks)?a.streaks.filter(x=>Number.isInteger(x)&&streaks[x]):[]),...d.streaks])).slice(0,3).sort(orderRewards)
  d.skin=integer(a.skin,0,19,i)
  return d
 }
@@ -61,7 +81,7 @@ const readJSON=key=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{
 function cleanSave(x={}){
  const z={classes:Array.from({length:10},(_,i)=>cleanClass(x.classes?.[i],i)),active:integer(x.active,0,9),map:integer(x.map,0,19),mode:integer(x.mode,0,19),
    title:integer(x.title,0,14),banner:integer(x.banner,0,14,2),emblem:integer(x.emblem,0,29,4),prestige:integer(x.prestige,0,10),offset:integer(x.offset,0,1e9),
-   medals:{},pro:Array.from({length:25},(_,i)=>integer(x.pro?.[i],0,1e7)),minutes:[3,5,8,10].includes(x.minutes)?x.minutes:5,
+   medals:{},pro:Array.from({length:26},(_,i)=>integer(x.pro?.[i],0,1e7)),minutes:[3,5,8,10].includes(x.minutes)?x.minutes:5,
    totals:{},counts:{},days:{},bind:{},autoHop:x.autoHop!==false,announce:!!x.announce,subtitles:x.subtitles!==false}
  for(const k of ['totals','counts','days','medals'])for(const [n,v] of Object.entries(x[k]||{}))if(/^[a-z0-9.-]{1,40}$/i.test(n)&&Number.isFinite(v))z[k][n]=v
  for(const [k,v]of Object.entries(x.bind||{}))if(/^(Key[A-Z]|Digit[1-9]|Space|ShiftLeft|ControlLeft)$/.test(k)&&/^Key[A-Z]$/.test(v))z.bind[k]=v
@@ -74,7 +94,7 @@ const current=()=>book.classes[Math.min(book.active,slots()-1)]
 function save(){if(account){scheduleSync();return}try{localStorage.setItem(saveKey,JSON.stringify(book))}catch{Mu=false}scheduleSync()}
 const pick=(set,i)=>set[i%set.length]
 const escaped=t=>String(t).replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';')
-const has=(p,id)=>!!p?.load?.perks.includes(id)
+const has=(p,id)=>!!p?.load?.perks.includes(id)&&!modeIs(12,13,14,18,19)
 const pro=(p,id)=>has(p,id)&&p.mastered?.includes(id)
 const part=(p,id)=>p.slot?p.load?.parts[2]===id:p.load?.parts[0]===id||p.load?.parts[1]===id
 const scoreDays=()=>new Date().toISOString().slice(0,10)
@@ -100,7 +120,7 @@ function award(p,won){
  note('Matches');if(won)note('Wins')
  note('Eliminations',p.kills);note('Headshots',p.headshots);note('Hits',p.hits);note('Shots',p.shots)
  note('Distance',Math.round(p.travel||0));note('Assists',p.assists||0);note('Objectives',p.points||0)
- for(const id of p.load.perks)book.pro[id]+=p.kills+(p.points||0)
+ for(const id of p.load.perks)if(has(p,id))book.pro[id]+=p.kills+(p.points||0)
  note('map'+match.map);note('mode'+match.mode)
  for(const row of challenges())if(row.value>=row.goal&&!book.counts[row.id]){book.counts[row.id]=1;xp+=row.xp}
  for(const key in book.days)if(key.slice(0,10)<new Date(Date.now()-8*86400000).toISOString().slice(0,10))delete book.days[key]

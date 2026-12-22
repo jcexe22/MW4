@@ -1,9 +1,9 @@
 // Same-origin multiplayer. Static hosting and the standalone build use local saves and bot matches.
-let account='',partner='',remoteKit=baseClass(1),otherClass=baseClass(2),looking=false
+let account='',partner='',remoteKit=baseClass(1),looking=false
 let service=false,statusInfo={},stream,roomId='',syncTimeout,offlineProfile,posted=Promise.resolve(),sequence=0,lastPacket=-1
 let available=false,hasLoggedOut=false
 let queuedInput=null
-const edges=['inspect','knife','pickup','lethal','tactical','rotate','call0','call1','call2','bonus']
+const edges=['inspect','knife','pickup','lethal','tactical','call0','call1','call2','bonus']
 function clearEdges(cmd){for(const k of edges)cmd[k]=false}
 async function api(action,body){
  const res=await fetch('./api/'+action,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin'}:{cache:'no-store',credentials:'same-origin'})
@@ -21,25 +21,25 @@ function scheduleSync(){
  clearTimeout(syncTimeout);syncTimeout=setTimeout(persist,700)
  if(_i)shareClass()
 }
-function shareClass(){send({type:'loadout',cl:current(),second:book.classes[(book.active+1)%slots()]})}
+function shareClass(){send({type:'loadout',cl:current()})}
 function send(msg){
  if(!roomId)return
  if(msg.type==='u'){
-  if(queuedInput?.id===roomId){
+  if(queuedInput?.id===roomId&&queuedInput.matchId===msg.id){
    const old=queuedInput.input||{},next=msg.u
    for(const k of [...edges,'reload','jump','fire'])if(old[k])next[k]=true
    if(next.kit<0&&old.kit>=0)next.kit=old.kit
    queuedInput.input={...next}
    return
   }
-  const pending=queuedInput={id:roomId,input:{...msg.u}}
+  const pending=queuedInput={id:roomId,matchId:msg.id,input:{...msg.u}}
   // Only one input request may be in flight. Fold motion into the next
   // request without letting a newer position erase a pending button tap.
   const drain=async()=>{
    try{
     while(queuedInput===pending&&pending.input&&roomId===pending.id){
      const u=pending.input;pending.input=null
-     const response=await fetch('./api/relay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pending.id,msg:{type:'u',u,seq:++sequence}})})
+     const response=await fetch('./api/relay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pending.id,msg:{type:'u',id:pending.matchId,u,seq:++sequence}})})
      if(!response.ok)break
     }
    }finally{if(queuedInput===pending)queuedInput=null}
@@ -73,8 +73,10 @@ function applyWorld(snapshot){
 function validSnapshot(data){
  const obj=data.world?.state
  if(!obj||obj.mode!==match?.mode||obj.map!==match?.map||!Number.isFinite(data.world.time)||!Array.isArray(data.world.broken)||!Array.isArray(data.world.kits))return false
- if(!['zones','areas','drops','flags','fx','jam','black','emp','scans','double'].every(k=>Array.isArray(obj[k])&&obj[k].length<=160))return false
- if(!data.aa.every(a=>a.length===Va.length&&a.every(v=>typeof v==='string'?v.length<96:true)&&[0,1].includes(a[Va.indexOf('team')])&&[0,1].includes(a[Va.indexOf('slot')])&&Array.isArray(a[Va.indexOf('ammo')])&&a[Va.indexOf('ammo')].length===80))return false
+ if(!['zones','areas','drops','flags','fx','calls','double'].every(k=>Array.isArray(obj[k])&&obj[k].length<=160))return false
+ if(!Array.isArray(data.aa)||data.aa.length!==Ke.length||!data.aa.every(a=>a.length===Va.length&&catalog[a[Va.indexOf('kit')]]&&a[Va.indexOf('slots')]?.every(id=>catalog[id])&&a[Va.indexOf('tokens')]?.every(id=>streaks[id])&&a.every(v=>typeof v==='string'?v.length<96:true)&&[0,1].includes(a[Va.indexOf('team')])&&[0,1].includes(a[Va.indexOf('slot')])&&Array.isArray(a[Va.indexOf('ammo')])&&a[Va.indexOf('ammo')].length===80))return false
+ if(obj.calls.some(c=>!c||!Ke[c.by]||!streaks[c.id])||obj.areas.some(a=>!a||!Ke[a.by]||a.robot&&!streaks[a.id]))return false
+ if(obj.drops.some(d=>!d||(d.crate?(!Ke[d.by]||!streaks[d.reward]):!d.tag&&!catalog[d.kit])))return false
  if(!data.e.every(e=>Array.isArray(e)&&e.length===7&&e.slice(0,4).every(Number.isFinite)))return false
  return ['zones','areas','drops','flags','fx'].every(k=>obj[k].every(z=>z&&Number.isFinite(z.x)&&Number.isFinite(z.z)))
 }
@@ -83,10 +85,10 @@ function receive(data){
  const msg=data.msg
  if(!roomId||data.id!==roomId||!msg)return
  if(msg.type==='loadout'){
-  remoteKit=cleanClass(msg.cl);otherClass=cleanClass(msg.second)
+  remoteKit=cleanClass(msg.cl)
   return
  }
- if(msg.type==='start'){lastPacket=-1}
+ if(msg.type==='start'){lastPacket=-1;queuedInput=null}
  if(msg.type==='s'&&!validSnapshot(msg))return
  if(msg.type==='u'||msg.type==='s'){
   if(msg.seq<=lastPacket&&!msg.done)return
@@ -96,7 +98,7 @@ function receive(data){
 }
 function disconnect(){
  queuedInput=null;roomId='';partner='';looking=false;_i='';Ie.mode='solo';sequence=0;lastPacket=-1
- remoteKit=baseClass(1);otherClass=baseClass(2)
+ remoteKit=baseClass(1)
 }
 function updateStatus(info){
  const oldRoom=roomId

@@ -144,8 +144,9 @@ site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 si
     let i = new Image();
     // A rejected decode() need not mean an image failed to load in Firefox.
     await new Promise((resolve,reject) => {
-      i.onload = resolve
-      i.onerror = () => reject(new Error("Could not load " + n))
+      const timeout = setTimeout(()=>reject(new Error("Loading timed out for "+n)),18000)
+      i.onload = () => {clearTimeout(timeout);resolve()}
+      i.onerror = () => {clearTimeout(timeout);reject(new Error("Could not load " + n))}
       i.src = t.dataset.file || ("data:image/" + t.dataset.fmt + ";base64," + t.textContent)
     })
     if (e && i.width > e) {
@@ -169,7 +170,9 @@ site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 si
     try {
       a = await Mc(i, s);
     } catch {
-      a = await Mc("art-" + n, 768);
+      const alternate = (i.startsWith("hd-") ? "art-" : "hd-") + n;
+      try { a = await Mc(alternate, Math.min(s,768)); }
+      catch { a = await Mc("art-" + n, Math.min(s,768)); }
     }
     if (t !== uc) return;
     let o = It[n] || new en();
@@ -822,7 +825,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     return l.push({ x: e.x, z: e.z }), l;
   }
   function Sy(n, e, t, i) {
-    let s = { team: n, id: t, human: e, startIndex: i, slot: 0, modelTeam:n, name: e === 1 ? "Player 1" : e === 2 ? "Player 2" : gy[t], kills: 0, deaths: 0, shots: 0, hits: 0, streak: 0, best: 0, headshots: 0, kit: e ? Ie.kit : i % 3, model: ip(n), x: 0, z: 0, hp: 0 };
+    let s = { team: n, id: t, human: e, startIndex: i, slot: 0, modelTeam:n, name: e === 1 ? "Player 1" : e === 2 ? "Player 2" : gy[t], kills: 0, deaths: 0, shots: 0, hits: 0, streak: 0, best: 0, headshots: 0, kit: e ? Ie.kit : 0, model: ip(n), x: 0, z: 0, hp: 0 };
     return Ke.push(s), s;
   }
   function cp(n, e = false) {
@@ -839,7 +842,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
         o > r && (r = o, s = a);
       }
     }
-    Object.assign(n, { ...s, y: 0, vx: 0, vy: 0, vz: 0, ground: true, crouch: 0, zoom: 0, bob: 0, land: 0, move: 0, kick: 0, flash: 0, swayX: 0, swayY: 0, lean: 0, sprint: 0, inspect: 0, yaw: n.team ? $e : 0, pitch: 0, hp: 100, jumpLatch: false, reload: 0, swap: 0, ammo: jt.map((r) => r.mag), cool: 0, burst: 0, respawn: 0, hurt: 0, hit: 0, hurtAngle: 0, hitType: 0, safe: e ? 1.02 : 1.67, lastHit: -12, lastFire: -13, killer: "", badge: "", badgeTime: 0, recover: 0, step: 0, kicker: 0, spread: 0, flinch: 0, brain: { foe: null, look: dn(0.04, 0.27), route: [], plan: 0, dir: 1, strafe: 0, reaction: 0, burst: 0, break: 0, stuck: 0, stall: 0, last: { ...s }, lane: n.startIndex === 3 ? 15 * t : n.startIndex === 4 ? -15 * t : 0, alert: null, seen: 0 } });
+    Object.assign(n, { ...s, y: 0, vx: 0, vy: 0, vz: 0, ground: true, crouch: 0, zoom: 0, bob: 0, land: 0, move: 0, kick: 0, flash: 0, swayX: 0, swayY: 0, lean: 0, sprint: 0, inspect: 0, yaw: n.team ? $e : 0, pitch: 0, hp: 100, jumpLatch: false, reload: 0, swap: 0, ammo: Array.from({length:80},(_,id)=>jt[id]?.mag||0), cool: 0, burst: 0, respawn: 0, hurt: 0, hit: 0, hurtAngle: 0, hitType: 0, safe: e ? 1.02 : 1.67, lastHit: -12, lastFire: -13, killer: "", badge: "", badgeTime: 0, recover: 0, step: 0, kicker: 0, spread: 0, flinch: 0, brain: { foe: null, look: dn(0.04, 0.27), route: [], plan: 0, dir: 1, strafe: 0, reaction: 0, burst: 0, break: 0, stuck: 0, stall: 0, last: { ...s }, lane: n.startIndex === 3 ? 15 * t : n.startIndex === 4 ? -15 * t : 0, alert: null, seen: 0 } });
     District.spawn(n, e);
   }
   function by(n) {
@@ -911,21 +914,34 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   function up(n, e, t, i = false) {
     let s = !!e.crouch && n.ground, r = e.aim && !n.reload && !n.swap, a = e.sprint && !r && !s && !e.fire && !n.reload && e.z > 0.18;
-    n.crouch = ci(n.crouch, s ? 1 : 0, 15, t), n.zoom = ci(n.zoom, r ? 1 : 0, District.has(n,10) || District.pro(n,0) ? 29 : 19, t), n.sprint = ci(n.sprint, a ? 1 : 0, a && District.has(n,3) || !a && District.has(n,23) ? 18 : 11, t);
-    let o = (a ? 7.26 : s ? 2.53 : r ? 3.47 : 5.35) * (jt[n.kit].rig === 1 ? 1.058 : jt[n.kit].rig === 2 ? 0.951 : 1), l = Math.max(1, Math.hypot(e.x, e.z)), c = Math.cos(n.yaw), h = Math.sin(n.yaw), u = (c * e.x + h * e.z) / l, f = (h * e.x - c * e.z) / l;
+    n.crouch = ci(n.crouch, s ? 1 : 0, 15, t), n.zoom = ci(n.zoom, r ? 1 : 0, 19, t), n.sprint = ci(n.sprint, a ? 1 : 0, District.has(n,3) ? 19 : 11, t);
+    let o = (a ? 7.26 : s ? 2.53 : r ? 3.47 : 5.35), l = Math.max(1, Math.hypot(e.x, e.z)), c = Math.cos(n.yaw), h = Math.sin(n.yaw), u = (c * e.x + h * e.z) / l, f = (h * e.x - c * e.z) / l;
     o = District.moving(n,e,t,o);
     n.vx = ci(n.vx, o * u, n.ground ? 17 : 4.6, t), n.vz = ci(n.vz, o * f, n.ground ? 17 : 4.6, t), e.jump && n.ground && !n.jumpLatch && (n.vy = 7.06, n.ground = false, i || xn("jump", n)), n.jumpLatch = e.jump, n.x += n.vx * t, n.z += n.vz * t, Cc(n);
     n.travel += Math.hypot(n.vx, n.vz) * t;
     let p = wy(n);
-    n.vy -= 19.6 * t, n.y += n.vy * t, n.y <= p ? (n.vy < -3.1 && (n.land = 1, i || xn("land", n)), n.y = p, n.vy = 0, n.ground = true) : n.ground = false, n.lean = ci(n.lean, e.x, 9, t), n.move = ci(n.move, n.ground ? Le(Math.hypot(n.vx, n.vz) / 5.36) : 0, 11, t), n.bob += Math.hypot(n.vx, n.vz) * t * 1.81, n.step -= t, n.move > 0.39 && n.ground && n.step <= 0 && !s && !i && (n.step = a ? 0.27 : 0.34, !District.has(n,17) && xn("step", n));
+    n.vy -= 19.6 * t, n.y += n.vy * t, n.y <= p ? (n.vy < -3.1 && (n.land = 1, i || xn("land", n)), n.y = p, n.vy = 0, n.ground = true) : n.ground = false, n.lean = ci(n.lean, e.x, 9, t), n.move = ci(n.move, n.ground ? Le(Math.hypot(n.vx, n.vz) / 5.36) : 0, 11, t), n.bob += Math.hypot(n.vx, n.vz) * t * 1.81, n.step -= t, n.move > 0.39 && n.ground && n.step <= 0 && !s && !i && (n.step = a ? 0.27 : 0.34, xn("step", n));
   }
   function Ey(n, e, t) {
     District.action(n, e); if (!n.hp) return;
     for (let s of ["cool", "flash", "hurt", "hit", "safe", "badgeTime", "inspect", "swap"]) n[s] = Math.max(0, n[s] - t);
     for (let [s, r] of [["kick", 17], ["kicker", 10], ["land", 13], ["spread", 5], ["swayX", 13], ["swayY", 13], ["flinch", 12]]) n[s] *= Math.exp(-t * r);
-    Vt - n.lastHit > 5.25 && !n.down && n.hp < n.maxHp && (n.hp = Math.min(n.maxHp, n.hp + 11 * t)), n.yaw = mi(e.yaw), n.pitch = Le(e.pitch, -1.44, 1.44), e.kit >= 0 && e.kit !== n.kit && n.slots.includes(e.kit) && !n.swap && (n.slot = n.slots.indexOf(e.kit), n.kit = e.kit, District.stat(n,"Swaps"), n.swap = District.has(n,16) || District.part(n,12) ? 0.24 : 0.38, n.reload = 0, n.inspect = 0, xn("swap", n));
+    Vt - n.lastHit > 5.25 && !n.down && n.hp < n.maxHp && (n.hp = Math.min(n.maxHp, n.hp + 11 * t)), n.yaw = mi(e.yaw), n.pitch = Le(e.pitch, -1.44, 1.44);
+    // Switching and throwing can arrive in one network update. Retain the
+    // switch until the current hand action is over, then recheck ownership.
+    if (e.kit >= 0 && n.slots.includes(e.kit)) n.nextKit = e.kit;
+    if (!n.swap && n.nextKit >= 0) {
+      const target = n.nextKit;
+      n.nextKit = -1;
+      if (target !== n.kit && n.slots.includes(target)) {
+        n.slot = n.slots.indexOf(target); n.kit = target;
+        n.burst = n.pendingFire = n.reload = n.inspect = 0;
+        n.swap = District.part(n,12) ? 0.24 : 0.38;
+        District.stat(n,"Swaps"); xn("swap", n);
+      }
+    }
     let i = jt[n.kit];
-    n.reload > 0 && (n.reload = Math.max(0, n.reload - t * (District.has(n,0) || District.part(n,6) ? 1.5 : 1)), n.reload || (n.ammo[n.kit] = District.capacity(n), xn("ready", n))), !n.swap && !District.modeIs(14) && (e.reload || n.ammo[n.kit] === 0) && n.ammo[n.kit] < District.capacity(n) && !n.reload && (n.reload = i.refill, n.inspect = 0, District.stat(n,"Reloads"), xn("reload", n)), e.inspect && !n.swap && !n.inspect && !n.reload && (District.stat(n,"Inspections"), n.inspect = 1.48), (e.fire || e.aim || e.sprint) && (n.inspect = 0), up(n, e, t), e.fire && !n.cool && !n.swap && !n.reload && n.ammo[n.kit] > 0 && n.sprint < 0.65 && Ay(n);
+    n.reload > 0 && (n.reload = Math.max(0, n.reload - t * (District.part(n,6) ? 1.5 : 1)), n.reload || (n.ammo[n.kit] = District.capacity(n), xn("ready", n))), !n.swap && !District.modeIs(14) && (e.reload || n.ammo[n.kit] === 0) && n.ammo[n.kit] < District.capacity(n) && !n.reload && (n.reload = i.refill, n.inspect = 0, District.stat(n,"Reloads"), xn("reload", n)), e.inspect && !n.swap && !n.inspect && !n.reload && (District.stat(n,"Inspections"), n.inspect = 1.48), (e.fire || e.aim || e.sprint) && (n.inspect = 0), up(n, e, t), District.trigger(n,e) && Ay(n);
   }
   function Fd(n, e, t, i, s, r, a, o) {
     let l = (t - r - n.x) / (e.x || 1e-9), c = (t + r - n.x) / (e.x || 1e-9), h = (i - n.y) / (e.y || 1e-9), u = (i + a - n.y) / (e.y || 1e-9), f = (s - o - n.z) / (e.z || 1e-9), p = (s + o - n.z) / (e.z || 1e-9), g = Math.max(0, Math.min(l, c), Math.min(h, u), Math.min(f, p));
@@ -933,7 +949,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   function Ay(n) {
     let e = jt[n.kit], t = ki(n), i = !n.human, s = i ? ap[Ie.level].error : 0, r = Le(1 + (an[n.team] - an[1 - n.team]) * 0.017, 0.81, 1.14), a = i ? s * r + (n.ground ? 0 : 0.015) : (qt(e.spread, e.aim, n.zoom) + n.move * e.move * (1 - n.zoom * 0.65) + n.spread + (n.ground ? 0 : 0.052)) * (1 - 0.38 * n.crouch), o = dn(0, ps), l = Math.sqrt(Math.random()) * a * District.spreadScale(n) * (i ? 1.72 : 1), c = Xd(n.yaw + Math.cos(o) * l, n.pitch + n.kicker + Math.sin(o) * l), h = lp(t, c, 78), u = null, f = false;
-    n.ammo[n.kit]--, n.safe = 0, n.cool = e.rate, n.flash = 0.061, n.kick = 1, n.shots++, n.lastFire = Vt, n.brain.burst++;
+    n.ammo[n.kit]--, n.safe = 0, n.cool = e.pause && !n.burst ? e.pause : e.rate, n.flash = 0.061, n.kick = 1, n.shots++, n.lastFire = Vt, n.brain.burst++;
     for (let _ of Ke) {
       if (!District.enemy(n,_) || _.hp <= 0 || _.safe > 0) continue;
       let m = Fd(t, c, _.x, Jn(_) - 0.161, _.z, 0.18, 0.361, 0.175), d = Fd(t, c, _.x, _.y, _.z, 0.292, Jn(_) - _.y - 0.151, 0.236);
@@ -941,7 +957,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     }
     let p = t.clone().addScaledVector(c, h);
     i || (n.kicker += e.pitch * (District.part(n,14) || District.part(n,13) && n.zoom ? .76 : 1) * (1 - 0.56 * n.zoom), n.spread = Math.min(n.spread + e.spread * 0.741, 0.029));
-    District.impact(n,t,c,p,u,f);
+    if (District.impact(n,t,c,p,u,f)) { u=null; f=false; }
     let g = [n.id, p.x, p.y, p.z, f, u?.id ?? -1, u?.hp === 0];
     wp(g), jr() && to.push(g);
   }
@@ -978,7 +994,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     e += District.award(n, Oi === n.team);
     return rn.xp += e, rn.rounds++, rn.wins += Oi === n.team ? 1 : 0, rn.kills += n.kills, rn.deaths += n.deaths, rn.hits += n.hits, rn.shots += n.shots, rn.best = Math.max(rn.best, n.best), rn.history.unshift({ day: (/* @__PURE__ */ new Date()).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }), result: Oi === -1 ? "Draw" : Oi === n.team ? "Win" : "Loss", score: District.displayScore(n,District.individual()?0:n.team) + " \u2013 " + District.displayScore(n,District.individual()?1:1-n.team), kills: n.kills, deaths: n.deaths, xp: e }), rn.history.length = Math.min(12, rn.history.length), eo(), e;
   }
-  var _i = "", to = [], zi = null, fp = 0, Zs = 0, li = null, Iy = 0, Js = 0, tr = () => Ie.mode === "lan" && _i === "join", jr = () => Ie.mode === "lan" && _i === "host", Zr = () => District.connected(), Va = "x y z yaw pitch hp vx vy vz ground crouch move bob lean flash kick sprint zoom reload kit swap inspect safe hit hitType hurt hurtAngle badge badgeTime killer respawn land kicker lastFire lastHit kills deaths shots hits streak best headshots ammo spread slot slots team gear tokens earned points assists travel slide blind slow hack tagged down action holding maxHp meleeOnly prop castAt castEnd castId changed".split(" ");
+  var _i = "", to = [], zi = null, fp = 0, Zs = 0, li = null, Iy = 0, Js = 0, tr = () => Ie.mode === "lan" && _i === "join", jr = () => Ie.mode === "lan" && _i === "host", Zr = () => District.connected(), Va = "x y z yaw pitch hp vx vy vz ground crouch move bob lean flash kick sprint zoom reload kit swap inspect safe hit hitType hurt hurtAngle badge badgeTime killer respawn land kicker lastFire lastHit kills deaths shots hits streak best headshots ammo spread slot slots team gear tokens earned points assists travel slide blind slow hack tagged down action holding maxHp meleeOnly prop castAt castEnd castId utilityUntil utilityText resisted beacon".split(" ");
   function Jr(packet) { District.send(packet); }
   function no() { _i = ""; zi = li = null; to = []; Ie.mode = "solo"; District.disconnect(); Fi(); }
   function dp() { if (Je !== "menu") Tu(false); no(); us("Party disconnected"); }
@@ -1003,10 +1019,10 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     if (jr() && n.type === "u" && n.id === Js) {
       let t = n.u;
       if (!t || ![t.x, t.z, t.yaw, t.pitch].every(Number.isFinite)) return;
-      let i = Number.isInteger(t.kit) && t.kit >= 0 && t.kit < 80 ? t.kit : zi?.kit ?? -1;
+      let i = Number.isInteger(t.kit) && jt[t.kit] ? t.kit : zi?.kit ?? -1;
       const previous=zi; zi = { x: Le(t.x, -1, 1), z: Le(t.z, -1, 1), yaw: mi(t.yaw), pitch: Le(t.pitch, -1.44, 1.44), kit: i };
-      for (let s of ["aim", "fire", "reload", "jump", "crouch", "sprint", "inspect", "knife", "pickup", "hop", "use", "lethal", "tactical", "rotate", "call0", "call1", "call2", "bonus"]) zi[s] = !!t[s];
-      for(const k of ["pickup","knife","call0","call1","call2","bonus","inspect","rotate","lethal","tactical"]) if(previous?.[k]) zi[k]=true;
+      for (let s of ["aim", "fire", "reload", "jump", "crouch", "sprint", "inspect", "knife", "pickup", "hop", "use", "lethal", "tactical", "call0", "call1", "call2", "bonus"]) zi[s] = !!t[s];
+      for(const k of ["pickup","knife","call0","call1","call2","bonus","inspect","lethal","tactical"]) if(previous?.[k]) zi[k]=true;
       fp = performance.now();
     }
     if (!tr()) return;
@@ -1025,6 +1041,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       if (Number.isInteger(s[Va.indexOf("kit")]) && jt[s[Va.indexOf("kit")]]) {
         for (let l = 0; l < Va.length; l++) {
           let c = Va[l], h = s[l];
+          if(c==="beacon"){ i.beacon=h&&Number.isFinite(h.x)&&Number.isFinite(h.z)?{x:h.x,z:h.z}:null; continue; }
           typeof h == typeof i[c] && typeof h != "object" && (i[c] = h), ["ammo","slots","gear","tokens","earned"].includes(c) && Array.isArray(h) && h.every(Number.isFinite) && (i[c] = h);
         }
         r && a.hp > 0 && i.hp > 0 && (i.yaw = a.yaw, i.pitch = a.pitch, !e && Dt(i, a) < 1 && (i.x = qt(i.x, a.x, 0.65), i.z = qt(i.z, a.z, 0.65), i.y = qt(i.y, a.y, 0.55), Cc(i))), o === 0 && i.reload > 0 && xn("reload", i), o > 0 && i.reload === 0 && xn("ready", i);
@@ -1043,7 +1060,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     if (!li) li = t;
     else {
       li.kit >= 0 && t.kit < 0 && (t.kit = li.kit);
-      for (let i of ["jump", "fire", "inspect", "reload", "knife", "pickup", "lethal", "tactical", "rotate", "call0", "call1", "call2", "bonus"]) li[i] && (t[i] = true);
+      for (let i of ["jump", "fire", "inspect", "reload", "knife", "pickup", "lethal", "tactical", "call0", "call1", "call2", "bonus"]) li[i] && (t[i] = true);
       li = t;
     }
     !zn && e.hp > 0 && (e.yaw = mi(t.yaw), e.pitch = Le(t.pitch, -1.44, 1.44), up(e, t, n, true), e.swayX *= Math.exp(-13 * n), e.swayY *= Math.exp(-13 * n)), Zs -= n, Zs <= 0 && (Zs = 1 / 60, Jr({ type: "u", u: li, id: Js }), li = null);
@@ -1243,7 +1260,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       if (Je !== "play" || !pi || e.pointerType === "mouse") return;
       let t = e.target, i = t.dataset.touch;
       if (i === "use") ls.pick = true;
-      const press={lethal:'KeyG',tactical:'KeyX',knife:'KeyV',call0:'Digit3',call1:'Digit4',call2:'Digit5',bonus:'KeyT',rotate:'KeyB'};
+      const press={lethal:'KeyG',tactical:'KeyX',knife:'KeyV',call0:'Digit3',call1:'Digit4',call2:'Digit5',bonus:'KeyT'};
       if (press[i]) { Su.add(press[i]); e.preventDefault(); return; }
       if (i === "pause") return Xs();
       if (i === "switch") {
@@ -1372,6 +1389,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       if (!a && !District.radar(n,r)) continue;
       _c((r.x - n.x) * s, (r.z - n.z) * s, a ? 3.6 : 4.31, a ? fi[r.team] : "#ff463e");
     }
+    District.decoyBlips(n,s);
     fe.restore(), fe.beginPath(), fe.moveTo(e, t - 7), fe.lineTo(e + 5.7, t + 6), fe.lineTo(e, t + 3.6), fe.lineTo(e - 5.7, t + 6), fe.closePath(), fe.fillStyle = "#ffe171", fe.fill();
   }
   function Xy(n, e, t) {
@@ -1440,7 +1458,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
         mt(v + 105 + C * I, x - 6, I - 2, 13, "#fff3"), mt(v + 105 + C * I, x - 6, (I - 2) * Le(n.hp * 10 / n.maxHp - C), 13, n.hp < 35 ? "#ff7957" : h);
       }
       let T = a - A - 24;
-      mt(T, x - 28, A, 57, os, 4), mt(a - 28, x - 28, 4, 57, "#ffc457"), vt(jt[n.kit].name, T + 16, x - 6, 20, "#fff"), vt(jt[n.kit].kind.toUpperCase(), T + 16, x + 13, 11, "#d9ddde", "left", An), vt(su(n.ammo[n.kit]), a - 89, x + 3, 39, n.ammo[n.kit] < 6 ? "#ffb444" : "#fff", "right", Vr), vt("/ " + District.capacity(n), a - 82, x + 5, 18, "#ccd5d9"), !pi && !g && (oi(), vt(n.kills + " K   /   " + n.deaths + " D", l, o - 22, 13, "#fff", "center", An), oi(false));
+      mt(T, x - 28, A, 57, os, 4), mt(a - 28, x - 28, 4, 57, "#ffc457"), vt(jt[n.kit].name, T + 16, x - 6, 20, "#fff"), vt(jt[n.kit].kind.toUpperCase()+" / "+jt[n.kit].cycle.toUpperCase(), T + 16, x + 13, 11, "#d9ddde", "left", An), vt(su(n.ammo[n.kit]), a - 89, x + 3, 39, n.ammo[n.kit] < 6 ? "#ffb444" : "#fff", "right", Vr), vt("/ " + District.capacity(n), a - 82, x + 5, 18, "#ccd5d9"), !pi && !g && (oi(), vt(n.kills + " K   /   " + n.deaths + " D", l, o - 22, 13, "#fff", "center", An), oi(false));
     }
     zn > 0 ? (mt(l - 194, c - 61, 388, 124, os, 5), vt(District.modeName(), l, c - 32, 15, h, "center", An), vt("READY   " + Math.ceil(zn), l, c + 11, 51, "#fff", "center", Vr), vt(District.mapName() + "   /   " + District.limit(), l, c + 42, 12, "#ccd5d9", "center", An)) : p && (mt(0, 0, a, o, "#060c164d"), mt(l - 192, c - 43, 384, 98, os, 4), vt("Eliminated by " + n.killer, l, c - 15, 24, "#ffb68f", "center"), vt(District.canRespawn(n) ? "RESPAWN IN " + n.respawn.toFixed(1) + "s" : "SPECTATING", l, c + 23, 23, "white", "center", An)), District.overlay(n,a,o), Ge.showFps && vt(Math.round(Ha) + " FPS", a - 16, o - 10, 12, "#fff", "right", An), (io.has("Tab") || vp()?.buttons[8]?.pressed) && Xy(n, a, o), fe.restore();
   }
@@ -1666,7 +1684,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       openView()
       js()
       ky()
-      await Promise.all([Jd(), document.fonts.load("bold 72px Cond"), document.fonts.load("50px Display"), document.fonts.load("14px Mono")])
+      await Promise.all([Jd(), Promise.allSettled(["bold 72px Cond","50px Display","14px Mono"].map(font=>document.fonts.load(font)))])
       J("loadMsg").textContent = "Preparing the yard…"
       J("meter").style.width = "81%"
       await new Promise(t => requestAnimationFrame(t))

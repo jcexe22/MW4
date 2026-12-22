@@ -19,7 +19,7 @@ const site=http.createServer((req,res)=>{
 })
 const cases=process.argv.slice(2)
 async function exercise(kind){
- const ff=kind==='firefox',compat=ff||kind==='safe'||kind==='images'
+ const ff=kind==='firefox',compat=ff||kind==='safe'||kind==='images'||kind==='network'
  const b=ff?await firefox.launch():await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
  try{
   const p=await b.newPage({viewport:{width:1366,height:605}})
@@ -32,6 +32,10 @@ async function exercise(kind){
   }
   // The general WebP outage includes both the 3D pose sheets and fallback hands.
   if(kind==='images')await p.route('**/*.webp',r=>r.abort())
+  if(kind==='network'){
+   await p.route('**/art-floor.jpeg',r=>r.abort())
+   await p.route('**/*.ttf',r=>r.abort())
+  }
   if(ff)await p.route(/kit[0-9]+\.webp/,r=>r.abort())
   await p.goto('http://127.0.0.1:'+site.address().port+'/'+(compat&&!ff?'?safe=1':''))
   await p.waitForSelector('#home')

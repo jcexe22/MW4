@@ -102,7 +102,7 @@ function overlay(p,w,h){
  }
  for(const a of m.areas){
   const ally=!enemy(p,Ke[a.by]),dist=Dt(p,a),color=ally?'#a8e6fa':'#ff977a'
-  if(a.kind==='flyover')continue
+  if(a.robot||a.until<=Vt)continue
   if(a.kind==='throw'){
    flightArt(a,w,h)
   }else if(a.kind==='smoke'){
@@ -112,7 +112,10 @@ function overlay(p,w,h){
     const x=(1+v.x)*c,y=(1-v.y)*b,r=h*a.r/dist,gr=fe.createRadialGradient(x,y,0,x,y,r)
     gr.addColorStop(0,'#afb2afff');gr.addColorStop(.55,'#a8adadf8');gr.addColorStop(1,'#969b9c00');mt(x-r,y-r,2*r,2*r,gr)
    }
-  }else if((ally||has(p,20)||dist<7||a.robot)&&!a.stealth)dot(a,(a.title||a.kind).toUpperCase(),color,a.kind==='guard'?1.32:.62)
+  }else if(ally||has(p,20)&&dist<12||dist<7&&clearPath(p,a)){
+   const name=a.gear!=null?items[+(a.gear>=10)][a.gear%10]:({heat:'Fire',remote:'C4',supply:'Field Supply',delayed:'Cluster'}[a.kind]||a.kind)
+   dot(a,name.toUpperCase()+(ally?'  '+Math.ceil(a.until-Vt)+'s':''),color,.68)
+  }
  }
  for(const [i,site] of m.zones.entries()){
   if(site.dead||modeIs(19)&&i!==m.gate)continue
@@ -127,13 +130,15 @@ function overlay(p,w,h){
    if(clearPath(p,d)){if(d.crate&&Cn)drawSupply(d,w,h);dot(d,d.tag?'TAG':'SUPPLY',fi[d.team],d.tag?.67:.94)}
   }else if(Dt(d,p)<12&&clearPath(p,d))drawDrop(p,d,w,h)
  }
+ if(p.beacon)dot(p.beacon,'NEXT SPAWN','#a9e9ab',.92)
  const status=m.nuke?'TACTICAL NUKE   '+Math.ceil(m.nuke.time-Vt):m.until>Vt&&book.subtitles?m.text:modeIs(2)?'ROUND '+m.round+'    /    '+(m.attack===p.team?'ATTACK':'DEFEND'):modeIs(12)?p.meleeOnly?'INFECTED  /  KNIFE':'SURVIVE':modeIs(18)?p.prop?'PROP  /  HIDE':'HUNT THE CRATES':modeIs(19)?'GATE '+Math.min(10,m.gate+1)+' / 10':modeIs(14)?Math.max(0,3-p.deaths)+' LIVES':individual()?'YOU       /       RIVAL':''
  if(status){mt(c-153,82,306,24,'#10171de6',3);vt(status,c,94,14,'#ffdd93','center',An)}
+ callFeed(p,w)
  if(p.hp<=0)return
  const d=nearest(p)
  if(Cn&&d&&!d.crate&&!sheets.has(d.kit))sheet(d.kit)
  if(p.action||d){
-  const key=keyName('E'),text=p.action?'HOLD '+key+'   /   '+p.action:key+'   /   '+(d.crate?'CLAIM DROP':p.slots.includes(d.kit)?'REFILL '+catalog[d.kit].name:catalog[p.kit].name+'   →   '+catalog[d.kit].name)
+  const key=keyName('E'),text=p.action?'HOLD '+key+'   /   '+p.action:key+'   /   '+(d.crate?'CLAIM DROP':p.slots.includes(d.kit)?'REFILL '+catalog[d.kit].name:(slotFor(d.kit)?'SECONDARY':'PRIMARY')+'   →   '+catalog[d.kit].name)
   mt(c-148,b+114,296,33,'#0b1116ea',3);vt(text,c,b+131,16,'#ffe4a1','center',An)
   if(p.action)mt(c-148,b+147,296*Le(p.holding),3,'#ffbe46')
  }

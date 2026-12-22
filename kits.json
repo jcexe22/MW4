@@ -15,9 +15,8 @@
   ],
   "optimisation": "WebP, on-demand loading and bounded pose cache",
   "faces": "Triangles in the equipment preview, excluding gloves and animated arms",
-  "sourceBytes": 867042720,
-  "archiveBytes": 62339281,
-  "compressedWebBytes": 7642520,
+  "sourceBytes": 227598714,
+  "compressedWebBytes": 2038114,
   "items": [
     {
       "id": 0,
@@ -31,50 +30,6 @@
       "masterSHA256": "569474575d39cd34f4900a82978756d151dc1ec6c6e63844bf30b4104cfb2bec"
     },
     {
-      "id": 1,
-      "name": "FAMAS",
-      "faces": 16516,
-      "materials": 7,
-      "file": "assets/kit01.webp",
-      "bytes": 95270,
-      "sourceBytes": 10838034,
-      "sha256": "4b3e3b87b222c44a81d63b4b2ca70afaa0f04dd542f4e5272c6c93ed163c09d8",
-      "masterSHA256": "3cb726f7bb99050cd30a36af9877309979b123b14441686743c58b75d308448d"
-    },
-    {
-      "id": 2,
-      "name": "SCAR-H",
-      "faces": 18320,
-      "materials": 7,
-      "file": "assets/kit02.webp",
-      "bytes": 116622,
-      "sourceBytes": 10838034,
-      "sha256": "5f5a09e92203a12699531b51acd529756936aec5a9dc8e8ec609c29f5c5180b7",
-      "masterSHA256": "6ecd38532a381609337c56d3936e2cb326bc7cb7275de6ba8a0e0792a6e5cc96"
-    },
-    {
-      "id": 3,
-      "name": "TAR-21",
-      "faces": 19756,
-      "materials": 7,
-      "file": "assets/kit03.webp",
-      "bytes": 93106,
-      "sourceBytes": 10838034,
-      "sha256": "8937b1d1618d0562c69a13664d8043b8e1cd7d168c0f23b2c0ff6912cd70151b",
-      "masterSHA256": "52f895ed7922b63290f1d44a08c1add0eb97ba5059810dc03c9165619cc4607c"
-    },
-    {
-      "id": 4,
-      "name": "FAL",
-      "faces": 22980,
-      "materials": 8,
-      "file": "assets/kit04.webp",
-      "bytes": 98138,
-      "sourceBytes": 10838034,
-      "sha256": "ecc79911ab483562786b250cb31c15133e7db7de6b5d3d02f5a8c4ee83cd2282",
-      "masterSHA256": "f35665b9d6ba0801966a40bfc6a8b45f62455701ba105a3c8e0275faa8cd4871"
-    },
-    {
       "id": 5,
       "name": "M16A4",
       "faces": 17056,
@@ -84,28 +39,6 @@
       "sourceBytes": 10838034,
       "sha256": "f55f68211b08c5fee07d51fff524f459177ed6c61cf5db90cd30c4346601dbc0",
       "masterSHA256": "1eddabb15af227fdc38bc526101c00883e81d706eda630bd8d51bc48fe3ea407"
-    },
-    {
-      "id": 6,
-      "name": "ACR",
-      "faces": 21528,
-      "materials": 7,
-      "file": "assets/kit06.webp",
-      "bytes": 110872,
-      "sourceBytes": 10838034,
-      "sha256": "bd25d16478fc7e7bf537f511e0932e8bfe942769028563f7ead0484c18ed3f30",
-      "masterSHA256": "357a26cfeba7625b545652c99fe8e692a0adb1e4aaf937735d128a9b1c223588"
-    },
-    {
-      "id": 7,
-      "name": "F2000",
-      "faces": 19108,
-      "materials": 7,
-      "file": "assets/kit07.webp",
-      "bytes": 94048,
-      "sourceBytes": 10838034,
-      "sha256": "cf36b7ebb43ac321f01eede01325366d103a31d94a984a78868b8d1298f02aa7",
-      "masterSHA256": "22f3265582381ad3d8debc4b3e03a9462a4c9dc3d8516ab94efa8b153ac5deb0"
     },
     {
       "id": 8,
@@ -119,28 +52,6 @@
       "masterSHA256": "9e0fd1f6ec61e1963374c985fd7c80654d52a5a406420ff1633ab5c68ea838dc"
     },
     {
-      "id": 9,
-      "name": "G36C",
-      "faces": 19428,
-      "materials": 8,
-      "file": "assets/kit09.webp",
-      "bytes": 93482,
-      "sourceBytes": 10838034,
-      "sha256": "9d3b8f108975e9c602f09bf17341aa583780c312318012c69b4040c87206dcf1",
-      "masterSHA256": "b0f534980837bf5883f0b89ceeb198f202358fd82337e5cdc1cd2fca335ccc9a"
-    },
-    {
-      "id": 10,
-      "name": "MP5K",
-      "faces": 25904,
-      "materials": 6,
-      "file": "assets/kit10.webp",
-      "bytes": 90272,
-      "sourceBytes": 10838034,
-      "sha256": "31d11dd41d21e8f948ade588b5c21b58e295def4cf4869685b1919d428509b5b",
-      "masterSHA256": "1dbfa856c5a02e15204483a7da2fc73b8bf105c793337fcd0ec0acf59171e3ba"
-    },
-    {
       "id": 11,
       "name": "UMP45",
       "faces": 19332,
@@ -150,17 +61,6 @@
       "sourceBytes": 10838034,
       "sha256": "dea0813075ca2ac2fa6ebd3bbfe72fb6682c98ca81577a97672634bc37944376",
       "masterSHA256": "4eaaf24fd8398c7b3754bbfb24ce9036835fc200b536c879110650341dd12d65"
-    },
-    {
-      "id": 12,
-      "name": "Vector",
-      "faces": 25532,
-      "materials": 6,
-      "file": "assets/kit12.webp",
-      "bytes": 111060,
-      "sourceBytes": 10838034,
-      "sha256": "bf47a4adf6ea7d12ecdd52474f20c8de7bbb79b15df885e7da9e8d7313598cff",
-      "masterSHA256": "40d7ed08299bf123bda9f5afcdf34a0b46ee62ddafc42b60972dd444d8bb4836"
     },
     {
       "id": 13,
@@ -174,17 +74,6 @@
       "masterSHA256": "5ad5be1adae24ccd4937db6d0aa0aed5b3b3673daebec727df23ddfc9157bb4c"
     },
     {
-      "id": 14,
-      "name": "Mini-Uzi",
-      "faces": 24044,
-      "materials": 6,
-      "file": "assets/kit14.webp",
-      "bytes": 91768,
-      "sourceBytes": 10838034,
-      "sha256": "98491fbf9bea3877105e1cdaa2c46897c72c06b3d8272282d780079d655a9b5b",
-      "masterSHA256": "1e1159eac80c18b91052fb2f9a31ddb65dd222901a3fee767f8e17e94f6d829b"
-    },
-    {
       "id": 15,
       "name": "MP5",
       "faces": 19764,
@@ -194,50 +83,6 @@
       "sourceBytes": 10838034,
       "sha256": "5fde3446b9598db7f1e3fdad4edcf8822a59c4be3a666c5276eac811e63fa9ed",
       "masterSHA256": "1c6de2bc8272d523ae2513bd4256e1e4267a2d00d6e650b7b716cb66b544c69d"
-    },
-    {
-      "id": 16,
-      "name": "AK-74u",
-      "faces": 21944,
-      "materials": 6,
-      "file": "assets/kit16.webp",
-      "bytes": 110190,
-      "sourceBytes": 10838034,
-      "sha256": "cec2c8ba7b1af0c8666a249938f5986917ecbfb856192ade86780ef998d188e4",
-      "masterSHA256": "61522c44ea08ad24a50f687c8cbe92a8d2d43cd751acf63324ed732987c67968"
-    },
-    {
-      "id": 17,
-      "name": "Skorpion",
-      "faces": 20520,
-      "materials": 6,
-      "file": "assets/kit17.webp",
-      "bytes": 89668,
-      "sourceBytes": 10838034,
-      "sha256": "32026ddfd7d673f09fa3a13d08198b40ecf923507331e73fea5b1785b7cdda10",
-      "masterSHA256": "c6b3e6c91c1b4f823ee3630edcdacac0235f13926708adc8f1ea90f35417c778"
-    },
-    {
-      "id": 18,
-      "name": "PP-90M1",
-      "faces": 26104,
-      "materials": 5,
-      "file": "assets/kit18.webp",
-      "bytes": 88328,
-      "sourceBytes": 10838034,
-      "sha256": "d05d807b0c2e75dfdaf16d311224103d90676df676e36de0d5c187bc170fa700",
-      "masterSHA256": "7ea724473437f7b6648ca23645f21b97492d7cfb68ca92e2e8ecdf3940ab6f2c"
-    },
-    {
-      "id": 19,
-      "name": "MP7",
-      "faces": 23216,
-      "materials": 6,
-      "file": "assets/kit19.webp",
-      "bytes": 87462,
-      "sourceBytes": 10838034,
-      "sha256": "836541b4819d827b875f3070bdeb81ba3f77416d65551a7ac5120bc6147fa252",
-      "masterSHA256": "235301430c6acf0406736e08740b1aff13649efba6ace6a9b81ec86559b305b0"
     },
     {
       "id": 20,
@@ -262,39 +107,6 @@
       "masterSHA256": "8be744952c2bdd5337cbe8b6c25e703637430ce05e4e47c1d55f9efaf6dc08d5"
     },
     {
-      "id": 22,
-      "name": "MG4",
-      "faces": 17152,
-      "materials": 8,
-      "file": "assets/kit22.webp",
-      "bytes": 99372,
-      "sourceBytes": 10838034,
-      "sha256": "5b82f4094d30236009a5fd8f437375c4f0ad1d38c7bf1960e003c8824ed587c3",
-      "masterSHA256": "10275258fedc29b1c083d48d2402e2d520865da72fa5aca286f5e376a6c75480"
-    },
-    {
-      "id": 23,
-      "name": "AUG HBAR",
-      "faces": 20500,
-      "materials": 8,
-      "file": "assets/kit23.webp",
-      "bytes": 114512,
-      "sourceBytes": 10838034,
-      "sha256": "7e01d3c2e686fea5b1b909a8e1fc7d3c980c3f5f8123d2e5c46b1e034332e3f5",
-      "masterSHA256": "e2a7b7f3987354dce7580830e2c329a9f9e9c3592d8d2f0796329913a4982eb9"
-    },
-    {
-      "id": 24,
-      "name": "M240",
-      "faces": 22916,
-      "materials": 8,
-      "file": "assets/kit24.webp",
-      "bytes": 98830,
-      "sourceBytes": 10838034,
-      "sha256": "32292b64e570418178cf145ad22bb4a89a01237e75d1173402fdc6ddc2f07291",
-      "masterSHA256": "26e0b39d18cf5669824b698ab6cb6dcfdc38bc5506b5548f856708248a5204e1"
-    },
-    {
       "id": 25,
       "name": "M249 SAW",
       "faces": 18880,
@@ -304,50 +116,6 @@
       "sourceBytes": 10838034,
       "sha256": "72080c4f5ad15010570c1427c1fda50a74a94e3cfafadee6e7c1280ef9346e8d",
       "masterSHA256": "43a9bd8befbfcd7a54731fe3dc7c3f5df3c472a110e6a8ceecb6bf6538115b93"
-    },
-    {
-      "id": 26,
-      "name": "M60E4",
-      "faces": 20192,
-      "materials": 8,
-      "file": "assets/kit26.webp",
-      "bytes": 97298,
-      "sourceBytes": 10838034,
-      "sha256": "9a66cf94d6bc2cd18a25f691c792b267bf3cae7b157bb5f8c93f4c1455f5150b",
-      "masterSHA256": "e863d55552a70ed0edb0fc3478357d2b54686e8233b1fcfbd03124f35739982e"
-    },
-    {
-      "id": 27,
-      "name": "PKP Pecheneg",
-      "faces": 18124,
-      "materials": 8,
-      "file": "assets/kit27.webp",
-      "bytes": 100936,
-      "sourceBytes": 10838034,
-      "sha256": "2b1ba98170938396363933d5d75f7c9efb0a7fafc6b683af9e1c575bde738151",
-      "masterSHA256": "b5b3a1a44d006e2e21b1da8fd58ac6001bd57fef396fdca2f64df4135edbbc9b"
-    },
-    {
-      "id": 28,
-      "name": "MK46",
-      "faces": 20576,
-      "materials": 8,
-      "file": "assets/kit28.webp",
-      "bytes": 118336,
-      "sourceBytes": 10838034,
-      "sha256": "43cf99a42c7fb7fb1e262edef16f5c5af781879d99eba8023081aa962b7af1b8",
-      "masterSHA256": "0261e4ecf1c03e177378e11a29ae3a0a356c46296e7109f60095c089dfaaf85d"
-    },
-    {
-      "id": 29,
-      "name": "RPK",
-      "faces": 20388,
-      "materials": 8,
-      "file": "assets/kit29.webp",
-      "bytes": 113586,
-      "sourceBytes": 10838034,
-      "sha256": "99540436571e4f964f718a0ef184255fa0871f044e7e745272de48b0afe46ebc",
-      "masterSHA256": "e6bba70109d76c68e1601d8987350c7c4549a0d36fb7fc7b51f0e2b4fd765ff4"
     },
     {
       "id": 30,
@@ -372,17 +140,6 @@
       "masterSHA256": "ac288353c8d5f8a0b0f055a6c9523823ec3d91b3c08e698110151328dca12118"
     },
     {
-      "id": 32,
-      "name": "WA2000",
-      "faces": 40552,
-      "materials": 7,
-      "file": "assets/kit32.webp",
-      "bytes": 138174,
-      "sourceBytes": 10838034,
-      "sha256": "443954549f6b85f5bcce33e4c7e33981c4bdd1fef8de5f1e17a765606ddc0980",
-      "masterSHA256": "716cf3a76b1c352cd38c63c383c6537ebe416c76b0589fa15fcb9d581bffdc26"
-    },
-    {
       "id": 33,
       "name": "M21 EBR",
       "faces": 39088,
@@ -392,72 +149,6 @@
       "sourceBytes": 10838034,
       "sha256": "e89b2fa293ed4d326d69cbf9cfc98323aa69b447f704db02fd0bc94e26b97ffd",
       "masterSHA256": "1a3c5c9ea83c90eca229b56b91c25de13680c25db3674cab65c31ff8f9158aa3"
-    },
-    {
-      "id": 34,
-      "name": "Dragunov",
-      "faces": 40248,
-      "materials": 8,
-      "file": "assets/kit34.webp",
-      "bytes": 173790,
-      "sourceBytes": 10838034,
-      "sha256": "ddbbf28ad0eb70b9772202c7bef59f4366acfe59dab6ad89b4feb3d29dcf3628",
-      "masterSHA256": "f4815de7759a6a26d5473b9f5399f9e975cd87af03f45aea592d5f5671ff6219"
-    },
-    {
-      "id": 35,
-      "name": "M40A3",
-      "faces": 36396,
-      "materials": 6,
-      "file": "assets/kit35.webp",
-      "bytes": 139146,
-      "sourceBytes": 10838034,
-      "sha256": "f3484ca2ecf275284e44734116de28abeac328e6451df1eb4f9c309274d5fcb1",
-      "masterSHA256": "f6ed07709e3ecc8b11efb86853c39b3013e65d720018c5f5626dde0ff650ca9a"
-    },
-    {
-      "id": 36,
-      "name": "R700",
-      "faces": 35748,
-      "materials": 6,
-      "file": "assets/kit36.webp",
-      "bytes": 134984,
-      "sourceBytes": 10838034,
-      "sha256": "b13765de9aed52b3d3301944bfccf99f392c3322d5fce688d55992c98465cf7a",
-      "masterSHA256": "d49817af7da341cc72e1a9324f02fac80068b913006dce0c5258305d21ffef01"
-    },
-    {
-      "id": 37,
-      "name": "L118A",
-      "faces": 37048,
-      "materials": 7,
-      "file": "assets/kit37.webp",
-      "bytes": 132302,
-      "sourceBytes": 10838034,
-      "sha256": "0f57e98257997587787df6d33a0334f3d857ce85f8c4fb61b5ec51bad3ea86ac",
-      "masterSHA256": "8ad0e38b647fe22178c189a50110d52b90e9f6af72a0f5c31a22fed287716c81"
-    },
-    {
-      "id": 38,
-      "name": "MSR",
-      "faces": 41840,
-      "materials": 6,
-      "file": "assets/kit38.webp",
-      "bytes": 142074,
-      "sourceBytes": 10838034,
-      "sha256": "3a88537f94839e50373bd8a7c10a168068625ebb2dc71e0202b56793db02dfbf",
-      "masterSHA256": "62db3e51b1e12b0d5f250049a8e8832cccc5b2e6860d09cca4689065a546195d"
-    },
-    {
-      "id": 39,
-      "name": "RSASS",
-      "faces": 37636,
-      "materials": 7,
-      "file": "assets/kit39.webp",
-      "bytes": 131346,
-      "sourceBytes": 10838034,
-      "sha256": "60ecfa7c8badc809e8f7123b97f50c727db93b5890f33487cb8b371bb8c37d57",
-      "masterSHA256": "a7632c5f99397610416e404ea6327f5c3aec5aa8fbce3f0ed9e0944c9eaf9d20"
     },
     {
       "id": 40,
@@ -471,17 +162,6 @@
       "masterSHA256": "1aa2f70982fdf0d58d4f425595964001946a92754542727dd70c12379323aec6"
     },
     {
-      "id": 41,
-      "name": ".44 Magnum",
-      "faces": 8504,
-      "materials": 7,
-      "file": "assets/kit41.webp",
-      "bytes": 84620,
-      "sourceBytes": 10838034,
-      "sha256": "47f96d8e530bf08a874e225d4c2fa5294ad92ce50f5c0e1bc1ec1635cf0adfac",
-      "masterSHA256": "d7b1264260b3dba77acbbed725df822a39c730e3a7abbc93530344e53b0e25b6"
-    },
-    {
       "id": 42,
       "name": "M9",
       "faces": 7916,
@@ -493,72 +173,6 @@
       "masterSHA256": "c66e4a0f7fd01636d1fa1a27622b02c4bee73d6a9fcd0af5cabc4819e75427db"
     },
     {
-      "id": 43,
-      "name": "Desert Eagle",
-      "faces": 7564,
-      "materials": 6,
-      "file": "assets/kit43.webp",
-      "bytes": 74434,
-      "sourceBytes": 10838034,
-      "sha256": "dd401b4094672f53b63705391abe633ddf8a67268a2c3c7ebd4cd0829f2e2a6f",
-      "masterSHA256": "353f2f16a5f90ba6e77df4d3d5877cdf73b89f2c37925d5464d7ff488690e1c5"
-    },
-    {
-      "id": 44,
-      "name": "M1911",
-      "faces": 6836,
-      "materials": 5,
-      "file": "assets/kit44.webp",
-      "bytes": 59908,
-      "sourceBytes": 10838034,
-      "sha256": "c63d2d74f253137c24740721b221470333d70151ab4beba7e6588e099f63ba55",
-      "masterSHA256": "455436873f165b741640f6e43b0dbe6bf169be28c5a8b1220e3015f6e27c5be8"
-    },
-    {
-      "id": 45,
-      "name": "P99",
-      "faces": 7268,
-      "materials": 5,
-      "file": "assets/kit45.webp",
-      "bytes": 57382,
-      "sourceBytes": 10838034,
-      "sha256": "62fa529e3a08a15259bfce9c6a88e4f80f5c8cd5136eda7eaff8edb93ffb6c0c",
-      "masterSHA256": "870b04206ed4abf11c98790889d66f316c00389c97f2cca49038d48e2216c3e2"
-    },
-    {
-      "id": 46,
-      "name": "Five-seveN",
-      "faces": 7052,
-      "materials": 6,
-      "file": "assets/kit46.webp",
-      "bytes": 63936,
-      "sourceBytes": 10838034,
-      "sha256": "891ecb755f226a31f780fd82c89f88669fea38f2d5c1e608791fe7e6a05aa260",
-      "masterSHA256": "ff91f92113b4a05f96a9fab17879b3f7b33b2619510924dc9762b779c18f6d01"
-    },
-    {
-      "id": 47,
-      "name": "MP412",
-      "faces": 8288,
-      "materials": 7,
-      "file": "assets/kit47.webp",
-      "bytes": 58984,
-      "sourceBytes": 10838034,
-      "sha256": "3772d739d0cf097dd3f8a438f2eb604e2f48b312f6d4a0ae89189ac6827e9cd3",
-      "masterSHA256": "ac2168c9796f6dfa29d3efaa97087e8849677d9850490fd3158fceebd49e46b3"
-    },
-    {
-      "id": 48,
-      "name": "Glock 17",
-      "faces": 7052,
-      "materials": 5,
-      "file": "assets/kit48.webp",
-      "bytes": 57596,
-      "sourceBytes": 10838034,
-      "sha256": "b497f505d12e407ee2c7ee4e01dcccd35b5c5a07a6a4b964920402478341f2b0",
-      "masterSHA256": "448cc8667df131fae2f9503095b8a3446b74f7ab76880097ee3845b47e7420d4"
-    },
-    {
       "id": 49,
       "name": "Sig P226",
       "faces": 6620,
@@ -568,116 +182,6 @@
       "sourceBytes": 10838034,
       "sha256": "6d5855961bc5428c5a9d7911a4c5f5b1112e40858e134a55bede488e688579d6",
       "masterSHA256": "9edecf037b1bff344ad54f0bbf948854dbdf9955ef553a28dcf03deadd25d49c"
-    },
-    {
-      "id": 50,
-      "name": "PP2000",
-      "faces": 9104,
-      "materials": 5,
-      "file": "assets/kit50.webp",
-      "bytes": 60732,
-      "sourceBytes": 10838034,
-      "sha256": "e402b7f96c0f6078a2252eee7cc115ef58448cd450a5c002b06a35738b42e9c3",
-      "masterSHA256": "01e47b8bcc2d512c708790734e75a36c15b7022e21a30b22d70385aef935a19a"
-    },
-    {
-      "id": 51,
-      "name": "G18",
-      "faces": 8536,
-      "materials": 6,
-      "file": "assets/kit51.webp",
-      "bytes": 64180,
-      "sourceBytes": 10838034,
-      "sha256": "f16a3cede682cff37515834fae6881b034627558717b681021448c290f84824d",
-      "masterSHA256": "e3f774a166c39489321349003daa73a96bf72b738cafa97dcef6e5c8e546ef42"
-    },
-    {
-      "id": 52,
-      "name": "M93 Raffica",
-      "faces": 8672,
-      "materials": 5,
-      "file": "assets/kit52.webp",
-      "bytes": 60372,
-      "sourceBytes": 10838034,
-      "sha256": "80271b48373ca24e2541e2d6f57a1ee1e2ed728b36feedab254e0aa75e1cd5ce",
-      "masterSHA256": "92a5f67a98d32de519657f34cf51c3ceaf80a02d4c1be24b19b9ed2c10bbe493"
-    },
-    {
-      "id": 53,
-      "name": "TMP",
-      "faces": 9320,
-      "materials": 5,
-      "file": "assets/kit53.webp",
-      "bytes": 65360,
-      "sourceBytes": 10838034,
-      "sha256": "35c5462b64245882e3bf91e4a10a714cd5562341f65df7ab10640dae8c6a9fd6",
-      "masterSHA256": "ec529301661663df51d55a5112a00782864d26cd604dd3291d6ba974c6bf1550"
-    },
-    {
-      "id": 54,
-      "name": "FMG9",
-      "faces": 8752,
-      "materials": 5,
-      "file": "assets/kit54.webp",
-      "bytes": 68556,
-      "sourceBytes": 10838034,
-      "sha256": "bad0ce0bb3080280a9be0305bba0bc766ddde9a5dda4b92c8d68611954012aea",
-      "masterSHA256": "21222d446d40b6b48b5aafebebb2eff33573c8114edea7932b0bfe97f7058d57"
-    },
-    {
-      "id": 55,
-      "name": "MP9",
-      "faces": 8536,
-      "materials": 5,
-      "file": "assets/kit55.webp",
-      "bytes": 74894,
-      "sourceBytes": 10838034,
-      "sha256": "017c939ab3ba1efe5e1535ee6fe7082af801089d97fccc9f6a005d07e433891e",
-      "masterSHA256": "4230099c14a7d896a69bc5326d694e042cd4053b0a4b4f40d696948a58176b3d"
-    },
-    {
-      "id": 56,
-      "name": "Skorpion Vz. 61",
-      "faces": 9184,
-      "materials": 7,
-      "file": "assets/kit56.webp",
-      "bytes": 87806,
-      "sourceBytes": 10838034,
-      "sha256": "de990e32f4a9c5099c584d5df839956ba2cadded06acae4091ce4fbeaa2a6398",
-      "masterSHA256": "e043753d12fa0dee6bb13130bfb0e5be4425106e9f1d0c04e023806773a55e14"
-    },
-    {
-      "id": 57,
-      "name": "MAC-10",
-      "faces": 8888,
-      "materials": 5,
-      "file": "assets/kit57.webp",
-      "bytes": 61180,
-      "sourceBytes": 10838034,
-      "sha256": "2ee9e65ad3a120250b06116194b774efedfca0472e22cdc7c1fe7c9e8c701f1b",
-      "masterSHA256": "0974083702beb9533c311e35684dcb2cc6a647bd45df631495623548dc90c46c"
-    },
-    {
-      "id": 58,
-      "name": "Beretta 92FS Auto",
-      "faces": 9184,
-      "materials": 5,
-      "file": "assets/kit58.webp",
-      "bytes": 76214,
-      "sourceBytes": 10838034,
-      "sha256": "1499744c8729a9d34db02f5caf73a547ebdc4b0158cb892183739ed8cc90eccb",
-      "masterSHA256": "42f70842d2409fad0d4beecd1ad44513b52fea9409f7393f843d1724e2ef463d"
-    },
-    {
-      "id": 59,
-      "name": "Micro-Uzi",
-      "faces": 8888,
-      "materials": 5,
-      "file": "assets/kit59.webp",
-      "bytes": 55108,
-      "sourceBytes": 10838034,
-      "sha256": "31e1193bcf7b2845d9b0e52c7bb60e6c5467936ca01643db2d50b45cbaaf09e0",
-      "masterSHA256": "0d186996b9e308f5851b43cbbaca11befa83618f41b7d476db478e1292fc791b"
     },
     {
       "id": 60,
@@ -702,28 +206,6 @@
       "masterSHA256": "81ffacf631d0c61c2c29b9e19dc3d83a94d041ce4debd67dad1ec55ab0925a24"
     },
     {
-      "id": 62,
-      "name": "Striker",
-      "faces": 22872,
-      "materials": 7,
-      "file": "assets/kit62.webp",
-      "bytes": 94122,
-      "sourceBytes": 10838034,
-      "sha256": "0cda09d9f1ca1797bd4ad06b45e9590d97495c7848bc3ad94dd4449f1769319f",
-      "masterSHA256": "a0ae04cba32c037d0bcd6e73656491c9b258ee861c2aa7f5afa176dea3fb2fdd"
-    },
-    {
-      "id": 63,
-      "name": "Ranger",
-      "faces": 22408,
-      "materials": 7,
-      "file": "assets/kit63.webp",
-      "bytes": 99544,
-      "sourceBytes": 10838034,
-      "sha256": "31d336677f09a80ec0de7ec8f06b200f3e47b2a5374e08f297873095342b3e20",
-      "masterSHA256": "1cb5d1b0cab86c17b7c86cc54b4370fb830816a6289108d615788c5293287b03"
-    },
-    {
       "id": 64,
       "name": "M1014",
       "faces": 21876,
@@ -733,61 +215,6 @@
       "sourceBytes": 10838034,
       "sha256": "f6f66c9ee61b9e7f6bcf8bbabdfd72c7a63f8cf28c908e4919e4473614781f5d",
       "masterSHA256": "790a1fb46b955dc635939adab70050dca00efe6f69e59bbee6d40f744b2fc476"
-    },
-    {
-      "id": 65,
-      "name": "Model 1887",
-      "faces": 19096,
-      "materials": 7,
-      "file": "assets/kit65.webp",
-      "bytes": 112610,
-      "sourceBytes": 10838034,
-      "sha256": "e99502be26804d09fab92b126744f64638c633572156f4ef4750fb0e7934fc9c",
-      "masterSHA256": "753029d544b3d33aa24c3abe8f6d760ce29a69d61afdf53f50a427c447674732"
-    },
-    {
-      "id": 66,
-      "name": "W1200",
-      "faces": 19444,
-      "materials": 7,
-      "file": "assets/kit66.webp",
-      "bytes": 99500,
-      "sourceBytes": 10838034,
-      "sha256": "3e16147b611c3e6e58d010f77ca604f50c6004d1c79f5351f787a454ef9ad80e",
-      "masterSHA256": "7be7cd54fa9534b32526e4ff215afc8b8d079f8f63aeae0e04548a747ab31121"
-    },
-    {
-      "id": 67,
-      "name": "USAS-12",
-      "faces": 18580,
-      "materials": 7,
-      "file": "assets/kit67.webp",
-      "bytes": 94796,
-      "sourceBytes": 10838034,
-      "sha256": "0a2d36c0e25807bec8fa40a52d64b97a1a19ba58e500a41e301255977f04be84",
-      "masterSHA256": "b7881f2ede4c0f0a1e28ccc5a0c440bdffaf70061740c4e05a4c6ac6336dfe30"
-    },
-    {
-      "id": 68,
-      "name": "KSG-12",
-      "faces": 19936,
-      "materials": 7,
-      "file": "assets/kit68.webp",
-      "bytes": 105820,
-      "sourceBytes": 10838034,
-      "sha256": "6ce4ed4cd8f44fcbbf1d07505380565cfa9ff277ff8f54b4abbf43b103e88df9",
-      "masterSHA256": "60a1fb7493319391a27ede9e03952725fef5f13cb052f6325f00291593fe4c72"
-    },
-    {
-      "id": 69,
-      "name": "Remington 870",
-      "faces": 21176,
-      "materials": 7,
-      "file": "assets/kit69.webp",
-      "bytes": 109208,
-      "sourceBytes": 10838034,
-      "sha256": "ed4b554b5d7bf52a8d4376abecc3797a9321ab2f24d1eebd5d96bf9d4b74b298",
-      "masterSHA256": "0291a9fc1700f558539db29d9c701cd6a0ac8fc8e56d027545345b124f94ef97"
     },
     {
       "id": 70,
@@ -812,28 +239,6 @@
       "masterSHA256": "9e1bc5a8526d31b9f8c97d83d9880bab9cee57a8bcabb4d8772b32f0eed1aacd"
     },
     {
-      "id": 72,
-      "name": "Stinger",
-      "faces": 18584,
-      "materials": 7,
-      "file": "assets/kit72.webp",
-      "bytes": 84528,
-      "sourceBytes": 10838034,
-      "sha256": "8873a50f89b3766ab4fecffb847314c15a2eba2a7a98865901d159ef5ff0b841",
-      "masterSHA256": "4023d3acba9bcfdaadca983bb17712897572f54d6ee3f726d3e5c426bf606a4a"
-    },
-    {
-      "id": 73,
-      "name": "Javelin",
-      "faces": 17180,
-      "materials": 7,
-      "file": "assets/kit73.webp",
-      "bytes": 101806,
-      "sourceBytes": 10838034,
-      "sha256": "429aa4ba62a88e8dc07a5cf760d5987aad3f95337c205183739dc480997a7b82",
-      "masterSHA256": "f037f4534dc9d42089d66d1e9df66254a05af7eabf60b391beaf5fa6a880968d"
-    },
-    {
       "id": 74,
       "name": "RPG-7",
       "faces": 18044,
@@ -843,61 +248,6 @@
       "sourceBytes": 10838034,
       "sha256": "57af3540d6571d644c68a08dd9f4016e15cae17fe6566fb43d490bc6be39f909",
       "masterSHA256": "c6b8af49bb1cce3d0e001086aa11f3c2398e6f9a8c6683dd3f2df8de6c4f7950"
-    },
-    {
-      "id": 75,
-      "name": "SMAW",
-      "faces": 20172,
-      "materials": 7,
-      "file": "assets/kit75.webp",
-      "bytes": 97992,
-      "sourceBytes": 10838034,
-      "sha256": "f546f64d53ef61d7f3cf77436c53edb0d1f3ef946612427a591c91a4020f268a",
-      "masterSHA256": "5407864e547cf43fb883e301045a372e2d2f8c495c4cb63a717b6bf9ab8af587"
-    },
-    {
-      "id": 76,
-      "name": "XM25",
-      "faces": 20660,
-      "materials": 7,
-      "file": "assets/kit76.webp",
-      "bytes": 93052,
-      "sourceBytes": 10838034,
-      "sha256": "e7e51a8cc63cdef0ad0f179f8092f05d87235049c1165a5c4b0befb1f0618707",
-      "masterSHA256": "3f99df9669880833f1410fb13d566fa844bbee421f3f2a260f1f99a0fa661a27"
-    },
-    {
-      "id": 77,
-      "name": "M320 GLM",
-      "faces": 19660,
-      "materials": 7,
-      "file": "assets/kit77.webp",
-      "bytes": 87898,
-      "sourceBytes": 10838034,
-      "sha256": "c0a84a6fbf4d6d875d5976c2b73332e5584007ac4c7f4d6b8cc0f3a7f4465c97",
-      "masterSHA256": "889274a69509c42d40e3e8bb5b028069d846ac06150aabe45240f3700a948654"
-    },
-    {
-      "id": 78,
-      "name": "Carl Gustaf",
-      "faces": 18260,
-      "materials": 7,
-      "file": "assets/kit78.webp",
-      "bytes": 93796,
-      "sourceBytes": 10838034,
-      "sha256": "622ee30ad616149e404a42d7b0707249855b3d98a51665a9772df9d6b08bf722",
-      "masterSHA256": "9762f1c31e80ecbcc2e4c0b03474ca8fbc2e2e34ace112c02a094cae17a94b5b"
-    },
-    {
-      "id": 79,
-      "name": "M202 FLASH",
-      "faces": 19796,
-      "materials": 7,
-      "file": "assets/kit79.webp",
-      "bytes": 93500,
-      "sourceBytes": 10838034,
-      "sha256": "6f79d1c63c7e9d2520f09bee8169a9a9d93a27f826364927b4d5c7f3cb993c2e",
-      "masterSHA256": "964a244851a41c1625003ebacf5c75c6fbc2e06a5359129294a626ed3ca93581"
     }
   ]
 }

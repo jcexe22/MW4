@@ -1,12 +1,12 @@
 """Turn lossless render outputs into the authoring archive and measured art manifest."""
-import json,sys,hashlib,subprocess,zipfile
+import re,json,sys,hashlib,subprocess,zipfile
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 src=Path(sys.argv[1])
 out=Path(sys.argv[2])
 data=[]
 with zipfile.ZipFile(out,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
- for i in range(80):
+ for i in map(int,re.findall(r'id="pose-(\d+)"',(root/'index.html').read_text())):
   key='kit%02d'%i
   row=json.loads((src/(key+'.json')).read_text())
   web=(root/'assets'/(key+'.webp')).read_bytes()

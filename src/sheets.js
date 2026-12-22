@@ -146,6 +146,28 @@ function supportProp(kind){
   Dd(obj,0,.87,-.539,.089,.019,dark)
   F(obj,casework,0,1.066,-.067,.237,.135,.21,.017)
   Mn(obj,cu,0,1.075,-.178,.044,.032,.016)
+ }else if(kind==='helicopter'){
+  const glass=ze('_visor',0x5c777c)
+  Mn(obj,casework,0,0,0,.91,.87,1.97)
+  Mn(obj,glass,0,.1,-1.13,.84,.72,1.19)
+  Mn(obj,dark,0,-.42,-.95,.79,.45,1.36)
+  Mn(obj,casework,0,.72,.12,.62,.4,1.15)
+  Qs(obj,dark,[0,.75,0],[0,1.31,0],.085,12)
+  Qs(obj,casework,[0,.11,1],[0,.52,4.7],.24,12)
+  F(obj,dark,0,.9,4.62,.15,1.51,.59,.06,0,-.28)
+  F(obj,casework,0,.47,4.27,2,.12,.44,.035)
+  F(obj,tape,0,.46,4,.5,.47,.14,.02)
+  for(const k of [-1,1]){
+   F(obj,dark,k*.89,.03,.14,.08,.71,1.23,.03)
+   F(obj,glass,k*.932,.18,.13,.03,.28,.79,.01)
+   F(obj,casework,k*.94,-.16,.14,.044,.31,1.17,.018)
+   Mn(obj,casework,k*.78,-.39,.83,.31,.26,.96)
+   Mn(obj,dark,k*.47,.74,-.07,.28,.29,.92)
+   for(const j of [-1,1])Qs(obj,dark,[k*.65,-.46,j*.7],[k*.94,-1.02,j*.7],.055)
+   Qs(obj,dark,[k*.94,-1.02,1.52],[k*.94,-1.02,-1.47],.071)
+   Qs(obj,dark,[k*.94,-1.02,-1.47],[k*.94,-.88,-1.78],.071)
+   Mn(obj,k>0?cu:Qd,k*.98,.01,.59,.066,.056,.054)
+  }
  }else{
   Mn(obj,casework,0,0,0,.74,.71,2.41)
   Mn(obj,ze('_visor',0x42525a),0,.22,-1.31,.69,.55,1.04)
@@ -159,6 +181,13 @@ function supportProp(kind){
   F(obj,casework,0,.64,2.35,.123,1.24,.67,.038,0,-.33)
  }
  yu(obj)
+ if(kind==='helicopter'){
+  obj.rotor=xt(obj,0,1.31,0);obj.tail=xt(obj,.21,1,4.63)
+  for(let k=0;k<2;k++){
+   F(obj.rotor,dark,0,0,0,7.8,.044,.15,.015,k*$e/2)
+   F(obj.tail,dark,0,0,0,.064,1.44,.1,.012,0,k*$e/2)
+  }
+ }
  return obj
 }
 function supportItems(){
@@ -167,7 +196,7 @@ function supportItems(){
  function get(kind){
   if(!supportPool.has(kind))supportPool.set(kind,[])
   const pool=supportPool.get(kind),n=used.get(kind)||0
-  if(n>=8)return
+  if(n>=24)return
   const model=pool[n]||(pool[n]=supportProp(kind))
   used.set(kind,n+1);model.visible=true;return model
  }
@@ -178,24 +207,20 @@ function supportItems(){
   obj.rotation.y=d.turn
  }
  for(const a of match.areas){
+  if(!a.robot||a.hp<=0||a.until<=Vt)continue
   if(a.kind==='guard'){
    const obj=get('guard')
    if(!obj)continue
    obj.position.set(a.x,0,a.z)
    obj.rotation.y=a.trace?Math.atan2(a.x-a.trace.x,a.z-a.trace.z):Math.sin(Vt*1.6)*1.4
-  }else if(a.kind==='patrol'||a.kind==='direct'||a.kind==='flyover'){
-   const obj=get('flyover')
+  }else if(a.kind==='air'){
+   const heli=a.id===7||a.id===12
+   const obj=get(heli?'helicopter':'flyover')
    if(!obj)continue
-   const t=Vt-a.start
-   if(a.kind==='flyover'){
-    const d=qt(-35,35,Le(t/5))
-    obj.position.set(a.x+Math.cos(a.heading)*d,9,a.z+Math.sin(a.heading)*d)
-    obj.rotation.set(0,-a.heading-$e/2,-.18)
-   }else{
-    const r=t*.55
-    obj.position.set(a.x+Math.cos(r)*10,9+.32*Math.sin(t),a.z+Math.sin(r)*10)
-    obj.rotation.set(0,$e-r,.29)
-   }
+   obj.position.set(a.x,a.y,a.z)
+   obj.rotation.set(0,-a.heading,heli?.06:.16)
+   obj.scale.setScalar(a.id===12?1.13:heli?.93:.86)
+   if(heli){obj.rotor.rotation.y=Vt*37;obj.tail.rotation.x=Vt*45}
   }
  }
  for(const [kind,pool]of supportPool)for(let j=used.get(kind)||0;j<pool.length;j++)pool[j].visible=false

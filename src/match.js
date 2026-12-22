@@ -20,8 +20,8 @@ function start(){
  const map=integer(Ie.map,0,19,book.map),mode=integer(Ie.rule,0,19,book.mode)
  changeMap(map);addProps()
  match={map,mode,round:1,attack:0,roundEnd:0,double:[false,false],drops:[],areas:[],fx:[],zones:[],flags:[],bomb:null,caseId:-1,
-  serial:0,scans:[0,0],black:[0,0],jam:[0,0],emp:[0,0],next:1,until:0,text:'',end:integer(Ie.minutes,1,10,5)*60,force:null,champ:null,
-  nuke:null,gate:0,rotation:0,nextRotate:30,gunOrder:[0,15,27,43,52,62,37,7,44,30]}
+  serial:0,calls:[],next:1,until:0,text:'',end:integer(Ie.minutes,1,10,5)*60,force:null,champ:null,
+  nuke:null,gate:0,rotation:0,nextRotate:30,gunOrder:[0,15,25,42,13,60,33,5,49,30]}
  if(modeIs(2)){match.end=90;Ie.target=3}
  if(modeIs(7))match.attack=0
  if(modeIs(6))Ie.target=3
@@ -76,26 +76,27 @@ function equip(p,cl){
  p.slots=[p.load.primary,p.load.secondary];p.slot=0
  if(modeIs(13))p.slots=[match.gunOrder[Math.min(9,p.kills)]]
  if(modeIs(14))p.slots=[40]
- p.kit=p.slots[0];p.gear=modeIs(13,14,18,19)?[0,0]:[1,1]
+ p.kit=p.slots[0];p.gear=modeIs(12,13,14,18,19)?[0,0]:[1,1]
  for(const id of p.slots)p.ammo[id]=modeIs(14)?1:capacity(p,id)
  if(own(p))for(const id of p.slots)sheet(id)
- p.maxHp=has(p,14)?120:100;p.reload=0;p.swap=0
+ p.maxHp=100;p.reload=0;p.swap=0
 }
 function spawn(p,initial){
  const home=yy(p.x,p.z,.325)?coords(p):spot(p.x,p.z)
  Object.assign(p,home)
  if(p.beacon&&!initial){Object.assign(p,p.beacon);p.beacon=null}
  const bot=baseClass(p.id%10)
- // Only a minority of opponents counter automated support or scans.
- bot.perks=[[2,0,1,3,5,7,4,0,2,3,1,0][p.id%12],15,17]
- bot.primary=[0,15,30,8,10,6,15,31,0,21,0,12][p.id]
+ bot.primary=[0,15,30,8,13,5,15,31,0,21,0,11][p.id]
+ bot.perks=[3,p.id%3?9:25,p.id%2?22:20]
+ bot.streaks=p.id%4<2?[0,5,7]:[0,2,12]
+ bot.gear=[p.id%2,p.id%3===0?2:1]
  const remote=p.human&&!own(p)
  p.name=p.human?(remote?partner||'Guest':account||'Player'):gy[p.id]
- p.classIndex=book.active
+ p.botCall=Vt+1.2;p.botThrow=Vt+5+p.id%5
  equip(p,p.human?(remote?remoteKit:current()):bot)
  p.mastered=own(p)?book.pro.map((v,i)=>v>=50?i:-1):[]
  p.points??=0;p.assists??=0;p.travel??=0;p.lastKill??=-10;p.tokens??=[]
- Object.assign(p,{hp:p.maxHp,earned:[],slide:0,slideAfter:0,blind:0,slow:0,tagged:0,hack:0,holding:0,action:"",use:false,down:0,changed:false,contributors:{},toolDelay:0,castAt:-1,castEnd:-1,castId:0,stood:false,meleeOnly:false,prop:false})
+ Object.assign(p,{hp:p.maxHp,earned:[],slide:0,slideAfter:0,blind:0,slow:0,tagged:0,hack:0,holding:0,action:"",use:false,down:0,fireLatch:false,pendingFire:0,nextKit:-1,utilityUntil:0,utilityText:"",resisted:0,contributors:{},toolDelay:0,castAt:-1,castEnd:-1,castId:0,meleeOnly:false,prop:false})
  if(modeIs(12,18))role(p)
  if(own(p))replay=null
 }
@@ -133,7 +134,7 @@ function roundWin(team){
 function resetRound(){
  const m=match
  m.round++;m.attack=1-m.attack;m.roundEnd=0;m.end=Vt+90;m.bomb=null;m.areas=[];m.drops=[];m.fx=[];m.nuke=null
- m.scans=[0,0];m.black=[0,0];m.jam=[0,0];m.emp=[0,0]
+ m.calls=[]
  for(const p of Ke){p.streak=0;p.tokens=[];p.beacon=null;cp(p,true)}
  clearProps();addProps();zn=2.4;er=90;historyFrames=[];qs=[]
 }

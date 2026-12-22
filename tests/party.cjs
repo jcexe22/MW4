@@ -7,7 +7,12 @@ const nonce=require('node:crypto').randomUUID()
 const errors=[]
 async function user(browser,root,name){
  const p=await browser.newPage({viewport:{width:760,height:502}})
- p.setDefaultTimeout(16000)
+ p.setDefaultTimeout(30000)
+ await p.route(/\/game\.js(?:\?.*)?$/,async route=>{
+  const original=await route.fetch(),entry='return {catalog,defaults,has,pro,part,capacity,modeIs'
+  const body=(await original.text()).replace(entry,'window.partyProbe=src=>eval(src);'+entry)
+  await route.fulfill({response:original,body})
+ })
  p.on('pageerror',e=>{console.log(e);errors.push(e)})
  p.on('response',r=>{if(r.status()>=400&&!r.url().includes('favicon')){console.log(r.status(),r.url());errors.push(r.url())}})
  await p.goto(root)
@@ -25,6 +30,13 @@ async function run(){
  const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--disable-webgl','--disable-dev-shm-usage']})
  try{
   const a=await user(b,root,'tide_one'),c=await user(b,root,'ember_two')
+  await a.click('#close')
+  await a.click('#home [data-view=class]')
+  await a.selectOption('[data-field=primary]','5')
+  await a.selectOption('[data-field=secondary]','71')
+  await a.click('#desk .kitnav [data-view=perks]')
+  await a.click('[data-perk="9"]')
+  await a.click('#close');await a.click('#home [data-view=social]')
   await a.fill('#friendName','ember_two')
   await a.click('[data-online=request]')
   await c.click('[data-online=accept]')
@@ -39,8 +51,14 @@ async function run(){
   await c.waitForSelector('#catch')
   assert.ok((await c.textContent('#stageName')).includes('Foundry'))
   await c.click('#altcapture')
-  await c.waitForTimeout(3500)
-  await c.keyboard.press('KeyQ');await c.keyboard.press('KeyG');await c.waitForTimeout(1000)
+  // Keep combat away from the guest for this input relay check.
+  await a.evaluate(()=>window.partyProbe('for(const q of Ke){q.safe=60;q.brain.look=60};Ke.find(q=>q.human===2).tokens=[0];null'))
+  await c.waitForFunction(()=>window.partyProbe('!zn&&Vt>0&&rt[0].tokens.includes(0)'))
+  await c.keyboard.press('KeyQ');await c.keyboard.press('KeyG');await c.keyboard.press('Digit3')
+  for(const p of [a,c]){
+   await p.waitForFunction(()=>window.partyProbe('(()=>{const q=Ke.find(q=>q.human===2);return q.gear[0]===0&&q.slot===1&&activeSupport(q,0)&&match.calls.some(e=>e.by===q.id&&e.id===0)})()'))
+  }
+  console.log('The guest switched, threw G and called a UAV on both screens')
   if(await c.isVisible('#paused'))await c.click('#resume')
   await c.keyboard.press('Escape');await c.waitForSelector('#paused')
   await c.click('#quit')
@@ -56,6 +74,11 @@ async function run(){
   await a.waitForSelector('#loginName')
   await a.fill('#loginName','tide_one');await a.fill('#loginPassword',nonce)
   await a.click('[data-online=login]');await a.waitForSelector('[data-online=unblock]')
+  await a.click('#close');await a.click('#home [data-view=class]')
+  assert.equal(await a.inputValue('[data-field=primary]'),'5')
+  assert.equal(await a.inputValue('[data-field=secondary]'),'71')
+  assert.match(await a.textContent('.locker'),/Hardline/)
+  console.log('Login restored both saved slots and the chosen perk')
   assert.deepEqual(errors,[])
   console.log('Queue pairing, block, logout, login and contact persistence passed')
  }finally{await b.close()}

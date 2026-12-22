@@ -14,7 +14,7 @@ function obscured(p,q){
  }
  return false
 }
-return {catalog,defaults,has,pro,part,capacity,modeIs,role,individual,enemy,blockedRadar:p=>p.hack>Vt||match.emp[p.team]>Vt||match.jam[p.team]>Vt,goal,award,ready,spawn,leave,start,moving,action,commands,damage,radar,impact,spreadScale,zoomFov,
+return {catalog,defaults,has,pro,part,capacity,modeIs,role,individual,enemy,blockedRadar,decoyBlips,trigger,goal,award,ready,spawn,leave,start,moving,action,commands,damage,radar,impact,spreadScale,zoomFov,
  mapId:()=>built,environment,finished,winner,step,canRespawn,displayScore,limit,stat:(p,key)=>{if(own(p))note(key)},drawCrate,obscured,
  overlay,render,look,clearPaint,drawHand,mapName:()=>maps[match.map].toUpperCase(),modeName:()=>modes[match.mode].toUpperCase(),
  refresh,level,launch,mount,career,summary,binding,reset:()=>{book=cleanSave();save();refresh()},

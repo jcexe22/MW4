@@ -69,13 +69,14 @@ const shortcut=(key,label)=>'<button data-view="'+key+'">'+label+'</button>'
 function weaponField(c,k){
  const key=k?'secondary':'primary',id=c[key]
  let options=''
- for(let t=k&&c.perks[1]!==13?4:0;t<(k?8:4);t++){
+ for(const t of (k?[4,6,7]:[0,1,2,3])){
   options+='<optgroup label="'+groups[t]+'">'
-  for(let i=t*10;i<t*10+10;i++)if(!k||c.primary!==i)options+='<option value="'+i+'"'+(id===i?' selected':'')+'>'+names[i]+'</option>'
+  for(const i of weaponIds)if(catalog[i].type===t)options+='<option value="'+i+'"'+(id===i?' selected':'')+'>'+names[i]+'</option>'
   options+='</optgroup>'
  }
  const gun=catalog[id],extra=c.parts[k*2]===5||!k&&c.parts[1]===5
- const stats=[['Magazine',gun.mag+(extra?Math.ceil(gun.mag*.3):0)],['Damage',gun.dmg],['Rate',(1/gun.rate).toFixed(1)+'/s'],['Reload',(gun.refill/(c.perks[0]===0||c.parts[k*2]===6||!k&&c.parts[1]===6?1.5:1)).toFixed(2)+'s']]
+ const stats=ratings(gun,c,k)
+ const detail=gun.cycle+'  ·  '+(gun.mag+(extra?Math.ceil(gun.mag*.3):0))+' rounds  ·  '+(gun.refill/(c.parts[k*2]===6||!k&&c.parts[1]===6?1.5:1)).toFixed(2)+'s reload'
  const finish=c.camo[k]
  return `<article class="weapon">
   <div class="wpheading"><span><b>${k+1}</b> ${k?'Secondary':'Primary'}</span><small>${groups[gun.type]}</small></div>
@@ -84,7 +85,8 @@ function weaponField(c,k){
    <div class="kit-profile"><img src="${J('kit-profiles').src}" alt="" style="left:-${(id%8)*100}%;top:-${Math.floor(id/8)*100}%"></div>
    <canvas width="896" height="504" data-sheet="${id}" data-finish="${finish}" aria-hidden="true"></canvas>
   </div>
-  <div class="specs">${stats.map(([label,stat])=>'<span>'+label+'<b>'+stat+'</b></span>').join('')}</div>
+  <div class="handling">${detail}</div>
+  <div class="specs" aria-label="Arcade ratings out of 100">${stats.map((stat,j)=>'<span>'+statLabels[j]+'<b>'+stat+'</b><i style="width:'+stat+'%"></i></span>').join('')}</div>
   <div class="fields">${select('Attachment','parts.'+(k*2),attachments,c.parts[k*2])}${select('Camo','camo.'+k,camos,finish)}</div>
   ${!k&&c.perks[0]===5?select('Bling slot','parts.1',attachments,c.parts[1]):''}
  </article>`
@@ -100,21 +102,21 @@ function classEditor(c){
    <div class="fields">${select('Lethal   /   '+keyName('G'),'gear.0',items[0],c.gear[0])}${select('Tactical   /   '+keyName('X'),'gear.1',items[1],c.gear[1])}</div>
    <div class="knife"><span>Melee</span><strong>${keyName('V')} &nbsp; Knife</strong></div>
    <button class="kitlist" data-view="perks"><b>Perks <span>›</span></b>${c.perks.map((id,j)=>'<span><i class="tone'+j+'">'+(j+1)+'</i>'+perks[id][0]+(book.pro[id]>=50?' ★':'')+'</span>').join('')}</button>
-   <button class="kitlist" data-view="streaks"><b>Killstreaks <span>›</span></b>${c.streaks.map((id,j)=>'<span><i>'+(j+3)+'</i>'+streaks[id][1]+'<small>'+requirement({load:c},id)+' kills</small></span>').join('')}</button>
+   <button class="kitlist" data-view="streaks"><b>Killstreaks <span>›</span></b>${c.streaks.map((id,j)=>'<span><i>'+(j+3)+'</i>'+streaks[id][1]+'<small>'+(streaks[id][0]-(c.perks.includes(9)?1:0))+' kills</small></span>').join('')}</button>
   </aside>
  </div>
- <p class="lockernote">${Je==='pause'?'Changes apply on respawn. ':'Changes save automatically. '}Overkill unlocks a second primary. Bling unlocks a second attachment.</p>`
+ <p class="lockernote">${Je==='pause'?'Changes apply on respawn. ':'Changes save automatically. '}Ratings are out of 100. Bling adds a second primary attachment.</p>`
 }
 function choices(c,streak){
- let html=streak?'<p>Pick three. Click a selected streak to replace it, then choose its replacement. Death resets your run. Earned calls stay available.</p>':'<p>Choose one perk in each tier. Earn 50 eliminations or objective points with a perk for Pro status.</p>'
+ let html=streak?'<p>Pick three of seven. Select a slot, then a reward. Press 3, 4 or 5 when ready. Unused calls survive respawn.</p>':'<p>Choose one perk in each tier. Equipped perks are automatic. Earn a star at 50 eliminations or objective points.</p>'
  const list=streak?streaks:perks
  let selected=c.streaks
  if(streak)html+='<div class="classbar">'+selected.map((v,k)=>'<button data-replace="'+k+'" class="'+(k===viewClass?'active':'')+'">'+(k+3)+'   /   '+streaks[v][1]+'</button>').join('')+'</div>'
- for(const [j,[lo,hi]] of (streak?[[0,25]]:tiers).entries()){
-  html+=(streak?'':'<h3>'+['01   /   Fieldcraft','02   /   Combat','03   /   Awareness'][j]+'</h3>')+'<div class="pagegrid">'
-  for(let i=lo;i<hi;i++){
+ for(const [j,ids] of (streak?[rewardIds]:tiers).entries()){
+  html+=(streak?'':'<h3>'+['01   /   Fieldcraft','02   /   Support','03   /   Survival'][j]+'</h3>')+'<div class="pagegrid">'
+  for(const i of ids){
    const active=(streak?selected:c.perks).includes(i)
-   html+='<button class="'+(active?'active':'')+'" data-'+(streak?'reward':'perk')+'="'+i+'"><b>'+(streak?(list[i][0]-(c.perks[1]===9?1:0))+'  /  '+list[i][1]:list[i][0]+(book.pro[i]>=50?'   ★ PRO':''))+'</b><small>'+(streak?list[i][2]:list[i][1]+'  ·  '+Math.min(50,book.pro[i])+'/50')+'</small></button>'
+   html+='<button class="'+(active?'active':'')+'" data-'+(streak?'reward':'perk')+'="'+i+'"><b>'+(streak?(list[i][0]-(c.perks[1]===9?1:0))+'  /  '+list[i][1]:list[i][0]+(book.pro[i]>=50?'   ★':''))+'</b><small>'+(streak?list[i][2]:list[i][1]+'  ·  '+Math.min(50,book.pro[i])+'/50')+'</small></button>'
   }
   html+='</div>'
  }
@@ -133,7 +135,7 @@ function summary(){
   top.lastElementChild.textContent=modeIs(19)?Math.floor(Vt)+'s':'Best run '+p.best
  }
 }
-const keyList={KeyW:'Forward',KeyS:'Back',KeyA:'Left',KeyD:'Right',KeyR:'Reload',KeyF:'Inspect',KeyQ:'Switch',KeyC:'Crouch / slide',KeyE:'Interact',KeyV:'Knife',KeyG:'Lethal',KeyX:'Tactical',KeyB:'Change class',KeyT:'Bonus call'}
+const keyList={KeyW:'Forward',KeyS:'Back',KeyA:'Left',KeyD:'Right',KeyR:'Reload',KeyF:'Inspect',KeyQ:'Switch',KeyC:'Crouch / slide',KeyE:'Interact',KeyV:'Knife',KeyG:'Lethal',KeyX:'Tactical',KeyT:'Bonus call'}
 const binding=code=>Object.keys(keyList).find(k=>(book.bind[k]||k)===code)||code
 function panel(name,stay=false){
  const c=current(),target=J('pages'),scroll=stay?J('desk').scrollTop:0
@@ -152,7 +154,7 @@ function panel(name,stay=false){
    html+='<h3>'+title+'</h3><div class="grid3">'+group.map(q=>'<div class="stat">'+q.name+'<div class="bar"><div style="width:'+Math.min(100,100*q.value/q.goal)+'%"></div></div><small>'+Math.min(q.goal,q.value)+' / '+q.goal+'   ·   '+(book.counts[q.id]?'Complete':'+'+q.xp+' XP')+'</small></div>').join('')+'</div>'
   }
  }
- if(name==='stats')for(const [key,list] of [['Medals',Object.entries(book.medals)],['Modes',modes.map((v,i)=>[v,book.totals['mode'+i]])],['Maps',maps.map((v,i)=>[v,book.totals['map'+i]])],['Equipment',names.map((v,i)=>[v,book.totals['gun'+i]])]]){
+ if(name==='stats')for(const [key,list] of [['Medals',Object.entries(book.medals)],['Modes',modes.map((v,i)=>[v,book.totals['mode'+i]])],['Maps',maps.map((v,i)=>[v,book.totals['map'+i]])],['Equipment',[...weaponIds.map(i=>[names[i],book.totals['gun'+i]]),['Knife',book.totals.Knife]]]]){
   html+='<h3>'+key+'</h3><div class="grid3">'+(list.length?list.map(([k,v])=>'<div class="stat">'+escaped(k)+'<b>'+(v||0)+'</b></div>').join(''):'<p>No medals yet.</p>')+'</div>'
  }
  if(name==='bind')html='<p>Choose an action, then press a letter. Existing keys swap places.</p><div class="pagegrid">'+Object.entries(keyList).map(([k,v])=>'<button data-bind="'+k+'"><b>'+v+'   /   '+(editKey===k?'Press a letter':(book.bind[k]||k).slice(3))+'</b></button>').join('')+'</div>'
@@ -172,7 +174,7 @@ function updated(reopen=true){
 }
 function mount(){
  Mc('cast-art').then(image=>castAtlas=image).catch(()=>{})
- J('controlList').innerHTML=bu([['Action','Keyboard','Controller'],['Move / look','WASD / mouse','Sticks'],['Fire / aim','Left / right click','RT / LT'],['Run / slide','Shift / C','LS / B'],['Jump','Space','A'],['Reload','R','X'],['Switch','1, 2 or Q','Y'],['Inspect','F','D-pad up'],['Knife','V','RS'],['Lethal / tactical','G / X','RB / LB'],['Interact / pickup','E','D-pad down'],['Streaks','3, 4, 5','D-pad L, R, View'],['Bonus call','T','Keyboard'],['One Man Army','B','Keyboard'],['Scoreboard','Tab','View'],['Pause','Esc','Start']])
+ J('controlList').innerHTML=bu([['Action','Keyboard','Controller'],['Move / look','WASD / mouse','Sticks'],['Fire / aim','Left / right click','RT / LT'],['Run / slide','Shift / C','LS / B'],['Jump','Space','A'],['Reload','R','X'],['Switch','1, 2 or Q','Y'],['Inspect','F','D-pad up'],['Knife','V','RS'],['Lethal / tactical','G / X','RB / LB'],['Interact / pickup','E','D-pad down'],['Streaks','3, 4, 5','D-pad L, R, View'],['Bonus call','T','Keyboard'],['Scoreboard','Tab','View'],['Pause','Esc','Start']])
  J('extraOptions').innerHTML=[['autoHop','Bunny hopping'],['announce','Spoken callouts'],['subtitles','Match announcements']].map(([k,v])=>'<label class="set">'+v+'<input type="checkbox" data-pref="'+k+'" '+(book[k]?'checked':'')+'></label>').join('')
  document.addEventListener('keydown',e=>{
   if(!di&&Je==='menu'&&e.code==='Enter'&&!e.repeat&&document.activeElement===document.body){e.preventDefault();J('play').click();return}
@@ -211,12 +213,12 @@ function mount(){
   if('bind'in d){editKey=d.bind;panel(page,true);return}
   if('emblem'in d){book.emblem=+d.emblem;updated();return}
   if('banner'in d){book.banner=+d.banner;updated();return}
-  if('perk'in d){const n=+d.perk;c.perks[n<8?0:n<17?1:2]=n;updated();return}
+  if('perk'in d){const n=+d.perk;c.perks[tiers.findIndex(ids=>ids.includes(n))]=n;updated();return}
   if('replace'in d){viewClass=+d.replace;panel(page,true);return}
   if('reward'in d){
    const id=+d.reward
    if(c.streaks.includes(id))viewClass=c.streaks.indexOf(id)
-   else{c.streaks[viewClass]=id;c.streaks.sort((a,b)=>a-b);viewClass=(c.streaks.indexOf(id)+1)%3}
+   else{c.streaks[viewClass]=id;c.streaks.sort(orderRewards);viewClass=(c.streaks.indexOf(id)+1)%3}
    updated();return
   }
   if(b.id==='prestige'&&level()===70&&book.prestige<10){

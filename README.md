@@ -16,29 +16,48 @@ If the HUD appears over an empty map, open **Esc → Fix blank screen → Resume
 | Space | Jump, hold for repeat jumps |
 | 1, 2, Q or wheel | Switch between equipped slots |
 | R and F | Reload and inspect |
-| E | Swap the active slot, refill a matching item, claim supplies or hold at a site |
+| E | Swap the matching primary or secondary slot, refill a matching item, claim supplies or hold at a site |
 | V | Knife |
 | G and X | Lethal and tactical equipment |
 | 3, 4 and 5 | Call selected rewards in threshold order |
 | T | Use a bonus reward from a supply drop |
-| B | Rotate class once with One Man Army |
 | Tab and Esc | Scoreboard and pause menu |
 
 Search & Destroy is first to three rounds. Attackers hold E inside A or B. Defenders can disarm an active site. The clock pauses at zero while a site remains armed. The killcam uses recorded player poses. It does not record a video file.
+
+## Beta rules
+
+Choose **three** rewards per class. Press the key shown next to a gold READY row. Unused charges survive a respawn. Your run resets on death. A new Search & Destroy round resets all charges. Support eliminations do not generate further rewards.
+
+| Reward | Kills | Effect |
+| --- | ---: | --- |
+| UAV | 3 | Up to 30 seconds of team radar |
+| Care Package | 4 | One supply crate, claimed with E |
+| Counter-UAV | 5 | Up to 24 seconds of radar disruption |
+| Sentry Gun | 6 | Destructible ground guard |
+| Attack Helicopter | 7 | Up to 20 seconds of air support |
+| Pave Low | 10 | Armoured patrol for up to 26 seconds |
+| Tactical Nuke | 25 | Five-second victory countdown |
+
+Air and ground support have health bars. Red marks enemy support and blue marks allied support. Arrows beside the timers point towards them. The last active UAV or Counter-UAV controls its team's radar effect. Care packages grant a charge on an existing key or a bonus on T. The status feed reports who called each reward and when it was destroyed.
+
+Choose one of each pair. Marathon changes sprint transitions, while Bling unlocks a second primary attachment. Hardline lowers all three thresholds by one, while Lightweight increases movement speed. Awareness reveals nearby movement and devices, while Resilience reduces area damage and disruption. Stars track mastery.
+
+Infected, Gun Game, One in the Chamber, Prop Hunt and Parkour Trials disable perks, support and throwables. Use Team Deathmatch to try a full class. Each new life starts with one lethal and one tactical item.
 
 ## What is included
 
 * Pier 09 and 19 additional layouts using the original industrial art kit. New layouts share scenery and use different obstacle and lane plans.
 * 20 rule sets, including objective modes, arena sizes, individual play and solo trials. The selection screen gives the rules for each.
-* 80 arcade equipment profiles across eight categories, plus a knife. They use the three supplied animation rigs with procedural model variations, per-item tuning, attachments, material finishes, and pose sheets. The names are inventory labels. These are original game props with shared parts.
+* 22 items, including a knife and 21 arcade profiles across seven categories. The 12 primary and nine secondary choices keep their original save IDs. Old classes with retired entries receive compatible replacements. The six ratings show accuracy, damage, range, fire rate, mobility and control on a scale of 1–100. They use the three supplied animation rigs with procedural model variations, per-item tuning, attachments, material finishes, and pose sheets. The names are inventory labels. These are original game props with shared parts.
 * The Loadouts screen shows class tabs, the equipped pair and a side preview. The HUD shows each slot, perk tier, equipment count and streak threshold. A spent reward can be earned again after respawning. The special modes with fixed equipment disable support.
 * The compatibility renderer streams selected six-pose sheets. The WebGL renderer draws the equipment in 3D. A separate 24-frame glove sequence animates throws. Surface masks add roughness, wear and metal variation to six environment materials on supported devices.
-* 25 perks, 25 killstreaks, 10 lethal and 10 tactical choices, attachments, camos, sleeve colours, emblems and calling cards. Support uses in-match effects, automated patrols and reticle-directed bursts. There are no separate controllable vehicle interiors or cinematics.
+* Six perks, seven killstreaks, 10 lethal and 10 tactical choices, attachments, camos, sleeve colours, emblems and calling cards.
 * Barracks, match history, medals, 100 career challenges and rotating daily and weekly goals. Original guest saves are read from the original browser storage key on the same origin. An offline file, a different domain or another browser may have separate storage. Server accounts keep a separate profile.
 
 ## Artwork and transfer sizes
 
-The 80 equipment sheets in [kits.json](kits.json) total 867,042,720 bytes as 32-bit, uncompressed TGA masters. This measures raster artwork including transparency across six views per sheet. The same sheets occupy 7,642,520 bytes as WebP files. The website loads these on demand. The original models and source art stay separate from this measurement. Nothing in the build requires a minimum download size.
+The 21 active equipment sheets in [kits.json](kits.json) occupy 2,038,114 bytes in WebP and stream on demand. Their original 32-bit TGA masters occupy 227,598,714 bytes including transparency. The website never downloads the masters. Retired artwork remains in the repository for backwards reference. The active roster uses the pose IDs in the HTML.
 
 The lobby uses an original generated sunset illustration. Surface masks are derived from the supplied Yardline HD industrial texture plates. The asset pipeline uses the existing character and prop rigs. No third-party weapon models are included.
 
@@ -60,9 +79,11 @@ node tools/build.mjs --check
 node tools/build.mjs ../Yardline-HD-MW4.html
 ```
 
-With Playwright and Chromium available, run `node tests/browser.cjs`, `node tests/inputs.cjs` and `node tests/party.cjs`. To use a local browser executable set CHROMIUM. These checks use local HTTP servers and an in-memory test database. The browser suite tests one paired layout per rule set and scripted interactions. It does not cover every possible match combination or establish a hardware frame rate.
+With Playwright and Chromium available, run `node tests/browser.cjs`, `node tests/inputs.cjs` and `node tests/party.cjs`. To use a local browser executable set CHROMIUM. These checks use local HTTP servers and an in-memory test database. The browser suite exercises each rule set and scripted objectives. Run `ALL_PAIRS=1 node tests/browser.cjs` for a one-second startup, physics and pixel check of all 400 combinations. The input suite also runs a bot match to completion.
 
-Run `node tests/view.cjs safe images webgl blank lost manual` to check the scene pixels before and after respawn, including a WebP outage, a blank frame buffer, a lost graphics context and a manual switch. With Playwright Firefox installed, `node tests/view.cjs firefox` checks Custom 04 with its two WebP sheets unavailable. The independent PNG previews and emergency sprites can be rebuilt with `sh tools/preview-atlas.sh` and ImageMagick.
+Run `node tests/support.cjs safe`, `node tests/support.cjs firefox` and `node tests/support.cjs webgl` for the deterministic perk, reward, input, migration and shootdown tests. Set CAPTURES to an output directory for screenshots. The tests instrument local copies of the game in browser memory.
+
+Run `node tests/view.cjs safe images network webgl blank lost manual` to check the scene pixels before and after respawn, including a WebP outage, a blank frame buffer, a lost graphics context and a manual switch. With Playwright Firefox installed, `node tests/view.cjs firefox` checks Custom 04 with its two WebP sheets unavailable. The independent PNG previews and emergency sprites can be rebuilt with `sh tools/preview-atlas.sh` and ImageMagick.
 
 The original art, embedded engine, fonts and licence text came from the supplied Yardline HD file. See [NOTICES.txt](NOTICES.txt). No commercial game assets or external model libraries were imported.
 

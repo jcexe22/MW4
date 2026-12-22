@@ -4,36 +4,62 @@ function keyCap(label,x,y,active=false){
  mt(x,y,22,21,active?'#172027':'#f1f2ec',3)
  vt(label,x+11,y+11,15,active?'white':'#0e1418','center')
 }
-const perkMarks=words('↻|+|◒|»|⬟|◇|⇄|◉|✦|−|»|◒|✧|Ⅱ|+|⬟|⇄|◌|†|◎|◈|⚙|⬡|»|✚')
+// The radio and health bars are drawn from the same entities the simulation uses.
+function callFeed(p,w){
+ const x=w/2
+ let row=0
+ for(const call of match.calls){
+  const who=Ke[call.by],bad=enemy(p,who),side=who===p?'YOU':bad?'ENEMY':'FRIENDLY'
+  const color=bad?'#ff9279':who===p?keyFill:'#83d6ff',y=110+row*29
+  const label=streaks[call.id][1].toUpperCase()+(call.down?' DOWN':'')
+  const text=side+(who===p?'':'  '+who.name)+'    /    '+label
+  fe.save();fe.font='bold 17px Cond'
+  const width=Math.ceil(fe.measureText(text).width)+40
+  fe.globalAlpha=Le((5-Vt+call.time)*2)
+  mt(x-width/2,y,width,26,panelInk,3);mt(x-width/2,y,4,26,color)
+  vt(text,x,y+14,17,color,'center')
+  fe.restore()
+  if(++row===2)break
+ }
+}
 function equipmentHUD(p,w,h){
- const m=match,disabled=m.emp[p.team]>Vt||p.hack>Vt
- const locked=modeIs(19,12,18,13,14),thin=w<825,base=thin?190:231
+ const m=match,disabled=p.hack>Vt
+ const locked=modeIs(19,12,18,13,14),thin=w<825,base=thin?196:244
  const bottom=h-(pi?73:92),left=w-24-base
  if(!locked){
-  let i=0
-  for(const id of p.load.perks){
-   const col=['#88daff','#ff9885','#f4da84'][i]
-   const y=(thin?143:176)+i*27
-   const active=id===0&&p.reload||id===1&&p.badge==='RESUPPLIED'&&p.badgeTime>0||id===3&&p.sprint>.4||id===10&&p.zoom>.4||id===15&&p.flinch>.01||id===16&&(p.swap||p.castEnd>Vt)||id===17&&p.move>.1||id===24&&p.down
-   const label=perks[id][0]+(pro(p,id)?'  ★':'')+(id===6?'  ['+keyName('B')+']':'')
-   mt(24,y,thin?148:167,24,active?col:panelInk,3)
-   mt(24,y,3,24,col)
-   vt(perkMarks[id],42,y+12,15,active?'#101b22':col,'center','bold FONTpx sans-serif')
-   vt(label,58,y+13,15,active?'#101b22':'#f4f6f6')
-   i++
+  const top=thin?192:205
+  for(const [i,id] of p.load.perks.entries()){
+   const col=['#88daff','#ff9885','#f4da84'][i],y=top+i*29
+   const boosted=id===3&&p.sprint>.1||id===25&&p.move>.1||id===22&&p.resisted>Vt||id===20&&!blockedRadar(p)&&Ke.some(q=>enemy(p,q)&&q.hp&&q.safe<=0&&aware(p,q))
+   const status=id===9?'−1':id===5?p.load.parts[1]?'×2':'1/2':boosted?'ON':''
+   mt(24,y,169,26,boosted?col:panelInk,3);mt(24,y,3,26,col)
+   vt(i+1,41,y+14,16,boosted?'#101b22':col,'center')
+   vt(perks[id][0]+(pro(p,id)?' ★':''),56,y+14,17,boosted?'#101b22':'#f4f6f6')
+   vt(status,184,y+14,14,boosted?'#101b22':col,'right')
   }
   const alerts=[]
-  for(const [until,label]of [[m.scans[p.team],'UAV'],[m.black[p.team],'BLACKBIRD'],[m.jam[p.team],'RADAR JAMMED'],[m.emp[p.team],'EMP'],[p.hack,'DISRUPTED'],[p.slow,'SLOWED']]){
-   if(until>Vt)alerts.push(label+'  '+Math.ceil(until-Vt)+'s')
+  if(disabled)alerts.push(['DISRUPTED',p.hack,true])
+  if(p.slow>Vt)alerts.push(['SLOWED',p.slow,true])
+  for(const a of m.areas){
+   if(!a.robot||!a.hp||a.until<=Vt)continue
+   const hostile=enemy(p,Ke[a.by])
+   if(!alerts.some(r=>r[0]===a.title&&r[2]===hostile))alerts.push([a.title,a.until,hostile,a])
   }
-  for(const a of m.areas)if(a.by===p.id&&(a.robot||a.kind==='guided')&&!a.j)alerts.push((a.title||a.kind).toUpperCase()+'  '+Math.ceil(a.until-Vt)+'s')
-  if(alerts.length){
-   const y=(thin?143:176)+86
-   for(let n=0;n<Math.min(3,alerts.length);n++){
-    mt(24,y+n*24,168,22,'#122531e8',2);vt(alerts[n],35,y+n*24+11,14,'#9be6ff')
-   }
+  alerts.sort((a,b)=>Number(b[2])-Number(a[2])||b[1]-a[1])
+  const bonus=p.tokens.find(id=>!p.load.streaks.includes(id))
+  const start=bottom-117
+  const available=Math.floor((start-(bonus!=null?38:0)-(top+96))/26)
+  for(let k=0;k<Math.min(4,available,alerts.length);k++){
+   const [label,until,bad,a]=alerts[k],y=top+95+k*26
+   const col=bad?'#ff997b':'#8ddaef'
+   const angle=a?mi(Math.atan2(a.x-p.x,p.z-a.z)-p.yaw):0
+   const dir=!a?'!':angle<-.32?'◀':angle>.32?'▶':a.kind==='air'?'▲':'◆'
+   mt(24,y,thin?185:209,24,panelInk,3)
+   vt(dir,40,y+13,12,col,'center','bold FONTpx sans-serif')
+   vt(label,54,y+13,16,col)
+   vt(Math.ceil(until-Vt)+'s',thin?201:225,y+13,15,col,'right')
   }
-  if(!disabled&&(m.scans[p.team]>Vt||m.black[p.team]>Vt)){
+  if(!blockedRadar(p)&&activeSupport(p,0)){
    const r=w<740?53:69
    fe.save();fe.translate(23+r,23+r);fe.rotate((Vt%2)*$e)
    fe.beginPath();fe.moveTo(0,0);fe.arc(0,0,r,-1.24,0);fe.fillStyle='#7ee4fa30';fe.fill()
@@ -41,24 +67,28 @@ function equipmentHUD(p,w,h){
   }
   for(let j=0;j<3;j++){
    const id=p.load.streaks[j],amount=p.tokens.filter(t=>t===id).length,need=requirement(p,id)
-   const on=!!amount&&!disabled,spent=!on&&p.earned?.includes(id),y=bottom-102+j*34
+   const on=!!amount&&!disabled,spent=!on&&p.earned?.includes(id),y=start+j*39
    const ink=on?'#10181c':'#fbf9f2',fill=on?keyFill:panelInk
-   mt(24,y,base,30,fill,3);keyCap(String(j+3),30,y+4,on)
-   vt(streaks[id][1].toUpperCase(),60,y+16,thin?13:15,ink)
-   vt(disabled?'EMP':on?amount>1?'×'+amount:'READY':spent?'USED':p.streak+'/'+need,base+15,y+16,14,on?'#151f22':keyFill,'right')
-   mt(24,y+29,base*Le(p.streak/need),2,on?'white':keyFill)
+   mt(24,y,base,34,fill,3);keyCap(String(j+3),30,y+6,on)
+   vt(streaks[id][1].toUpperCase(),60,y+18,thin?13:16,ink)
+   vt(disabled?'EMP':on?amount>1?'×'+amount:'READY':spent?'USED':p.streak+'/'+need,base+15,y+18,thin?14:16,on?'#151f22':keyFill,'right')
+   mt(24,y+32,base*Le(p.streak/need),2,on?'white':keyFill)
   }
-  const bonus=p.tokens.find(id=>!p.load.streaks.includes(id))
-  if(bonus!=null){mt(24,bottom-139,base,30,keyFill,3);keyCap(keyName('T'),30,bottom-135,true);vt(streaks[bonus][1],60,bottom-123,15,'#13191c')}
+  if(bonus!=null){mt(24,start-37,base,32,keyFill,3);keyCap(keyName('T'),30,start-32,true);vt(streaks[bonus][1],60,start-20,16,'#13191c')}
+  if(p.utilityUntil>Vt){
+   mt(left,bottom-178,base,30,panelInk,3)
+   vt(p.utilityText,left+base/2,bottom-162,thin?13:15,keyFill,'center')
+  }
   for(let j=0;j<2;j++){
-   const enabled=p.gear[j]>0,remote=!j&&m.areas.some(a=>a.by===p.id&&a.kind==='remote')
-   const y=bottom-128+31*j
-   mt(left,y,base,28,panelInk,3);keyCap(keyName(j?'X':'G'),left+5,y+3)
-   vt(remote?'Detonate':items[j][p.load.gear[j]],left+35,y+15,16,enabled||remote?'white':'#b5b8bc')
-   vt(remote?'ARMED':enabled?'× '+p.gear[j]:'EMPTY',w-33,y+15,14,enabled||remote?keyFill:'#c8c8c8','right')
+   const enabled=p.gear[j]>0,remote=!j&&m.areas.some(a=>a.by===p.id&&a.kind==='remote'&&a.until>Vt)
+   const y=bottom-144+40*j
+   mt(left,y,base,36,panelInk,3);keyCap(keyName(j?'X':'G'),left+6,y+7)
+   gearArt(p.load.gear[j]+10*j,left+46,y+19,.42,-.2)
+   vt(remote?'Detonate':items[j][p.load.gear[j]],left+65,y+19,thin?14:17,enabled||remote?'white':'#b5b8bc')
+   vt(remote?'ARMED':enabled?'× '+p.gear[j]:'EMPTY',w-33,y+19,thin?12:15,enabled||remote?keyFill:'#c8c8c8','right')
   }
  }else if(!modeIs(19)){
-  mt(24,bottom-32,base,28,panelInk,3);vt('STREAKS OFF   /   '+modes[m.mode].toUpperCase(),32,bottom-17,13,keyFill)
+  mt(24,bottom-32,base,28,panelInk,3);vt('FIXED KIT   /   '+modes[m.mode].toUpperCase(),32,bottom-17,13,keyFill)
  }
  if(p.slots.length===2&&!p.meleeOnly&&!p.prop){
   for(const j of [0,1]){
@@ -146,18 +176,27 @@ function flightArt(a,w,h){
  if(sy>h+32||sy< -32||x< -32||x>w+32)return
  const size=Le(.11+1.25/(1+Dt(rt[0],a)*travel*1.5),.17,1.26)
  gearArt(a.power,x,sy,size,t*9.4)
- if(t>.26){fe.beginPath();fe.arc(x,sy,9,0,ps*(1-t));fe.strokeStyle=ownCast?'#f4d89a':'#f79773';fe.lineWidth=1.7;fe.stroke()}
+ if(t>.15){
+  const col=ownCast?keyFill:enemy(rt[0],Ke[a.by])?'#ff8a6b':'#93defb'
+  fe.beginPath();fe.arc(x,sy,14,-$e/2,ps*(1-t)-$e/2);fe.strokeStyle=col;fe.lineWidth=2.5;fe.stroke()
+  if(ownCast||Dt(rt[0],a)<6){
+   const name=items[+(a.power>=10)][a.power%10]
+   mt(x-64,sy-45,128,23,panelInk,3);vt(name,x,sy-33,15,col,'center')
+  }
+ }
 }
 function actionArt(p,w,h){
  castArt(p,w,h)
  for(const a of match.areas){
+  if(a.robot&&(!a.hp||a.until<=Vt))continue
+  if(a.kind==='air'||a.kind==='guard')supportArt(p,a,w,h)
   if(a.trace&&Vt-a.trace.time<.17){
-   const u=Lt(a.x,a.kind==='patrol'?8:1.2,a.z).project(Et),v=Lt(a.trace.x,.94,a.trace.z).project(Et)
+   const u=Lt(a.x,a.y||1.2,a.z).project(Et),v=Lt(a.trace.x,.94,a.trace.z).project(Et)
    if(v.z>0&&v.z<1&&u.z>0&&u.z<1)oc(w*(1+u.x)/2,h*(1-u.y)/2,w*(1+v.x)/2,h*(1-v.y)/2,'#ffe79b',2)
   }
   if(!['gas','heat','mine','sensor','supply','guard','remote','decoy','smoke'].includes(a.kind))continue
   const dist=Dt(p,a)
-  if(dist>30||enemy(p,Ke[a.by])&&!has(p,20)&&!clearPath(p,a))continue
+  if(dist>30||enemy(p,Ke[a.by])&&!(has(p,20)&&dist<12)&&!clearPath(p,a))continue
   const v=Lt(a.x,.28,a.z).project(Et)
   if(v.z<=0||v.z>=1)continue
   const x=w*(1+v.x)/2,y=h*(1-v.y)/2,sz=Le(h/(dist+1),11,185)
@@ -170,8 +209,8 @@ function actionArt(p,w,h){
     fe.globalAlpha=Math.sin(phase*$e);mt(xx-r,yy-r,r*2,r*2,g);fe.globalAlpha=1
    }
   }else if(a.kind==='guard'){
-   if(Cn)drawSupply(a,w,h,true)
-  }else gearArt(a.kind==='mine'?8:a.kind==='sensor'?19:4,x,y,Le(sz*.004,.16,.9),.22)
+   if(Cn&&clearPath(p,a))drawSupply(a,w,h,true)
+  }else gearArt(a.gear??({supply:18,decoy:13,remote:4}[a.kind]??4),x,y,Le(sz*.004,.16,.9),.22)
  }
 }
 
@@ -191,4 +230,46 @@ function drawSupply(d,w,h,guard=false){
   mt(-3,-29,6,21,'#eee3c7');mt(-10,-22,20,6,'#eee3c7')
  }
  fe.restore()
+}
+// Compatibility renderer projects the same target that WebGL renders in 3D.
+function airSilhouette(a,x,y,size,ink){
+ const rotor=a.id===7||a.id===12
+ fe.save();fe.translate(x,y);fe.scale(size/100,size/100)
+ if(Math.cos(a.heading-rt[0].yaw)<0)fe.scale(-1,1)
+ const path=(shape,color)=>{fe.fillStyle=color;fe.fill(new Path2D(shape))}
+ if(rotor){
+  path('M-35 -9 L-25 -19 L5 -17 L18 -9 L64 1 L84 -31 L95 -30 L88 4 L99 10 L53 10 L18 8 L2 23 L-44 23 Q-74 22 -61 5 L-49 -6Z','#1a2426')
+  path('M-59 5 L-47 -5 L-23 -6 L-28 6Z','#85a1ac')
+  path('M-18 -4 L4 -4 L2 14 L-19 14Z M12 -4 L29 1 L20 10 L11 10Z','#455450')
+  oc(-35,20,-26,31,'#18262e',4);oc(1,15,10,31,'#18262e',4);oc(-48,31,14,31,'#18262e',4)
+  oc(-11,-15,-11,-27,'#20282a',5)
+  const spin=Math.cos(Vt*41)
+  oc(-11-90*spin,-31,-11+90*spin,-23,'#151d20',3)
+  oc(-11-90*Math.sin(Vt*41),-24,-11+90*Math.sin(Vt*41),-31,'#303734c9',3)
+  _c(86,-20,6,ink)
+ }else{
+  path('M-101 -6 L-12 -16 L-6 -47 L8 -47 L19 -13 L94 -6 L106 5 L22 9 L11 23 L-11 23 L-28 10 L-106 5Z','#1e2c33')
+  path('M-12 -14 L0 -33 L13 -14 L10 14 L0 21 L-10 12Z','#536462')
+  path('M-9 0 Q0 -12 9 0 L6 11 L-6 11Z','#91aaba')
+  for(const side of [-1,1])_c(side*97,1,3.8,ink)
+ }
+ fe.restore()
+}
+function supportArt(p,a,w,h){
+ const hostile=enemy(p,Ke[a.by]),col=hostile?'#ff896b':'#84dfff'
+ const air=a.kind==='air',pos=Lt(a.x,air?a.y:.82,a.z)
+ if(!qr(ki(p),pos))return
+ const d=pos.distanceTo(ki(p)),v=pos.project(Et)
+ if(v.z<=0||v.z>=1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.2)return
+ const x=w*(1+v.x)/2,y=h*(1-v.y)/2
+ const size=Le(h/(2*d*Math.tan(Et.fov*$e/360))*(a.id===12?3.4:2.8),16,218)
+ if(air&&Cn)airSilhouette(a,x,y,size,col)
+ const label=hostile?'ENEMY ':'ALLY '
+ const cy=y-size*(air?.52:.45)-22,bar=a.id===7?193:152
+ mt(x-bar/2,cy-12,bar,25,panelInk,3)
+ vt(label+a.title.toUpperCase(),x,cy+1,15,a.hurt>Vt?'white':col,'center')
+ mt(x-bar/2,cy+12,bar,4,'#293233');mt(x-bar/2,cy+12,bar*a.hp/a.maxHp,4,a.hurt>Vt?'white':col)
+ if(hostile&&air&&Math.abs(v.x)<.25&&Math.abs(v.y)<.32){
+  mt(x-63,y+size*.45+9,126,20,panelInk,2);vt('SHOOT DOWN',x,y+size*.45+20,13,col,'center')
+ }
 }
