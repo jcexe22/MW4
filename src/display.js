@@ -83,6 +83,46 @@ function ease(a,b,t){
  return u*u*(3-2*u)
 }
 function pulse(t,a,b,c,d){return ease(a,b,t)*(1-ease(c,d,t))}
+// Animation-only timing marks. Pull, re-seat, roll, lateral arc and wrist angle.
+const beats={
+ 0:[.36,.704,.39,.059,-.11],5:[.39,.714,.34,.066,-.14],8:[.405,.759,.49,.073,-.26],
+ 11:[.374,.681,.46,.053,-.19],13:[.43,.767,-.33,.112,.21],15:[.345,.663,.52,.055,-.17],
+ 20:[.41,.745,.59,.072,-.14],21:[.372,.796,.44,.108,-.29],25:[.394,.771,.39,.13,-.21],
+ 30:[.42,.721,.47,.084,-.18],31:[.432,.788,.36,.102,-.219],33:[.408,.71,.44,.071,-.23],
+ 40:[.36,.67,.51,.066,-.16],42:[.325,.658,.48,.056,-.13],49:[.354,.687,.45,.061,-.11],
+ 60:[.4,.69,.485,.078,-.12],61:[.38,.75,.48,.125,-.23],64:[.33,.69,.43,.055,-.13],
+ 70:[.35,.75,.24,.11,.14],71:[.41,.708,.54,.091,-.22],74:[.433,.781,.35,.105,.24]
+}
+// Solve the two segments in camera space. The wrists stay locked to local grips.
+// Convert the forearm back through the mirrored wrist and the upper arm through the root.
+function sleeve(p,rig,hand,left,reach){
+ const {wrist,arm,upper,tips,fingers}=hand,sign=left?-1:1,root=rig.root
+ const inv=root.quaternion.clone().invert()
+ const start=arm.position.set(-.052,-.062,.05).clone().multiply(wrist.scale).applyQuaternion(wrist.quaternion)
+  .add(wrist.position).applyQuaternion(root.quaternion).add(root.position)
+ const anchor=Lt(sign*.229,-.235-.04*p.crouch,.058+.045*p.sprint)
+ const axis=anchor.clone().sub(start),length=Math.max(.001,axis.length())
+ axis.normalize()
+ const fore=Math.max(.291,length*.492),back=Math.max(.314,length*.514)
+ const along=Le((length*length+fore*fore-back*back)/(2*length),-fore,fore)
+ const pole=Lt(sign*(.55+.23*reach),-.89,.49)
+ pole.addScaledVector(axis,-pole.dot(axis)).normalize()
+ const elbow=start.clone().addScaledVector(axis,along).addScaledVector(pole,Math.sqrt(Math.max(0,fore*fore-along*along)))
+ const local=elbow.clone().sub(start).applyQuaternion(inv).applyQuaternion(wrist.quaternion.clone().invert())
+ local.x*=wrist.scale.x
+ arm.scale.z=(local.length()+.03)/.54
+ arm.quaternion.setFromUnitVectors(Lt(0,0,-1),local.normalize())
+ upper.position.copy(elbow).sub(root.position).applyQuaternion(inv)
+ const dir=anchor.sub(elbow).applyQuaternion(inv)
+ upper.scale.z=(dir.length()+.06)/.338
+ upper.quaternion.setFromUnitVectors(Lt(0,0,-1),dir.normalize())
+ upper.visible=wrist.visible
+ for(let i=0;i<tips.length;i++){
+  const flex=fingers[i].rotation.z
+  tips[i].rotation.z=.09+flex*.71+(!left&&i===0?.34*p.kick:.025*Math.sin(Vt*2.3+i))
+ }
+}
+const lastPose=new WeakMap()
 function look(p,rig){
  dress(p,rig)
  const id=p.kit,g=catalog[id],type=g.type,model=rig.cover
@@ -96,10 +136,24 @@ function look(p,rig){
  const small=type===4,bull=id===13,heavy=type===7,long=type===3
  const z=p.zoom,h=1-z,motion=Ge.motion/100,walk=p.move*h*motion,step=Math.sin(p.bob)*walk
  const run=p.sprint,slide=p.slide||0,kick=p.kick,cast=throwMotion(p)
- const t=p.reload?1-p.reload/g.refill:0,tilt=pulse(t,0,.23,.71,1),take=pulse(t,.16,.4,.52,.73),reach=pulse(t,.025,.21,.692,.953)
+ const [pull,seat,angle,arc,bend]=beats[id]
+ const t=p.reload?1-p.reload/g.refill:0,tilt=pulse(t,0,pull*.63,seat,1)
+ const take=pulse(t,pull*.44,pull,seat-.193,seat),reach=pulse(t,.022,pull*.53,seat-.014,.96)
+ const seatTap=pulse(t,seat-.063,seat,seat+.016,seat+.093),weight=Le((1.12-g.mobility)*2.2)
+ const sway=Math.sin(Vt*1.51+p.id)*.002*h*motion
+ const stepLag=Math.sin(p.bob-.43)*walk*run
  const look=p.inspect?1-p.inspect/1.48:0,expose=pulse(look,0,.31,.64,1),roll=Math.sin(ps*look)*expose
  const slash=p.slashAt>=0&&Vt-p.slashAt<.42
- const swap=p.castEnd>Vt||slash?0:Math.sin(Le(p.swap/(part(p,12)?.24:.38))*$e)
+ const swapLeft=Le(p.swap/(part(p,12)?.24:.38))
+ const swap=p.castEnd>Vt||slash?0:pulse(1-swapLeft,0,.39,.5,1)
+ const old=lastPose.get(p)
+ if(old&&old.outfit===old.rig.outfit&&old.rig!==rig&&swapLeft>.57&&swap>0){
+  // Keep the outgoing item in view until it has cleared the bottom edge.
+  old.rig.root.visible=true;rig.root.visible=false
+  old.rig.root.position.copy(old.pos);old.rig.root.position.y-=swap*.49
+  old.rig.root.quaternion.copy(old.rot);old.rig.root.rotation.x-=swap*.51
+  old.rig.flash.visible=false
+ }
  model.visible=!p.meleeOnly
  const breath=Math.sin(Vt*1.73+p.id)*.0021*h
  const recoil=g.pitch*2.52*kick,cycle=Le((Vt-(p.lastFire??-100))/g.rate)
@@ -107,22 +161,22 @@ function look(p,rig){
  const baseDepth=small?.363:bull?.477:heavy?.684:id===20?.591:long?.536:.476
  const inspectDepth=small?.391:bull?.52:heavy?.86:long?.83:.687
  const pivot=small?.068:bull?.026:heavy?.154:long?.22:id===60?.252:.138
- const rx=.05*h+recoil-.235*run+(bull?.053:.186)*tilt-.51*swap-.19*cast-.063*slide+.012*walk*Math.cos(p.bob*2)+.015*p.swayY*h
- const ry=(small?.215:bull?.242:heavy?.126:.168)*h+.02*step+.43*run+(bull?.409:.182)*tilt+.019*p.swayX*h
- const rz=-.04*h-.034*step-.22*run-.04*p.swayX+(bull?.33:-.38)*tilt+.28*cast+.135*slide+kick*g.twist
- const x=(small?.148:heavy?.224:.171)*h+step*.013+.013*p.swayX*h+(bull?-.041:.019)*tilt+.03*run
+ const rx=.05*h+recoil-.235*run+(bull?.053:.186)*tilt-.51*swap-.19*cast-.063*slide+.026*seatTap-.015*weight*run+.012*walk*Math.cos(p.bob*2)+.015*p.swayY*h
+ const ry=(small?.215:bull?.242:heavy?.126:.168)*h+.02*step+.43*run+(bull?.409:.182)*tilt+.019*p.swayX*h+sway+.021*stepLag
+ const rz=-.04*h-.034*step-.22*run-.04*p.swayX+-angle*tilt+.019*stepLag-.02*p.crouch*h+.083*swap+.28*cast+.135*slide+kick*g.twist
+ const x=(small?.148:heavy?.224:.171)*h+step*.013+.013*p.swayX*h+(bull?-.041:.019)*tilt+.03*run+sway+.009*stepLag
  const y=qt(small?-.168:heavy?-.254:bull?-.229:-.197,-model.sight,z)+Math.cos(p.bob*2)*walk*.008+breath
  const depth=qt(baseDepth,small?.317:long?.469:baseDepth-.023,z)
  rig.root.position.set(qt(x,pivot+.021*roll,expose),
-  qt(y,small?-.035:-.051,expose)-p.land*.018+.008*p.swayY*h-swap*.292+tilt*(bull?.087:.038)-.059*run-slide*.065-cast*.21-.008*kick,
-  -qt(depth,inspectDepth,expose)+recoil*.65-tilt*(bull?.123:.049)+Math.sin(p.bob*2)*walk*.006-.013*roll)
+  qt(y,small?-.035:-.051,expose)-p.land*.018+.008*p.swayY*h-swap*.485-.012*p.crouch*h-.009*seatTap+tilt*(bull?.087:.038)-.059*run-slide*.065-cast*.21-.008*kick,
+  -qt(depth,inspectDepth,expose)+recoil*.65-tilt*(bull?.123:.049)+Math.sin(p.bob*2)*walk*.006-.013*roll-.022*weight*run+.01*seatTap)
  rig.root.rotation.set(qt(rx,.089+.116*roll,expose),qt(ry,1.297+.21*roll,expose),qt(rz,-.11+.24*roll,expose),'YXZ')
  const tubeLoad=id===60||id===64,top=bull||id===74
- const travel=tubeLoad?Math.sin(t*ps*3)*.026:take*(top?.147:small?-.174:-.223)
- const side=(bull?-.116:-.069)*take
+ const travel=tubeLoad?Math.sin(t*ps*(id===60?3:4))*.033*tilt:take*(top?.147:small?-.174:-.223)+seatTap*.009
+ const side=-arc*take+.016*take*Math.sin(t*ps)
  model.feed.position.set(side,travel,take*(top?-.047:.062))
- model.feed.rotation.set(take*(top?.23:-.18),take*.127,-take*.136)
- model.action.position.z=pump+(small?.05:.024)*kick+.038*pulse(t,.707,.794,.806,.915)
+ model.feed.rotation.set(take*bend,take*.127,-take*.136)
+ model.action.position.z=pump+(small?.05:.024)*kick+.038*pulse(t,seat,seat+.057,seat+.071,.965)
  model.action.rotation.x=id===71?-.466*tilt:0
  if(!rig.support){
   rig.support=gloveRig(rig.left,1)
@@ -134,20 +188,21 @@ function look(p,rig){
   const {wrist,thumb,fingers,arm}=hand
   if(left){
    wrist.position.set(-.006+side-(bull?.016:.054)*reach*(1-take)-.092*cast,qt(model.palm+.047,graspY,reach)+travel,qt(-model.hand+pump,dest,reach)+.036*take)
-   wrist.rotation.set(-.155+reach*.31,reach*-.47+.11*expose,-.07-reach*(bull?.28:top?1.37:.46))
+   wrist.rotation.set(-.155+reach*.31+take*bend,reach*-.47+.11*expose,-.07-reach*(bull?.28:top?1.37:.46))
   }else{
    wrist.position.set(.001,-.049,.019);wrist.rotation.set(1.23,-.11,-.06)
   }
-  const loosen=left?Math.sin(reach*$e)+cast*.61:0
+  const loosen=left?Math.sin(reach*$e)+cast*.61+.18*seatTap:0
   thumb.rotation.x=-.35*loosen-.073*roll
   fingers.forEach((finger,i)=>finger.rotation.z=-loosen*(.41+i*.071)-.041*roll)
   if(left)presentCast(p,rig,hand)
   else wrist.visible=!p.meleeOnly
-  const elbow=Lt(left?-.35-reach*.288:.43,-.36,left?.29-reach*.21:.29)
-  elbow.applyQuaternion(rig.root.quaternion.clone().invert()).sub(wrist.position)
-  elbow.applyQuaternion(wrist.quaternion.clone().invert());elbow.x*=wrist.scale.x
-  arm.position.set(-.052,-.062,.05)
-  arm.quaternion.setFromUnitVectors(Lt(0,0,-1),elbow.normalize())
+  sleeve(p,rig,hand,left,reach)
+ }
+ if(!swapLeft&&rig.root.visible){
+  const state=old||{pos:Lt(),rot:rig.root.quaternion.clone()}
+  state.rig=rig;state.outfit=rig.outfit;state.pos.copy(rig.root.position);state.rot.copy(rig.root.quaternion)
+  lastPose.set(p,state)
  }
  const flash=rig.flash
  flash.position.set(0,model.axis,-model.tip-.022);flash.visible=p.flash>0

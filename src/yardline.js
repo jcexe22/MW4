@@ -498,7 +498,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   function uy(n) {
     const rig=$a[jt[n.kit].rig]
     for(const v of $a)v.root.visible=v===rig
-    District.look(n,rig); Port.castHands(rig)
+    District.look(n,rig); Port.castHands(rig); Port.motion(n,rig)
   }
   var fi = ["#63d5ff", "#ff8757"], ja = ["TIDE", "EMBER"], ep = [], tp, np;
   function Nd() {
@@ -1384,7 +1384,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     let g = Ge.motion * 0.01, _ = n.move * (1 - n.zoom) * g, m = n.hp > 0 ? 0 : Le((2.25 - n.respawn) * 2.2);
     Et.position.set(n.x, Jn(n) + 0.029 * _ * Math.cos(2 * n.bob) - 0.06 * n.land * g - m * 0.84, n.z), Et.rotation.set(n.pitch + n.kicker + n.flinch * 0.011 * g, -n.yaw, 46e-4 * Math.cos(n.bob) * _ - n.lean * 9e-3 * g + m * 0.08, "YXZ"), pu.position.copy(Et.position);
     for (let d of Ke) d.model.base.visible = d !== n && Dt(n, d) > 0.42;
-    Port.view(Et,n);Pt.render(_n, Et), n.hp > 0 && !n.prop && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za), District.clearPaint()), Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
+    Port.view(Et,n);const composite=Port.startFrame(h,u);Pt.render(_n, Et), n.hp > 0 && !n.prop && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za), District.clearPaint());if(composite)Port.present();Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
   }
   function Kr(n) {
     if (repairingView) return

@@ -84,7 +84,7 @@ async function recoverView(error) {
     useSoftwareView()
     ++uc
     ++Rd
-    try { Pt.dispose() } catch {}
+    try { Port.release(); Pt.dispose() } catch {}
     js()
     Rc = performance.now()
     repairingView = false

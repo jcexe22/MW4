@@ -41,9 +41,11 @@ const Port=(()=>{
   seed=4802+District.mapId()*79
   shadowSetup()
   weather()
+  probe()
   set?.traverse(o=>{
    if(o.userData.batch)o.dispatchEvent({type:'dispose'})
    if(o.userData.batch||o.userData.temporary)o.geometry.dispose()
+   if(o.userData.temporary)o.material.dispose()
   })
   set?.removeFromParent()
   sites=[];set=xt(_n)
@@ -74,7 +76,7 @@ const Port=(()=>{
   return true
  }
  function scenery(){
-  if(!Cn)repeat()
+  if(!Cn){repeat();beams()}
   const id=District.mapId()
   if(Cn)return
   for(const s of [-1,1]){
@@ -96,6 +98,7 @@ const Port=(()=>{
  }
  function view(camera,p){
   day.value=Vt
+  trail.value.set(0,0)
   for(const {name,mesh} of sites){
    mesh.geometry=assets[name+Number(mesh.position.distanceToSquared(camera.position)<484)]
   }
@@ -248,6 +251,9 @@ const Port=(()=>{
      normal=normalize(normal-sign(areaP)*slopeP*microFade*${tiny?'.00038':'.0102'}/max(abs(areaP),.000000001));`)
    })
   }
+  puddles()
+  floorLights()
+  shutter()
  }
 
  const tint={value:Wd(0)},zenith={value:Wd(0)},key={value:Wd(0)},cover={value:0},sunDir={value:Lt()},day={value:0},wet={value:0}
@@ -330,5 +336,181 @@ const Port=(()=>{
   }
  }
 
- return {reset,castHands,shadowPose,imprint,skyRow,plate,depth,surfaces,preload,bay,scenery,view}
+ // A single HDR scene target keeps bloom out of the overlay and the sights legible.
+ let frame,glare,reduce,combine,screen,cap
+ function release(){
+  frame?.dispose();glare?.dispose();frame=glare=null
+ }
+ function startFrame(w,h){
+  if(rt.length!==1||Yd||yc===0||Hr<.86||!Pt.extensions.has('EXT_color_buffer_float')){
+   if(frame)release()
+   return false
+  }
+  if(!reduce){
+   screen=new Jt()
+   const gl=Pt.getContext()
+   cap=Math.max(0,...Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)||[]).filter(n=>n<=4))
+   const plane=new es(2,2)
+   function pass(frag){
+    const mesh=new $t(plane,new Tn({depthWrite:false,depthTest:false,
+     uniforms:{picture:{value:null},halo:{value:null},delta:{value:new Ne()}},
+     vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
+     fragmentShader:'varying vec2 st;uniform sampler2D picture,halo;uniform vec2 delta;\n'+frag}))
+    mesh.frustumCulled=false
+    return mesh
+   }
+   reduce=pass(`
+    vec3 extractLight(vec2 dir){
+     vec3 c=texture2D(picture,st+dir*delta).rgb;
+     return min(c,vec3(8.))*smoothstep(1.35,3.55,dot(c,vec3(.23,.66,.11)));
+    }
+    void main(){
+     gl_FragColor=vec4(.25*(extractLight(vec2(-1.,1.))+extractLight(vec2(1.,1.))+extractLight(vec2(-1.,-1.))+extractLight(vec2(1.,-1.))),1.);
+    }`)
+   combine=pass(`
+    void main(){
+     vec3 lit=texture2D(picture,st).rgb;
+     vec3 glow=texture2D(halo,st).rgb*.19;
+     for(int j=0;j<8;j++){
+      float a=float(j)*.785398;
+      vec2 dir=vec2(cos(a),sin(a))*delta;
+      glow+=.072*texture2D(halo,st+dir*1.25).rgb+.029*texture2D(halo,st+dir*2.84).rgb;
+     }
+     gl_FragColor=vec4(lit+.093*glow,1.);
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+    }`)
+  }
+  if(frame&&(frame.width!==w||frame.height!==h))release()
+  if(!frame){
+   frame=new ei(w,h,{type:Pr,samples:w*h>4200000?0:cap})
+   glare=new ei(Math.ceil(w/4),Math.ceil(h/4),{type:Pr,depthBuffer:false})
+   for(const pass of [reduce,combine])pass.material.uniforms.picture.value=frame.texture
+   reduce.material.uniforms.delta.value.set(1/w,1/h)
+   combine.material.uniforms.delta.value.set(1/glare.width,1/glare.height)
+   combine.material.uniforms.halo.value=glare.texture
+  }
+  Pt.setRenderTarget(frame);Pt.clear()
+  return true
+ }
+ function present(){
+  Pt.setRenderTarget(glare);Pt.render(reduce,screen)
+  Pt.setRenderTarget(null);Pt.render(combine,screen)
+ }
+
+ function probe(){
+  if(Cn)return
+  // The local reflection is convolved once by the renderer, then shared by both cameras.
+  const sheet=Kn(512,256),ctx=sheet.getContext('2d'),grad=ctx.createLinearGradient(0,0,0,256)
+  for(const [u,col] of [[0,indoor?'#494845':zenith.value.getStyle()],[.405,tint.value.getStyle()],
+   [.49,night?'#6b7277':'#c5ba9f'],[.53,'#393b3d'],[.76,night?'#383635':'#827c71'],[1,'#524b43']])grad.addColorStop(u,col)
+  ctx.fillStyle=grad;ctx.fillRect(0,0,512,256)
+  for(let j=0;j<16;j++){
+   const h=12+random()*32
+   ctx.fillStyle=j%3?'#545961':'#656057';ctx.fillRect(j*32,132-h,32,h)
+   for(let n=0;n<5;n++){
+    ctx.fillStyle=random()<.42?(night?'#ffda98':'#ced2cf'):'#292f32'
+    ctx.fillRect(2+j*32+n*6,135-h,4,6)
+   }
+   if(indoor&&j%2){ctx.fillStyle='#ffeece';ctx.fillRect(32*j,44,24,7)}
+  }
+  const v=sunDir.value,x=256+Math.atan2(v.z,v.x)*256/Math.PI,y=128-256*Math.asin(v.y)/Math.PI
+  if(!indoor){
+   const halo=ctx.createRadialGradient(x,y,1,x,y,32)
+   halo.addColorStop(0,'#fff8e9');halo.addColorStop(1,'#ffefcb00')
+   ctx.fillStyle=halo;ctx.fillRect(x-32,y-32,64,64)
+  }
+  const env=new Zn(sheet)
+  env.mapping=Rr;env.colorSpace=zt
+  _n.environment?.dispose();_n.environment=Ui.environment=env
+ }
+ function puddles(){
+  patch(mu.floor,'drainage',s=>{
+   s.uniforms.damp=wet
+   s.fragmentShader='uniform float damp;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`
+    #include <normal_fragment_maps>
+    float basin=texture2D(portHeight,site.xz*.045+vec2(.136,.21)).b;
+    float film=smoothstep(.42,.58,basin*.49+patina.b*.16+damp*.423)*smoothstep(.04,.36,damp);
+    diffuseColor.rgb*=mix(1.,.68,film);
+    normal=normalize(mix(normal,normalize(mat3(viewMatrix)*vec3(0.,1.,0.)),film*.82));`)
+    .replace('#include <lights_physical_fragment>',`
+     roughnessFactor=mix(roughnessFactor,.136,film);
+     metalnessFactor=mix(metalnessFactor,.135,film);
+     #include <lights_physical_fragment>`)
+  })
+ }
+
+ const shafts={value:0}
+ function beams(){
+  shafts.value=indoor?.94:night?.74:storm?.1:0
+  if(storm||Yd)return
+  const pos=[],uv=[],idx=[]
+  for(const s of [-1,1])for(let i=-3;i<=3;i+=2){
+   const z=i*6.08+s*.58,n=pos.length/3
+   for(const [y,w,off] of [[7.38,1.51,0],[.1,2.45,1]]){
+    for(const a of [-1,1]){
+     pos.push(s*(17.46-off*6.35),y,z+w*a+off*.74)
+     uv.push(a,off)
+    }
+   }
+   idx.push(n,n+2,n+1,n+1,n+2,n+3)
+  }
+  const geo=new hn()
+  geo.setAttribute('position',new Gt(new Float32Array(pos),3));geo.setAttribute('uv',new Gt(new Float32Array(uv),2));geo.setIndex(idx)
+  const mat=new Tn({transparent:true,blending:Us,depthWrite:false,side:En,
+   uniforms:{vapour:{value:It.clouds},sun:key,clock:day,density:{value:indoor?.132:night?.056:.049}},
+   vertexShader:`varying vec2 strip;varying float dist;
+    void main(){strip=uv;vec4 p=modelViewMatrix*vec4(position,1.);dist=-p.z;gl_Position=projectionMatrix*p;}`,
+   fragmentShader:`varying vec2 strip;varying float dist;uniform sampler2D vapour;uniform float density,clock;uniform vec3 sun;
+    void main(){
+     float w=(1.-smoothstep(.48,1.,abs(strip.x)))*smoothstep(0.,.11,strip.y)*(1.-smoothstep(.15,1.,strip.y));
+     float f=texture2D(vapour,vec2(strip.x*.53+clock*.005,strip.y*.11)).r;
+     gl_FragColor=vec4(sun,density*w*(.29+.71*f)*smoothstep(1.,7.,dist));
+     #include <colorspace_fragment>
+    }`})
+  const mesh=new $t(geo,mat);mesh.userData.temporary=true;set.add(mesh)
+ }
+ function floorLights(){
+  patch(mu.floor,'ceiling-spill',s=>{
+   s.uniforms.apron=shafts
+   s.fragmentShader='uniform float apron;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    vec2 lamp=vec2(mod(site.x+5.,10.)-5.,mod(site.z,6.)-3.);
+    float spread=exp(-dot(lamp*vec2(.37,.54),lamp*vec2(.37,.54)));
+    outgoingLight+=apron*spread*(.024+.33*diffuseColor.rgb)*vec3(1.,.91,.73);
+    #include <opaque_fragment>`)
+  })
+ }
+
+ // Short shutter only on moving view-model materials. Camera, HUD and ADS remain sharp.
+ const trail={value:new Ne()},history=new WeakMap()
+ function shutter(){
+  if(Yd)return
+  for(const name of ['_metal','_plate','_wood','_cloth','_rub']){
+   patch(mu[name],'shutter',s=>{
+    s.uniforms.portTrail=trail
+    s.fragmentShader='uniform vec2 portTrail;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+     vec2 sweep=dFdx(vMapUv)*portTrail.x+dFdy(vMapUv)*portTrail.y;
+     vec4 centreTex=texture2D(map,vMapUv);
+     if(dot(portTrail,portTrail)>.032){
+      centreTex=.56*centreTex+.22*(texture2D(map,vMapUv+sweep)+texture2D(map,vMapUv-sweep));
+     }
+     diffuseColor*=centreTex;`)
+   })
+  }
+ }
+ function motion(p,rig){
+  if(Yd)return
+  const a=rig.root.position,b=rig.support.wrist.position,v=trail.value
+  const x=a.x+b.x*.36+rig.root.rotation.y*.093,y=a.y+b.y*.29+rig.root.rotation.z*.072
+  const prev=history.get(p)||{},dt=Vt-prev.time
+  v.set(0,0)
+  if(dt>0&&dt<.12&&p.zoom<.25&&p.flash<=0&&(p.sprint||p.swap||p.reload||p.slide||p.castEnd>Vt)){
+   const speed=Math.min(1,Ge.motion/100)*.98/dt
+   v.set(Le((x-prev.x)*speed,-1.16,1.16),Le((y-prev.y)*speed,-1.16,1.16))
+  }
+  prev.x=x;prev.y=y;prev.time=Vt;history.set(p,prev)
+ }
+
+
+ return {reset,motion,startFrame,present,release,castHands,shadowPose,imprint,skyRow,plate,depth,surfaces,preload,bay,scenery,view}
 })()

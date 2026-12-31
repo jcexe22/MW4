@@ -467,7 +467,7 @@ function clearPaint(){
 
 // The forearm pivots at the wrist, independently of finger curl and thumb roll.
 function gloveRig(parent,side){
- const wrist=xt(parent),palm=xt(wrist),fingers=[],thumb=xt(wrist),arm=xt(wrist)
+ const wrist=xt(parent),palm=xt(wrist),fingers=[],thumb=xt(wrist),arm=xt(wrist),upper=xt(parent),tips=[]
  const fabric=tu(0x676448),pad=ru(0x3c413b),black=ru(0x292e29),seam=tu(0xaa9d79)
  Mn(palm,fabric,-.046,-.044,.014,.035,.054,.072,.64,-.17,.23)
  Mn(palm,pad,-.067,-.043,.021,.013,.04,.059,.46,-.23,.24)
@@ -476,11 +476,13 @@ function gloveRig(parent,side){
   ai(knuckle,fabric,[-.015,.002,0],[.047,-.011,-.006],.014,.012)
   ai(knuckle,pad,[.047,-.011,-.006],[.076,.008,-.009],.012,.011)
   Mn(knuckle,pad,.048,-.01,-.006,.014,.014,.013)
-  Mn(knuckle,black,.076,.021,-.011,.012,.023,.011,.06,0,.04)
+  const tip=xt(null,.076,.008,-.009)
+  Mn(tip,black,0,.013,-.002,.012,.023,.011,.06,0,.04)
+  yu(tip);tips.push(tip)
   Mn(palm,black,-.072,-.054,z,.014,.02,.013,.34,-.21,.16)
   F(palm,seam,-.083,-.049,z,.003,.013,.009,.001,0,0,.16)
   ai(palm,pad,[-.064,-.05,z],[-.035,-.057,z],.015,.013)
-  yu(knuckle);fingers.push(knuckle)
+  yu(knuckle);knuckle.add(tip);fingers.push(knuckle)
  }
  ai(thumb,fabric,[-.057,-.043,.05],[-.054,.008,.006],.024,.02)
  Mn(thumb,pad,-.053,.012,-.019,.019,.02,.043,-.08,.14,.03)
@@ -498,7 +500,9 @@ function gloveRig(parent,side){
  for(const z of [.035,.011,-.013,-.037])Qs(palm,seam,[-.083,-.047,z],[-.073,-.025,z-.012],.0013,5)
  for(const piece of [palm,thumb,arm])yu(piece)
  wrist.scale.x=side
- return {wrist,thumb,arm,fingers}
+ contour(upper,tu(0x4c5546),[[-.028,-.073,.074,.078],[.016,-.102,.093,.086],[.079,-.089,.089,.091],[.124,-.106,.112,.105],[.193,-.092,.09,.098],[.338,-.106,.135,.118]],.94,14)
+ yu(upper)
+ return {wrist,thumb,arm,fingers,upper,tips}
 }
 const thirdModels=new Map()
 function actorPose(p){
