@@ -11,16 +11,21 @@
     return r.position.set(e, t, i), r.rotation.y = s, n?.add(r), r;
   }
   function gn(n, e = 0, t = {}, i = false) {
-    let s = !n.startsWith("_"), r = { vertexColors: true, ...t }, a = i ? new wa(r) : new Ta(r);
-    return a.name = n, a.userData.size = e, mu[n] = a, s && (a.customProgramCacheKey = () => a.name === "floor" ? "yard" : "walls", a.onBeforeCompile = (o) => {
+    let s = !n.startsWith("_"), r = { vertexColors: true, ...t }, a = i || (!Cn && !["mark","chain","_emit","_glow"].includes(n)) ? new wa(r) : new Ta(r);
+    return a.name = n, a.userData.size = e, mu[n] = a, s && (a.customProgramCacheKey = () => (a.name === "floor" ? "yard" : "walls")+(a.roughnessMap?"-orm":""), a.onBeforeCompile = (o) => {
       // The packed plate stores surface cavities, roughness and exposed metal.
       if (a.roughnessMap) o.fragmentShader = o.fragmentShader.replace("#include <roughnessmap_fragment>", `
         vec3 yardSurface = texture2D(roughnessMap, vRoughnessMapUv).rgb;
-        float roughnessFactor = clamp(roughness * yardSurface.g, .26, .99);
-        diffuseColor.rgb *= mix(.74, 1., yardSurface.r);`);
+        float roughnessFactor = clamp(roughness * (.61+.57*yardSurface.g), .27, .99);
+        diffuseColor.rgb *= mix(.62, 1., yardSurface.r);`);
       o.uniforms.yardDim = gu, o.uniforms.silt = { value: It.dirt }, o.vertexShader = `varying vec3 site;
 ` + o.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
-site=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = `varying vec3 site;uniform sampler2D yardDim,silt;
+#ifdef USE_INSTANCING
+site=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+#else
+site=(modelMatrix*vec4(position,1.)).xyz;
+#endif
+`), o.fragmentShader = `varying vec3 site;uniform sampler2D yardDim,silt;
 ` + o.fragmentShader.replace("#include <opaque_fragment>", `
  float oc=texture2D(yardDim,site.xz/64.+.5).r;
  float contact=exp(-max(site.y,0.)*3.);
@@ -277,6 +282,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       let a = r / 22, o = a * a * Math.min(s.h * 0.7, 2.2);
       t.fillStyle = "rgba(31,26,20," + (0.014 + 0.059 * (1 - a)) + ")", t.beginPath(), t.roundRect(s.l - o, s.t - o, s.w + 2 * o, s.d + 2 * o, o), t.fill();
     }
+    for(const q of kn)if(!(q.min>.2))Port.imprint(t,q);
     let i = new Zn(e);
     i.flipY = false, i.needsUpdate = true, gu.value = i;
   }
@@ -338,7 +344,8 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   function Pd(n, e, t, i, s, r, a) {
     let o = xt(et, n, 0, e, t), l = r === Gr;
-    F(o, ze("wall", l ? 15658714 : 16774885), 0, s / 2, -0.46, i, s, 0.9), F(o, ze("brick", 11709593), 0, 0.58, 0.012, i, 1.16, 0.055), F(o, ze("rib", l ? 12701905 : 15196365), 0, s - 1.45, 0.013, i, 2.86, 0.08);
+    const garage=a && Port.bay(o,i,s);
+    if(!garage) F(o, ze("wall", l ? 15658714 : 16774885), 0, s / 2, -0.46, i, s, 0.9), F(o, ze("brick", 11709593), 0, 0.58, 0.012, i, 1.16, 0.055); F(o, ze("rib", l ? 12701905 : 15196365), 0, s - 1.45, 0.013, i, 2.86, 0.08);
     for (let c of [1.17, s - 2.86, s - 0.1]) F(o, Re(c === 1.17 ? r : 6579813), 0, c, 0.097, i, 0.162, 0.22);
     for (let c = 0; c < i; c += 6.08) {
       let h = Math.min(6.08, i - c), u = -i / 2 + c + h / 2;
@@ -350,7 +357,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     }
     for (let c = -i / 2 + 1.3; c < i / 2; c += 12.16) jd(o, c, s - 0.34, 0.355);
     if (a) {
-      for (let c of [-12.15, 0, 12.15]) Sc(o, c, r, 4.97, 4.21), bc(o, c, 4.81), Bn(o, c, 5.61, 0.16, 3.1, 1.15, l ? "NORTH" : "SOUTH", l ? "#145169" : "#b54922", "#fff5de", "LOADING ONLY", 0, 127);
+      for (let c of [-12.15, 0, 12.15]) (garage&&c>12)||Sc(o, c, r, 4.97, 4.21), bc(o, c, 4.81), Bn(o, c, 5.61, 0.16, 3.1, 1.15, l ? "NORTH" : "SOUTH", l ? "#145169" : "#b54922", "#fff5de", "LOADING ONLY", 0, 127);
       for (let c of [-6, 6]) Bn(o, c, 3.72, 0.1, 3.8, 3.27, l ? "01" : "02", "", l ? "#175970" : "#b14326", "", 0, 246), Xa(o, c, 1.7);
     } else {
       for (let c of [-17, 17]) Sc(o, c, 9802887, 4.3, 3.95);
@@ -427,8 +434,8 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     }
   }
   function ry() {
-    et = xt(_n), ey(), Hs(et, ze("floor"), 0, 0, 0, 54, 62, 0, -$e / 2);
-    if (District.mapId()) { District.environment(District.mapId()); ty(); yu(et, true); return; }
+    Port.reset();et = xt(_n), ey(), Hs(et, ze("floor"), 0, 0, 0, 54, 62, 0, -$e / 2);
+    if (District.mapId()) { District.environment(District.mapId()); Port.scenery();ty(); yu(et, true); return; }
     for (let n of [-1, 1]) {
       let e = n > 0 ? Gr : Lc;
       Pd(0, n * 25, n > 0 ? $e : 0, 37, 9.2, e, true), Yr(0, n * 25.58, 38, 1.54, 9.2), Pd(n * 18, 0, -n * $e / 2, 51, 8.54, e, false), Yr(n * 18.53, 0, 1.54, 51, 8.54);
@@ -459,7 +466,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
         Qs(et, ct() > 0.5 ? 7566906 : 11047755, [t, 0, i], [t + ct(-0.085, 0.085), a, i + ct(-0.085, 0.085)], 0.011, 4);
       }
     }
-    ty(), yu(et, true), console.info("Static batches", et.children.length, "labels", $d);
+    Port.scenery();ty(), yu(et, true), console.info("Static batches", et.children.length, "labels", $d);
   }
   var jt = [{ name: "KESTREL", kind: "Rifle", mag: 30, dmg: 28, rate: 0.105, spread: 8e-3, aim: 2e-3, move: 0.025, refill: 1.88, fov: 49, pitch: 0.014, tip: -0.629, sight: 0.092, accent: "#ffa446" }, { name: "VOLT", kind: "Compact", mag: 36, dmg: 19, rate: 0.069, spread: 0.014, aim: 5e-3, move: 0.017, refill: 1.44, fov: 54, pitch: 9e-3, tip: -0.441, sight: 0.107, accent: "#7de6ec" }, { name: "HALO", kind: "Precision", mag: 12, dmg: 56, rate: 0.345, spread: 9e-3, aim: 42e-5, move: 0.041, refill: 2.13, fov: 31, pitch: 0.027, tip: -0.781, sight: 0.118, accent: "#d1d9b2" }], $a = [], wc, Tc, Mt = _u(4476247), sn = _u(2435889), vn = Wa(4278607), Ni = xu(7501947), ay = xu(12618568), lu = ru(3421752), fc = xu(3488577), oy = _u(6449520), Ld = ze("_wood", 11424040), cu = ze("_emit"), Qd = ze("_glow");
   function dc(n, e, t, i, s = 4e-3, r = "x") {
@@ -491,7 +498,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   function uy(n) {
     const rig=$a[jt[n.kit].rig]
     for(const v of $a)v.root.visible=v===rig
-    District.look(n,rig)
+    District.look(n,rig); Port.castHands(rig)
   }
   var fi = ["#63d5ff", "#ff8757"], ja = ["TIDE", "EMBER"], ep = [], tp, np;
   function Nd() {
@@ -589,7 +596,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     }
     c.visible = n.flash > 0 && n.hp > 0, l.position.y = 0.023, l.visible = n.ground;
     let m = n.model.cast;
-    m.rotation.z = n.yaw, m.scale.setScalar(3.12 - 0.9 * f - 1.38 * u), m.visible = n.ground && n.y < 0.2; District.actorPose(n)
+    m.rotation.z = n.yaw, m.scale.setScalar(3.12 - 0.9 * f - 1.38 * u), m.visible = n.ground && n.y < 0.2; District.actorPose(n); Port.shadowPose(n,n.model)
   }
   var Tt, Wr, Ya, Qa, Ec = {}, Fr;
   function Dc() {
@@ -1377,7 +1384,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     let g = Ge.motion * 0.01, _ = n.move * (1 - n.zoom) * g, m = n.hp > 0 ? 0 : Le((2.25 - n.respawn) * 2.2);
     Et.position.set(n.x, Jn(n) + 0.029 * _ * Math.cos(2 * n.bob) - 0.06 * n.land * g - m * 0.84, n.z), Et.rotation.set(n.pitch + n.kicker + n.flinch * 0.011 * g, -n.yaw, 46e-4 * Math.cos(n.bob) * _ - n.lean * 9e-3 * g + m * 0.08, "YXZ"), pu.position.copy(Et.position);
     for (let d of Ke) d.model.base.visible = d !== n && Dt(n, d) > 0.42;
-    Pt.render(_n, Et), n.hp > 0 && !n.prop && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za), District.clearPaint()), Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
+    Port.view(Et,n);Pt.render(_n, Et), n.hp > 0 && !n.prop && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za), District.clearPaint()), Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
   }
   function Kr(n) {
     if (repairingView) return
@@ -1483,10 +1490,10 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     for (let L = 0; L < s; L++) {
       let z = L * i;
       if (L <= _) {
-        let X = (Math.floor(500 - (_ - L) * 0.99) & 511) * 512, k = Le((_ - L) / s, 0, 1), j = Math.round(202 - 119 * k), W = Math.round(222 - 64 * k), se = Math.floor(n.yaw * 512 / $e);
+        let X = (Math.floor(500 - (_ - L) * 0.99) & 511) * 512, k = Le((_ - L) / s, 0, 1), [j,W,B] = Port.skyRow(k), se = Math.floor(n.yaw * 512 / $e);
         for (let re = 0; re < i; re++) {
           let ae = (v[X + (se + (re >> 1) & 511)] & 255) / 255, Se = ae * ae * 0.8;
-          r[z + re] = 4278190080 | 237 + 17 * Se << 16 | W + (252 - W) * Se << 8 | (j + (251 - j) * Se | 0);
+          r[z + re] = 4278190080 | B + (250-B) * Se << 16 | W + (252 - W) * Se << 8 | (j + (251 - j) * Se | 0);
         }
       } else {
         let X = Math.min(142, m * p / (L - _)), k = d + I * X, j = w + b * X, W = T * X, se = C * X;
@@ -1594,13 +1601,13 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
       openView()
       js()
       ky()
-      await Promise.all([Jd(), Promise.allSettled(["bold 72px Cond","50px Display","14px Mono"].map(font=>document.fonts.load(font)))])
+      await Promise.all([Jd(),Port.preload(),Port.plate(),Promise.allSettled(["bold 72px Cond","50px Display","14px Mono"].map(font=>document.fonts.load(font)))])
       J("loadMsg").textContent = "Preparing the yard…"
       J("meter").style.width = "81%"
       await new Promise(t => requestAnimationFrame(t))
-      Wx(); qx(); ry(); vy(); Gy()
+      Wx(); if(!Cn)Port.surfaces(); qx(); ry(); vy(); Gy()
       if (Cn) { await qy(); Jy() }
-      else $x()
+      else {$x();Port.depth()}
       Ud(); Nd()
       if (!Cn && Ge.finish !== "Factory") await vu(Pc.indexOf(Ge.finish))
       hc.clear()

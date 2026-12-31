@@ -491,6 +491,11 @@ function gloveRig(parent,side){
  for(const [d,r,len,m] of [[.021,.053,.028,fabric],[.051,.056,.032,pad],[.068,.057,.006,seam],[.082,.06,.022,black],[.114,.069,.015,fabric]])On(arm,m,0,0,-d,r,len)
  F(arm,pad,-.05,.024,-.055,.021,.044,.052,.006,0,0,-.49)
  for(let k=0;k<3;k++)F(arm,seam,-.061,.021+k*.006,-.055,.004,.002,.026)
+ for(let j=0;j<8;j++){
+  const a=j*.021
+  Qs(arm,seam,[-.058-a*.11,.04,-.125-a],[-.059-a*.11,.04,-.137-a],.0011,5)
+ }
+ for(const z of [.035,.011,-.013,-.037])Qs(palm,seam,[-.083,-.047,z],[-.073,-.025,z-.012],.0013,5)
  for(const piece of [palm,thumb,arm])yu(piece)
  wrist.scale.x=side
  return {wrist,thumb,arm,fingers}
