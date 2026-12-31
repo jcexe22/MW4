@@ -345,7 +345,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   function Pd(n, e, t, i, s, r, a) {
     let o = xt(et, n, 0, e, t), l = r === Gr;
     const garage=a && Port.bay(o,i,s);
-    if(!garage) F(o, ze("wall", l ? 15658714 : 16774885), 0, s / 2, -0.46, i, s, 0.9), F(o, ze("brick", 11709593), 0, 0.58, 0.012, i, 1.16, 0.055); F(o, ze("rib", l ? 12701905 : 15196365), 0, s - 1.45, 0.013, i, 2.86, 0.08);
+    if(!garage){ F(o, ze("wall", l ? 15658714 : 16774885), 0, s / 2, -0.46, i, s, 0.9), F(o, ze("brick", 11709593), 0, 0.58, 0.012, i, 1.16, 0.055); } F(o, ze("rib", l ? 12701905 : 15196365), 0, s - 1.45, 0.013, i, 2.86, 0.08);
     for (let c of [1.17, s - 2.86, s - 0.1]) F(o, Re(c === 1.17 ? r : 6579813), 0, c, 0.097, i, 0.162, 0.22);
     for (let c = 0; c < i; c += 6.08) {
       let h = Math.min(6.08, i - c), u = -i / 2 + c + h / 2;
@@ -357,11 +357,11 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     }
     for (let c = -i / 2 + 1.3; c < i / 2; c += 12.16) jd(o, c, s - 0.34, 0.355);
     if (a) {
-      for (let c of [-12.15, 0, 12.15]) (garage&&c>12)||Sc(o, c, r, 4.97, 4.21), bc(o, c, 4.81), Bn(o, c, 5.61, 0.16, 3.1, 1.15, l ? "NORTH" : "SOUTH", l ? "#145169" : "#b54922", "#fff5de", "LOADING ONLY", 0, 127);
+      for (let c of [-12.15, 0, 12.15]) { if(!garage||c<=0)Sc(o, c, r, 4.97, 4.21); bc(o, c, 4.81); Bn(o, c, 5.61, 0.16, 3.1, 1.15, l ? "NORTH" : "SOUTH", l ? "#145169" : "#b54922", "#fff5de", "LOADING ONLY", 0, 127); }
       for (let c of [-6, 6]) Bn(o, c, 3.72, 0.1, 3.8, 3.27, l ? "01" : "02", "", l ? "#175970" : "#b14326", "", 0, 246), Xa(o, c, 1.7);
     } else {
       for (let c of [-17, 17]) Sc(o, c, 9802887, 4.3, 3.95);
-      for (let c of [-9, 9]) Bn(o, c, 3.24, 0.116, 3.48, 1.62, "PIER 09", "#273f47", "#e7e2d3", "MARIS   /   TRANSIT", 0, 132);
+      for (let c of [-9, 9]) Bn(o, c, 3.24, 0.116, 3.48, 1.62, District.sign(), "#273f47", "#e7e2d3", "MARIS   /   TRANSIT", 0, 132);
       for (let c of [0, 0.24]) Ce(o, Re(c ? 11708569 : 11032116), 0, 5.21 + c, 0.47, 0.105, i, "x", 10);
     }
   }
@@ -1194,9 +1194,10 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     for (let [r, a] of [[0, "#11100fee"], [0.33, "#242220eb"], [0.51, "#93846cda"], [0.68, "#685c4d80"], [1, "#4b453900"]]) i.addColorStop(r, a);
     t.fillStyle = i, t.fillRect(0, 0, 64, 64);
     let s = new Zn(e);
-    s.colorSpace = zt, Sp = new Qi({ map: s, depthWrite: false, transparent: true, opacity: 0.86 });
+    s.colorSpace = zt, Sp = new ji({ side:En, map: s, depthWrite: false, transparent: true, opacity: 0.86 });
   }
   function bp() {
+    Port.clearFX();
     Za = [], Ja = [];
     for (let n of Ka) _n.remove(n);
     Ka = [], $s?.geometry.setDrawRange(0, 0);
@@ -1214,8 +1215,8 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
         Ja.push({ v: g, p: f.clone(), t: dn(0.073, 0.29), hit: u });
       }
       if (!u && t < 9.2) {
-        let p = Ka.length > 54 ? Ka.shift() : new Is(Sp);
-        p.position.copy(f), p.scale.setScalar(dn(0.091, 0.145)), _n.add(p), Ka.push(p);
+        let p = Ka.length > 54 ? Ka.shift() : new $t(au,Sp);
+        Port.plume(f,Port.impactMark(p,h)), p.scale.setScalar(dn(0.091, 0.145)), _n.add(p), Ka.push(p);
       }
     }
   }
@@ -1383,7 +1384,10 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     Et.aspect = za.aspect = f, Et.fov = qt(Ge.fov + p + n.sprint * 4.4, District.zoomFov(n), n.zoom), Et.updateProjectionMatrix(), za.fov = (f < 1 ? 71 : 58) - (jt[n.kit].rig === 2 ? 21 : 5) * n.zoom, za.updateProjectionMatrix();
     let g = Ge.motion * 0.01, _ = n.move * (1 - n.zoom) * g, m = n.hp > 0 ? 0 : Le((2.25 - n.respawn) * 2.2);
     Et.position.set(n.x, Jn(n) + 0.029 * _ * Math.cos(2 * n.bob) - 0.06 * n.land * g - m * 0.84, n.z), Et.rotation.set(n.pitch + n.kicker + n.flinch * 0.011 * g, -n.yaw, 46e-4 * Math.cos(n.bob) * _ - n.lean * 9e-3 * g + m * 0.08, "YXZ"), pu.position.copy(Et.position);
-    for (let d of Ke) d.model.base.visible = d !== n && Dt(n, d) > 0.42;
+    for (let d of Ke) {
+      d.model.base.visible = d !== n && Dt(n, d) > 0.42;
+      District.actorDetail(d,Et.position)
+    }
     Port.view(Et,n);const composite=Port.startFrame(h,u);Pt.render(_n, Et), n.hp > 0 && !n.prop && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za), District.clearPaint());if(composite)Port.present();Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
   }
   function Kr(n) {
@@ -1399,7 +1403,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   function drawView(n) {
     if (Cn) return $y(n);
-    Tp(n);
+    Tp(n);District.atmosphere();
     for (let e of Ke) sp(e, Vt);
     fe.clearRect(0, 0, Ct.width, Ct.height), Pt.setScissorTest(true);
     for (let e = 0; e < rt.length; e++) Yy(rt[e], e);
@@ -1570,7 +1574,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
 
   }
   function $y(n) {
-    Tp(n);
+    Tp(n);District.atmosphere();
     let e = rt.length > 1, t = e && hi / ui > 1.52, i = t ? 0.5 : 1, s = e && !t ? 0.5 : 1;
     fe.clearRect(0, 0, Ct.width, Ct.height);
     for (let r = 0; r < rt.length; r++) {
@@ -1589,7 +1593,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     if (Rc = n, cc += t, Je === "play" || Je === "pause" && Ie.mode === "lan") {
       if (Ha = ci(Ha, Math.min(260, 1 / e), 1.64, t), Ge.quality === "Auto" && cc - Vd > 1.51 && Vt > 1) {
         let i = Hr;
-        Hr = Le(Hr + (Ha < 43 ? -0.105 : Ha > 57 ? 0.04 : 0), 0.64, 1), Vd = cc, Hr !== i && js();
+        Hr = Le(Hr + (Ha < 51 ? -0.085 : Ha > 58 ? 0.035 : 0), 0.64, 1), Vd = cc, Hr !== i && js();
       }
       for (gc += t; gc >= 1 / 120 && Je !== "end"; ) tr() ? Ny(1 / 120) : Cy(1 / 120), gc -= 1 / 120;
       jr() && Je !== "end" && (Zs -= t, Zs <= 0 && (mp(), Zs = 1 / 32)), Ke.length && Kr(t);
@@ -1623,7 +1627,8 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
         try {
           ds()
           for (const rig of $a) rig.root.visible = true
-          Pt.compile(Ui, za)
+          if(Pt.extensions.has('KHR_parallel_shader_compile'))await Pt.compileAsync(Ui,za)
+          else Pt.compile(Ui,za)
           if (Pt.getContext().isContextLost()) await recoverView()
         } catch (error) { await recoverView(error) }
       }

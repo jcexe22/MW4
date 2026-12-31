@@ -12243,7 +12243,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   function Pd(n, e, t, i, s, r, a) {
     let o = xt(et, n, 0, e, t), l = r === Gr;
     const garage=a && Port.bay(o,i,s);
-    if(!garage) F(o, ze("wall", l ? 15658714 : 16774885), 0, s / 2, -0.46, i, s, 0.9), F(o, ze("brick", 11709593), 0, 0.58, 0.012, i, 1.16, 0.055); F(o, ze("rib", l ? 12701905 : 15196365), 0, s - 1.45, 0.013, i, 2.86, 0.08);
+    if(!garage){ F(o, ze("wall", l ? 15658714 : 16774885), 0, s / 2, -0.46, i, s, 0.9), F(o, ze("brick", 11709593), 0, 0.58, 0.012, i, 1.16, 0.055); } F(o, ze("rib", l ? 12701905 : 15196365), 0, s - 1.45, 0.013, i, 2.86, 0.08);
     for (let c of [1.17, s - 2.86, s - 0.1]) F(o, Re(c === 1.17 ? r : 6579813), 0, c, 0.097, i, 0.162, 0.22);
     for (let c = 0; c < i; c += 6.08) {
       let h = Math.min(6.08, i - c), u = -i / 2 + c + h / 2;
@@ -12255,11 +12255,11 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     }
     for (let c = -i / 2 + 1.3; c < i / 2; c += 12.16) jd(o, c, s - 0.34, 0.355);
     if (a) {
-      for (let c of [-12.15, 0, 12.15]) (garage&&c>12)||Sc(o, c, r, 4.97, 4.21), bc(o, c, 4.81), Bn(o, c, 5.61, 0.16, 3.1, 1.15, l ? "NORTH" : "SOUTH", l ? "#145169" : "#b54922", "#fff5de", "LOADING ONLY", 0, 127);
+      for (let c of [-12.15, 0, 12.15]) { if(!garage||c<=0)Sc(o, c, r, 4.97, 4.21); bc(o, c, 4.81); Bn(o, c, 5.61, 0.16, 3.1, 1.15, l ? "NORTH" : "SOUTH", l ? "#145169" : "#b54922", "#fff5de", "LOADING ONLY", 0, 127); }
       for (let c of [-6, 6]) Bn(o, c, 3.72, 0.1, 3.8, 3.27, l ? "01" : "02", "", l ? "#175970" : "#b14326", "", 0, 246), Xa(o, c, 1.7);
     } else {
       for (let c of [-17, 17]) Sc(o, c, 9802887, 4.3, 3.95);
-      for (let c of [-9, 9]) Bn(o, c, 3.24, 0.116, 3.48, 1.62, "PIER 09", "#273f47", "#e7e2d3", "MARIS   /   TRANSIT", 0, 132);
+      for (let c of [-9, 9]) Bn(o, c, 3.24, 0.116, 3.48, 1.62, District.sign(), "#273f47", "#e7e2d3", "MARIS   /   TRANSIT", 0, 132);
       for (let c of [0, 0.24]) Ce(o, Re(c ? 11708569 : 11032116), 0, 5.21 + c, 0.47, 0.105, i, "x", 10);
     }
   }
@@ -13092,9 +13092,10 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     for (let [r, a] of [[0, "#11100fee"], [0.33, "#242220eb"], [0.51, "#93846cda"], [0.68, "#685c4d80"], [1, "#4b453900"]]) i.addColorStop(r, a);
     t.fillStyle = i, t.fillRect(0, 0, 64, 64);
     let s = new Zn(e);
-    s.colorSpace = zt, Sp = new Qi({ map: s, depthWrite: false, transparent: true, opacity: 0.86 });
+    s.colorSpace = zt, Sp = new ji({ side:En, map: s, depthWrite: false, transparent: true, opacity: 0.86 });
   }
   function bp() {
+    Port.clearFX();
     Za = [], Ja = [];
     for (let n of Ka) _n.remove(n);
     Ka = [], $s?.geometry.setDrawRange(0, 0);
@@ -13112,8 +13113,8 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
         Ja.push({ v: g, p: f.clone(), t: dn(0.073, 0.29), hit: u });
       }
       if (!u && t < 9.2) {
-        let p = Ka.length > 54 ? Ka.shift() : new Is(Sp);
-        p.position.copy(f), p.scale.setScalar(dn(0.091, 0.145)), _n.add(p), Ka.push(p);
+        let p = Ka.length > 54 ? Ka.shift() : new $t(au,Sp);
+        Port.plume(f,Port.impactMark(p,h)), p.scale.setScalar(dn(0.091, 0.145)), _n.add(p), Ka.push(p);
       }
     }
   }
@@ -13281,7 +13282,10 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     Et.aspect = za.aspect = f, Et.fov = qt(Ge.fov + p + n.sprint * 4.4, District.zoomFov(n), n.zoom), Et.updateProjectionMatrix(), za.fov = (f < 1 ? 71 : 58) - (jt[n.kit].rig === 2 ? 21 : 5) * n.zoom, za.updateProjectionMatrix();
     let g = Ge.motion * 0.01, _ = n.move * (1 - n.zoom) * g, m = n.hp > 0 ? 0 : Le((2.25 - n.respawn) * 2.2);
     Et.position.set(n.x, Jn(n) + 0.029 * _ * Math.cos(2 * n.bob) - 0.06 * n.land * g - m * 0.84, n.z), Et.rotation.set(n.pitch + n.kicker + n.flinch * 0.011 * g, -n.yaw, 46e-4 * Math.cos(n.bob) * _ - n.lean * 9e-3 * g + m * 0.08, "YXZ"), pu.position.copy(Et.position);
-    for (let d of Ke) d.model.base.visible = d !== n && Dt(n, d) > 0.42;
+    for (let d of Ke) {
+      d.model.base.visible = d !== n && Dt(n, d) > 0.42;
+      District.actorDetail(d,Et.position)
+    }
     Port.view(Et,n);const composite=Port.startFrame(h,u);Pt.render(_n, Et), n.hp > 0 && !n.prop && (uy(n, Vt), Pt.clearDepth(), Pt.render(Ui, za), District.clearPaint());if(composite)Port.present();Ep(n, Ct.width * a, Ct.height * (1 - r - o), Ct.width * s, Ct.height * r);
   }
   function Kr(n) {
@@ -13297,7 +13301,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
   }
   function drawView(n) {
     if (Cn) return $y(n);
-    Tp(n);
+    Tp(n);District.atmosphere();
     for (let e of Ke) sp(e, Vt);
     fe.clearRect(0, 0, Ct.width, Ct.height), Pt.setScissorTest(true);
     for (let e = 0; e < rt.length; e++) Yy(rt[e], e);
@@ -13468,7 +13472,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
 
   }
   function $y(n) {
-    Tp(n);
+    Tp(n);District.atmosphere();
     let e = rt.length > 1, t = e && hi / ui > 1.52, i = t ? 0.5 : 1, s = e && !t ? 0.5 : 1;
     fe.clearRect(0, 0, Ct.width, Ct.height);
     for (let r = 0; r < rt.length; r++) {
@@ -13487,7 +13491,7 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     if (Rc = n, cc += t, Je === "play" || Je === "pause" && Ie.mode === "lan") {
       if (Ha = ci(Ha, Math.min(260, 1 / e), 1.64, t), Ge.quality === "Auto" && cc - Vd > 1.51 && Vt > 1) {
         let i = Hr;
-        Hr = Le(Hr + (Ha < 43 ? -0.105 : Ha > 57 ? 0.04 : 0), 0.64, 1), Vd = cc, Hr !== i && js();
+        Hr = Le(Hr + (Ha < 51 ? -0.085 : Ha > 58 ? 0.035 : 0), 0.64, 1), Vd = cc, Hr !== i && js();
       }
       for (gc += t; gc >= 1 / 120 && Je !== "end"; ) tr() ? Ny(1 / 120) : Cy(1 / 120), gc -= 1 / 120;
       jr() && Je !== "end" && (Zs -= t, Zs <= 0 && (mp(), Zs = 1 / 32)), Ke.length && Kr(t);
@@ -13521,7 +13525,8 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
         try {
           ds()
           for (const rig of $a) rig.root.visible = true
-          Pt.compile(Ui, za)
+          if(Pt.extensions.has('KHR_parallel_shader_compile'))await Pt.compileAsync(Ui,za)
+          else Pt.compile(Ui,za)
           if (Pt.getContext().isContextLost()) await recoverView()
         } catch (error) { await recoverView(error) }
       }
@@ -13682,6 +13687,7 @@ const Port=(()=>{
   shadowSetup()
   weather()
   probe()
+  exposure()
   set?.traverse(o=>{
    if(o.userData.batch)o.dispatchEvent({type:'dispose'})
    if(o.userData.batch||o.userData.temporary)o.geometry.dispose()
@@ -13716,7 +13722,7 @@ const Port=(()=>{
   return true
  }
  function scenery(){
-  if(!Cn){repeat();beams()}
+  if(!Cn){repeat();beams();groundPrint();furnishings();createMotes()}
   const id=District.mapId()
   if(Cn)return
   for(const s of [-1,1]){
@@ -13894,6 +13900,7 @@ const Port=(()=>{
   puddles()
   floorLights()
   shutter()
+  grade()
  }
 
  const tint={value:Wd(0)},zenith={value:Wd(0)},key={value:Wd(0)},cover={value:0},sunDir={value:Lt()},day={value:0},wet={value:0}
@@ -14152,7 +14159,314 @@ const Port=(()=>{
  }
 
 
- return {reset,motion,startFrame,present,release,castHands,shadowPose,imprint,skyRow,plate,depth,surfaces,preload,bay,scenery,view}
+ const balance={value:Lt(1,1,1)},sat={value:.9}
+ function exposure(){
+  if(Cn)return
+  Pt.toneMapping=Pf;Pt.toneMappingExposure=indoor?1.21:night?1.27:storm?1.14:1.055
+  sat.value=night?.76:storm?.81:.885
+  if(winter||storm)balance.value.set(.957,.99,1.041)
+  else if(indoor)balance.value.set(1.06,1.015,.966)
+  else balance.value.set(1.024,1.01,.986)
+ }
+ function grade(){
+  for(const mat of [cargo,...Object.values(mu)])if(mat?.isMeshStandardMaterial){
+   patch(mat,'filmic',s=>{
+    s.uniforms.wb=balance;s.uniforms.saturation=sat
+    s.fragmentShader='uniform vec3 wb;uniform float saturation;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+     float lumaY=dot(vec3(.2126,.7152,.0722),outgoingLight);
+     outgoingLight=mix(vec3(lumaY),outgoingLight,saturation)*wb;
+     outgoingLight+=vec3(.0045,.0054,.0068)*(1.-smoothstep(.0,.16,lumaY));
+     #include <opaque_fragment>`)
+   })
+  }
+ }
+
+ const pavement=new ji({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+ function groundPrint(){
+  const tile=Kn(1024,1536),c=tile.getContext('2d')
+  c.translate(512,768);c.scale(1024/36,1536/50)
+  c.lineCap='round'
+  function stain(x,z,size){
+   const g=c.createRadialGradient(x,z,0,x,z,size)
+   g.addColorStop(0,'#231f1a85');g.addColorStop(.48,'#32291e3b');g.addColorStop(1,'#53443100')
+   c.fillStyle=g;c.fillRect(x-size,z-size,size*2,size*2)
+  }
+  for(const q of kn)if(!q.min){
+   for(let i=0;i<6;i++)stain(q.l+random()*q.w,i%2?q.t:q.b,.31+random()*.93)
+  }
+  function fissure(x,z,a,n,width){
+   for(let i=0;i<n;i++){
+    a+=random()*.97-.489
+    const l=.12+random()*.23,X=x+Math.sin(a)*l,Z=z+Math.cos(a)*l
+    c.lineWidth=width*(1-i/n*.77);c.strokeStyle='#29231da8'
+    c.beginPath();c.moveTo(x,z);c.lineTo(X,Z);c.stroke()
+    if(width>.032&&random()<.17)fissure(x,z,a+1.3,5,.026)
+    x=X;z=Z
+   }
+  }
+  for(let i=0;i<120;i++)fissure(random()*36-18,random()*50-25,random()*6.28,6+random()*14,.029+random()*.037)
+  for(const s of [1,-1]){
+   c.save()
+   if(s<0)c.rotate(Math.PI)
+   c.fillStyle='#ead499b8';c.font='bold .55px Cond';c.textAlign='center'
+   c.fillText('KEEP   CLEAR',0,15.57,3.3)
+   for(let k=0;k<11;k++)c.fillRect(-1.582+k*.3,15.93,.151,.167)
+   c.fillRect(-1.64,14.79,3.28,.058)
+   for(let row=0;row<3;row++){
+    c.fillStyle=row===1?'#1e211c48':'#211c192e'
+    for(let k=0;k<132;k++){
+     const z=8+k*.121
+     c.fillRect(1.16+row*.093-.052*(z-12)+.29*Math.cos(z*.69),z,.086,.068+random()*.036)
+    }
+   }
+   for(let k=0;k<24;k++){
+    c.save();c.translate(-3.58+k*.24,18.86-.37*k+(k%2)*.165);c.rotate(.48)
+    c.fillStyle=winter?'#5a524571':'#382f2250'
+    c.fillRect(-.048,.072,.096,.083)
+    for(let j=0;j<4;j++)c.fillRect(-.056,-.126+j*.043,.113,.031)
+    c.restore()
+   }
+   for(const x of [-13.67,13.67]){
+    stain(x,5.1,1.37)
+    const g=xt(et,x,.009,5.1)
+    F(g,Re(0x403e35),0,0,0,.5,.015,1.39)
+    for(let i=-8;i<=8;i++)F(g,Re(0x797873),0,.009,i*.078,.362,.014,.032)
+   }
+   c.restore()
+  }
+  c.globalCompositeOperation='destination-out'
+  for(let i=0;i<9200;i++)c.fillRect(random()*36-18,random()*50-25,random()*.122,.016+random()*.073)
+  c.globalCompositeOperation='source-over'
+  const ink=new Zn(tile)
+  ink.colorSpace=zt;ink.anisotropy=Math.min(4,Pt.capabilities.getMaxAnisotropy())
+  pavement.map?.dispose();pavement.map=ink
+  const mesh=new $t(au,pavement);mesh.scale.set(36,50,1);mesh.rotation.x=-Math.PI/2;mesh.position.y=.004;set.add(mesh)
+ }
+ function furnishings(){
+  for(const s of [-1,1]){
+   const g=xt(et,s*17.51,0,s*8.6,-s*Math.PI/2)
+   for(let j=0;j<3;j++)ou(g,0x363636,[-6.15,5.12+j*.044,.16],[6.1,5.12+j*.044,.16],.62+j*.127,.021,12)
+   F(g,Re(0x354139),.27,1.35,.065,1.23,.75,.114,.023)
+   for(let j=0;j<3;j++){
+    const a=j*.39-.127
+    F(g,Re(0x777f70),a,1.35,.126,.37,.72,.04)
+    F(g,Re(0xe7bc6e),a,1.52,.155,.139,.062,.018)
+    Ce(g,Re(0x403e39),a,2.73,.071,.024,2.04,'y',7)
+   }
+   // Splintered pallet with a torn strap leaning against the electrical boxes.
+   for(let k=0;k<7;k++)F(g,ze('boards',0x977655),1.04+k*.156,k===4?.31:.49,.12,.127,k===4?.59:.94,.041,0,.018,-.24,k===3?.09:0)
+   for(const y of [.19,.52,.86])F(g,ze('boards',0x9d896a),1.51,y,.206-y*.21,1.16,.089,.08)
+  }
+ }
+ function impactMark(obj,p){
+  const axis=Lt(0,1,0)
+  let dist=Math.abs(p.y),metal=false
+  for(const q of kn){
+   if(p.y>q.h+.06||p.y<q.min-.06||p.x<q.l-.1||p.x>q.r+.1||p.z<q.t-.1||p.z>q.b+.1)continue
+   for(const [d,x,y,z] of [[p.x-q.l,-1,0,0],[p.x-q.r,1,0,0],[p.z-q.t,0,0,-1],[p.z-q.b,0,0,1],[p.y-q.h,0,1,0]]){
+    if(Math.abs(d)>=dist)continue
+    dist=Math.abs(d);axis.set(x,y,z);metal=q.w<1||q.d<1||Math.max(q.d,q.w)>=5&&q.h<4
+   }
+  }
+  obj.visible=dist<.14
+  obj.position.copy(p).addScaledVector(axis,.018)
+  obj.quaternion.setFromUnitVectors(Lt(0,0,1),axis)
+  return metal
+ }
+
+ // One streaming instance buffer for weather, airborne matter, smoke and short-lived fragments.
+ const count=448,limit=154,pool=Array.from({length:limit},()=>({end:-1})),seen=new WeakSet()
+ let cursor=0,motes,centres,colors,shape,weatherSeeds
+ function clearFX(){for(const q of pool)q.end=-1;cursor=0}
+ function plume(p,metal,blast=0){
+  if(Cn)return
+  for(let i=0;i<(blast?22:6);i++){
+   const q=pool[cursor++%limit],a=random()*6.283
+   const smoke=i%4===0,speed=(.55+random()*1.9)*(blast?1.85:1)
+   q.x=p.x;q.y=p.y??.26;q.z=p.z;q.at=Vt
+   q.life=smoke?.41+random()*.58:.13+random()*.28
+   q.end=Vt+q.life;q.dx=Math.sin(a)*speed;q.dz=Math.cos(a)*speed
+   q.dy=smoke?.56:random()*speed+.08;q.spark=!smoke&&(metal||blast)&&i%3!==2
+   q.smoke=smoke;q.size=smoke?(blast?.73:.24):.016+.023*random()
+  }
+ }
+ function createMotes(){
+  if(!motes){
+   const g=new es(1,1)
+   g.isInstancedBufferGeometry=true;g.instanceCount=0
+   const attr=name=>{
+    const a=stream(new Float32Array(count*4),4).setUsage($l)
+    g.setAttribute(name,a);return a
+   }
+   centres=attr('centre');colors=attr('shade');shape=attr('stretch')
+   const mat=new Tn({transparent:true,depthWrite:false,
+    uniforms:{clock:day,light:key,fumes:{value:It.clouds}},
+    vertexShader:`
+     attribute vec4 centre,shade,stretch;
+     varying vec4 tone;varying vec2 loc;varying float kind;
+     void main(){
+      vec4 q=viewMatrix*vec4(centre.xyz,1.);
+      tone=shade;tone.a*=smoothstep(.15,1.6,-q.z)*(1.-smoothstep(24.,58.,-q.z));
+      loc=uv;kind=stretch.w;
+      vec2 wh=position.xy*stretch.xy;
+      float a=centre.w;
+      q.xy+=mat2(cos(a),sin(a),-sin(a),cos(a))*wh;
+      gl_Position=projectionMatrix*q;
+     }`,
+    fragmentShader:`
+     varying vec4 tone;varying vec2 loc;varying float kind;
+     uniform sampler2D fumes;uniform float clock;uniform vec3 light;
+     void main(){
+      vec2 p=loc*2.-1.;
+      float w=1.-smoothstep(.07,1.,dot(p,p));
+      vec4 c=tone;
+      if(kind>1.5){
+       vec2 f=vec2(p.x*.52,p.y*.38-clock*.18);
+       float drift=texture2D(fumes,f).r;
+       if(kind>2.5){
+        p.x+=.51*(drift-.52)*loc.y;
+        w=1.-smoothstep(0.,.94,dot(p,p));
+        c.rgb*=mix(vec3(1.,.91,.46),vec3(1.,.25,.045),loc.y);
+       }
+       w*=smoothstep(.14,.76,drift);
+      }
+      if(kind<2.5)c.rgb*=mix(vec3(1.),light,.34);
+      gl_FragColor=vec4(c.rgb,c.a*w);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+     }`})
+   motes=new $t(g,mat);motes.frustumCulled=false;motes.renderOrder=5
+  }
+  weatherSeeds=Array.from({length:storm?238:94},()=>[random()*35-17.5,random()*8,random()*49-24.5,random()])
+  clearFX();set.add(motes)
+ }
+ let live=0
+ function mote(x,y,z,w,h,a,r,g,b,alpha,k=0){
+  if(live>=count||alpha<=0)return
+  centres.setXYZW(live,x,y,z,a);colors.setXYZW(live,r,g,b,alpha);shape.setXYZW(live,w,h,0,k);live++
+ }
+ function effects(match){
+  if(!motes||!match)return
+  live=0
+  for(const q of match.fx)if(!seen.has(q)){
+   seen.add(q);if(!q.blade&&Vt-q.time<.4)plume(q,true,q.r)
+  }
+  for(const q of pool)if(q.end>Vt&&Vt>=q.at){
+   const t=Vt-q.at,f=t/q.life,s=q.size*(q.smoke?.6+f*1.54:1),h=q.y+t*(q.dy-(q.smoke?0:4.9)*t)
+   if(h<.012)continue
+   const x=q.x+t*q.dx,z=q.z+t*q.dz
+   if(q.spark)mote(x,h,z,s*.64,s*(4-f*2),Math.atan2(-q.dx,q.dy-9.8*t),5,1.63,.21,1-f)
+   else if(q.smoke)mote(x,h,z,s,s,q.dz+t,.55,.46,.36,.49*(1-f),2)
+   else mote(x,h,z,s,s*1.47,t*27,.23,.16,.109,.93*(1-f))
+  }
+  for(const a of match.areas){
+   if(a.until<Vt||a.start>Vt||!['smoke','heat','gas'].includes(a.kind))continue
+   const hot=a.kind==='heat',fade=Le((a.until-Vt)*2.5)*Le((Vt-a.start)*4)
+   for(let j=0;j<14;j++){
+    const angle=j*2.4,k=(j*.153+Vt*(hot?1.69:.29))%1,d=a.r*(j%5)*.19
+    const x=a.x+Math.cos(angle)*d+.29*k,z=a.z+Math.sin(angle)*d,y=.18+k*(hot?.79:2.25)
+    if(hot)mote(x,y,z,.48,.79+k,-.11,5,1.63,.17,fade*(1-k),3)
+    else mote(x,y,z,2.36,2.44,angle,.36,.365,a.kind==='gas'?.19:.34,.39*fade*Math.sin(k*3.14),2)
+   }
+  }
+  for(const [x,h,z,u] of weatherSeeds){
+   const y=8-(h+Vt*(storm?10.3:winter?.97:.31))%8
+   if(storm)mote(x,y,z,.022,.39,.097,.77,.83,.92,.28)
+   else if(winter)mote(x+.23*Math.sin(Vt+z),y,z,.044,.055,u,.91,.94,1,.68)
+   else if(u<.081&&!indoor)mote(x+.48*Math.sin(Vt+x),y,z,.064,.107,Vt*3+u,.51,.29,.08,.81)
+   else mote(x+.41*Math.sin(Vt+z),8-y,z,.024,.019,u,.92,.83,.68,.34)
+  }
+  motes.geometry.instanceCount=live
+  for(const a of [centres,colors,shape])a.needsUpdate=true
+ }
+
+ // Cluster vertices only for distant views. Geometry is cached by original mesh, never by class.
+ const reduced=new WeakMap()
+ function clustered(source,spacing){
+  if(reduced.has(source))return reduced.get(source)
+  const mesh=new hn(),lookup=new Map(),pos=[],uv=[],col=[],indices=[],point=Lt()
+  function append(part,transform){
+   const a=part.attributes,idx=part.index?.array,local=new Uint32Array(a.position.count)
+   for(let i=0;i<local.length;i++){
+    point.fromBufferAttribute(a.position,i)
+    if(transform)point.applyMatrix4(transform)
+    const key=Math.round(point.x/spacing)+1024*(Math.round(point.y/spacing)+1024*Math.round(point.z/spacing))
+    let v=lookup.get(key)
+    if(v===undefined){
+     v=pos.length/3;lookup.set(key,v);pos.push(point.x,point.y,point.z)
+     uv.push(a.uv.getX(i),a.uv.getY(i))
+     col.push(Math.round(255*a.color.getX(i)),Math.round(255*a.color.getY(i)),Math.round(255*a.color.getZ(i)))
+    }
+    local[i]=v
+   }
+   const size=idx?idx.length:local.length
+   for(let i=0;i<size;i+=3){
+    const a=local[idx?idx[i]:i],b=local[idx?idx[i+1]:i+1],c=local[idx?idx[i+2]:i+2]
+    if(a!==b&&a!==c&&b!==c)indices.push(a,b,c)
+   }
+  }
+  if(source.isBufferGeometry)append(source)
+  else{
+   source.updateWorldMatrix(true,true)
+   source.traverse(o=>{if(o.isMesh)append(o.geometry,o.matrixWorld)})
+  }
+  mesh.setIndex(indices)
+  mesh.setAttribute('position',new Gt(new Float32Array(pos),3))
+  mesh.setAttribute('uv',new Gt(new Float32Array(uv),2))
+  mesh.setAttribute('color',new Gt(new Uint8Array(col),3,true))
+  mesh.computeVertexNormals();mesh.computeBoundingSphere()
+  reduced.set(source,mesh)
+  return mesh
+ }
+ // Cull only when one opaque slab covers the entire expanded silhouette.
+ function covered(p,c){
+  const span=1.26
+  function across(near,far,x,z,dx,dz,lo,hi,q){
+   if(Math.abs(dx)<span||x>near&&x<far)return false
+   const d=((dx>0?near:far)-x)*Math.sign(dx)
+   if(d<.02||d>Math.abs(dx)-span)return false
+   const start=d/(Math.abs(dx)+span),end=d/(Math.abs(dx)-span)
+   for(const u of [start,end]){
+    if(z+(dz-span)*u<lo+.06||z+(dz+span)*u>hi-.06)return false
+    if(q.min>0&&c.y+(p.y-c.y)*u<q.min+.06||c.y+(p.y+2.14-c.y)*u>q.h-.1)return false
+   }
+   return true
+  }
+  const dx=p.x-c.x,dz=p.z-c.z
+  for(const q of kn){
+   if(q.h<2.21||q.min>.2||Math.max(q.w,q.d)<2.5)continue
+   if(across(q.l,q.r,c.x,c.z,dx,dz,q.t,q.b,q)||across(q.t,q.b,c.z,c.x,dz,dx,q.l,q.r,q))return true
+  }
+  return false
+ }
+ function actor(p,c,source){
+  const m=p.model
+  if(!m.base.visible||!source)return
+  const dist=c.distanceTo(m.base.position),screenDistance=dist*Math.tan(Et.fov*Math.PI/360)
+  if(dist>6&&covered(p,c)){m.base.visible=false;return}
+  const far=screenDistance>(m.far?6.85:8.45)
+  if(far!==m.far){
+   m.far=far
+   m.hip.traverse(o=>{
+    if(!o.isMesh||o.material!==mu._body)return
+    o.userData.closeMesh??=o.geometry
+    o.geometry=far?clustered(o.userData.closeMesh,.021):o.userData.closeMesh
+   })
+  }
+  if(m.farSource!==source){
+   m.proxy?.removeFromParent();m.proxy=null;m.farSource=source
+  }
+  if(far&&!m.proxy){
+   m.proxy=new $t(clustered(source,.009),mu._plate)
+   m.proxy.position.copy(m.weapon.position)
+   m.arms.add(m.proxy)
+  }
+  const held=!p.meleeOnly&&!p.prop
+  if(m.proxy)m.proxy.visible=held&&far
+  m.weapon.visible=held&&!far
+ }
+
+ return {reset,actor,plume,effects,clearFX,impactMark,motion,startFrame,present,release,castHands,shadowPose,imprint,skyRow,plate,depth,surfaces,preload,bay,scenery,view}
 })()
 
   const District=(()=>{
@@ -17586,7 +17900,7 @@ function obscured(p,q){
  return false
 }
 return {catalog,defaults,has,pro,part,capacity,modeIs,role,individual,enemy,blockedRadar,decoyBlips,trigger,goal,award,ready,spawn,leave,start,moving,action,commands,damage,radar,scanned,scatter,shotReticle,impact,spreadScale,zoomFov,
- mapId:()=>built,environment,finished,winner,step,canRespawn,displayScore,limit,stat:(p,key)=>{if(own(p))note(key)},drawCrate,obscured,
+ atmosphere:()=>Port.effects(match),actorDetail:(p,c)=>Port.actor(p,c,thirdModels.get(p.model.displayId)),mapId:()=>built,sign:()=>maps[built].toUpperCase(),environment,finished,winner,step,canRespawn,displayScore,limit,stat:(p,key)=>{if(own(p))note(key)},drawCrate,obscured,
  inReplay:()=>replaying,overlay,render,look,actorPose,clearPaint,yardShade,drawHand,mapName:()=>maps[match.map].toUpperCase(),modeName:()=>modes[match.mode].toUpperCase(),
  refresh,level,launch,enterQueue,returnToRoom,mount,career,summary,binding,reset:()=>{book=cleanSave();save();refresh()},
  connected:()=>!!partner,send,world,applyWorld,beginReplay,clearEdges,disconnect,social,online:()=>!!account,scheduleSync}

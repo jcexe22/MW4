@@ -15,7 +15,7 @@ function obscured(p,q){
  return false
 }
 return {catalog,defaults,has,pro,part,capacity,modeIs,role,individual,enemy,blockedRadar,decoyBlips,trigger,goal,award,ready,spawn,leave,start,moving,action,commands,damage,radar,scanned,scatter,shotReticle,impact,spreadScale,zoomFov,
- mapId:()=>built,environment,finished,winner,step,canRespawn,displayScore,limit,stat:(p,key)=>{if(own(p))note(key)},drawCrate,obscured,
+ atmosphere:()=>Port.effects(match),actorDetail:(p,c)=>Port.actor(p,c,thirdModels.get(p.model.displayId)),mapId:()=>built,sign:()=>maps[built].toUpperCase(),environment,finished,winner,step,canRespawn,displayScore,limit,stat:(p,key)=>{if(own(p))note(key)},drawCrate,obscured,
  inReplay:()=>replaying,overlay,render,look,actorPose,clearPaint,yardShade,drawHand,mapName:()=>maps[match.map].toUpperCase(),modeName:()=>modes[match.mode].toUpperCase(),
  refresh,level,launch,enterQueue,returnToRoom,mount,career,summary,binding,reset:()=>{book=cleanSave();save();refresh()},
  connected:()=>!!partner,send,world,applyWorld,beginReplay,clearEdges,disconnect,social,online:()=>!!account,scheduleSync}
