@@ -74,6 +74,43 @@ Infected, Gun Game, One in the Chamber, Prop Hunt and Parkour Trials disable per
 * Six perks, seven scorestreaks, 10 lethal and 10 tactical choices, attachments, camos, sleeve colours, emblems and calling cards.
 * Barracks, match history, medals, 100 career challenges and rotating daily and weekly goals. Original guest saves are read from the original browser storage key on the same origin. An offline file, a different domain or another browser may have separate storage. Server accounts keep a separate profile.
 
+## Harbour graphics
+
+The visual layer in [src/port.js](src/port.js) runs inside the bundled Three.js renderer. Static props, weather particles, impact marks, surface detail and occlusion are visual only. Collision boxes, map routes, match events and the simulation clock still come from the game. Distant player models use a lower-detail mesh derived from their own equipment. Close views retain each item's separate geometry.
+
+The browser automatically selects a path.
+
+* The regular WebGL 2 path uses a map-specific procedural sky and reflection probe. When float colour buffers are available, a half-float scene and a quarter-resolution highlight pass run before the separate HUD. At lower automatic render scales the scene draws directly to the screen.
+* Higher tiers enable the extra hand shadow map. Native rendering is capped at 8,294,400 pixels. The actual resolution also depends on the viewport, device pixel ratio and frame times.
+* The constrained WebGL path skips the HDR pass, window shafts and motion sampling. A device without BC1 support uses the existing wear texture. A missing freight file leaves the bays closed.
+* The compatibility renderer keeps the same first-person poses with a lower-cost world renderer. It can take over if the WebGL context fails.
+
+Run `node tests/graphics.cjs` with Playwright and Chromium for the fixed-camera regression. Set `CAPTURES` to choose the output folder and `CHROMIUM` to use a local browser. The test uses SwiftShader, a 960 × 540 viewport, the Auto setting and eight reported CPU cores and GiB of device memory. It reads pixels after each sampled frame to detect rendering failures. Its timing includes GPU synchronisation. Measure display FPS separately on real hardware.
+
+### Rebuilding the two original art files
+
+The generated files are checked in. These steps are optional for artists. Players need only a browser.
+
+| File | Artwork | Stored bytes | Runtime format |
+| --- | --- | ---: | --- |
+| `assets/freight.glb.gz` | Original transport and cooling unit from `tools/freight.py` | 81,328 | 480,024-byte GLB with vertex colours, normals and indices |
+| `assets/patina.ktx2` | Original surface relief from `tools/patina.py` | 175,176 | 512 × 512 linear BC1 texture with ten mip levels |
+
+The transport has 4,948 and 1,224 triangles at the two detail levels. The cooling unit has 1,716 and 316. Each uses one shared PBR material. Blender 4.3.2 generated the meshes. The three texture channels contain stone relief, painted surface scratches and low-frequency basins. Basis Universal produced the source mip chain, then the offline packer converted it to BC1. The runtime reads this specific KTX2 layout.
+
+Run the following from the repository root with Blender, Python (NumPy, SciPy, Pillow), Basis Universal and Node available. The offline packer uses `@h00w/basis-universal-transcoder` 2.1.0 and `ktx-parse` 2.0.0.
+
+```sh
+blender -b -P tools/freight.py
+python tools/patina.py
+basisu -ktx2 -uastc -uastc_level 0 -mipmap -linear -no_multithreading patina.png
+node tools/pack-patina.mjs
+node tools/build.mjs
+node tools/build.mjs --check
+```
+
+The intermediate `patina.png` and root `patina.ktx2` are build products. Only the two files under `assets/` are needed on the website.
+
 ## Artwork and transfer sizes
 
 The 21 active equipment sheets in [kits.json](kits.json) occupy 1,830,318 bytes in WebP and stream on demand. Their original 32-bit TGA masters occupy 227,598,714 bytes including transparency. The website never downloads the masters. Retired artwork remains in the repository for backwards reference. The active roster uses the pose IDs in the HTML.

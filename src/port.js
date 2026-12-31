@@ -315,11 +315,11 @@ const Port=(()=>{
   }
  }
  function castHands(rig){
-  if(!lc.castShadow||rig.shadowKey===rig.cover)return
+  if(!lc.castShadow||rig.shadowKey===rig.cover&&rig.shadowTool===rig.tool)return
   rig.root.traverse(o=>{
    if(o.isMesh&&!o.material.transparent){o.receiveShadow=true;o.castShadow=true}
   })
-  rig.shadowKey=rig.cover
+  rig.shadowKey=rig.cover;rig.shadowTool=rig.tool
  }
  function shadowPose(p,m){
   const d=sunDir.value,az=Math.atan2(d.x,d.z)
@@ -501,7 +501,7 @@ const Port=(()=>{
   }
  }
  function motion(p,rig){
-  if(Yd)return
+  if(Cn||Yd)return
   const a=rig.root.position,b=rig.support.wrist.position,v=trail.value
   const x=a.x+b.x*.36+rig.root.rotation.y*.093,y=a.y+b.y*.29+rig.root.rotation.z*.072
   const prev=history.get(p)||{},dt=Vt-prev.time

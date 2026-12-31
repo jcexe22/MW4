@@ -124,8 +124,10 @@ function sleeve(p,rig,hand,left,reach){
 }
 const lastPose=new WeakMap()
 function look(p,rig){
- dress(p,rig)
- const id=p.kit,g=catalog[id],type=g.type,model=rig.cover
+ const previous=lastPose.get(p)
+ const hold=previous?.rig===rig&&previous.outfit===rig.outfit&&p.swap>(part(p,12)?.24:.38)*.57&&p.castEnd<=Vt
+ if(!hold)dress(p,rig)
+ const id=hold?previous.id:p.kit,g=catalog[id],type=g.type,model=rig.cover
  const trim=[16,17,18,19].find(i=>part(p,i))
  const tint=p.load.camo[p.slot]||(trim?[24,26,5,25][trim-16]:0)
  rig.tint=tint
@@ -201,7 +203,7 @@ function look(p,rig){
  }
  if(!swapLeft&&rig.root.visible){
   const state=old||{pos:Lt(),rot:rig.root.quaternion.clone()}
-  state.rig=rig;state.outfit=rig.outfit;state.pos.copy(rig.root.position);state.rot.copy(rig.root.quaternion)
+  state.id=id;state.rig=rig;state.outfit=rig.outfit;state.pos.copy(rig.root.position);state.rot.copy(rig.root.quaternion)
   lastPose.set(p,state)
  }
  const flash=rig.flash

@@ -15,7 +15,7 @@ function surfaceMap(material,tint){
 }
 function drawHand(p,w,h,pixels,depth){
  uy(p)
- const rig=$a[catalog[p.kit].rig],root=rig.root
+ const rig=$a.find(v=>v.root.visible)||$a[catalog[p.kit].rig],root=rig.root
  const fov=(w/h<1?71:58)-(catalog[p.kit].rig===2?21:5)*p.zoom
  const scale=.5*h/Math.tan(fov*$e/360)
  const lightX=-.59*Math.cos(p.yaw)+.31*Math.sin(p.yaw),lightZ=.44*Math.cos(p.yaw)+.35*Math.sin(p.yaw)

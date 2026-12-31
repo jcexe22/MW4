@@ -13960,11 +13960,11 @@ const Port=(()=>{
   }
  }
  function castHands(rig){
-  if(!lc.castShadow||rig.shadowKey===rig.cover)return
+  if(!lc.castShadow||rig.shadowKey===rig.cover&&rig.shadowTool===rig.tool)return
   rig.root.traverse(o=>{
    if(o.isMesh&&!o.material.transparent){o.receiveShadow=true;o.castShadow=true}
   })
-  rig.shadowKey=rig.cover
+  rig.shadowKey=rig.cover;rig.shadowTool=rig.tool
  }
  function shadowPose(p,m){
   const d=sunDir.value,az=Math.atan2(d.x,d.z)
@@ -14146,7 +14146,7 @@ const Port=(()=>{
   }
  }
  function motion(p,rig){
-  if(Yd)return
+  if(Cn||Yd)return
   const a=rig.root.position,b=rig.support.wrist.position,v=trail.value
   const x=a.x+b.x*.36+rig.root.rotation.y*.093,y=a.y+b.y*.29+rig.root.rotation.z*.072
   const prev=history.get(p)||{},dt=Vt-prev.time
@@ -16285,6 +16285,13 @@ function shell(p){
    }
    F(body,blue,0,.184,-.126,.063,.022,.168,.006)
   }
+  // Polished lens bevel with a stepped, knurled outer collar. The central sight stays clear.
+  Dd(body,0,sight,-rear+.0011,optic*(type===3?.738:.878),.00175,ze('_visor',0x6997a6))
+  const teeth=type===3?28:16
+  for(let i=0;i<teeth;i++){
+   const a=i*ps/teeth,r=optic+(type===3?.004:.003)
+   F(body,i%4?blue:steel,r*Math.cos(a),sight+r*Math.sin(a),-rear-(type===3?.032:.013),.002,.003,type===3?.027:.011,0,0,0,a)
+  }
   const n=type===3?8:3
   for(let j=0;j<n;j++){
    const r=optic*(type===3&&j>2&&j<6?.79:1),z=-qt(rear,front,j/(n-1))
@@ -16315,6 +16322,14 @@ function shell(p){
   F(body,blue,0,(sight+low)/2-.005,-front,small?.007:.011,sight-low,.013,.002)
   Mn(body,ze('_glow'),0,sight-.003,-front+.006,.0023,.003,.002)
   if(!small)F(body,blue,0,(sight+axis)/2-.011,-front,.021,sight-axis-.013,.021,.004)
+  if(ring||part(p,4)||id===0||id===5){
+   for(const s of sides){
+    const z=-rear+.002,x=s*(r+.009)
+    F(body,blue,x,sight-.012,z,.007,.037,.022,.003,0,.11)
+    Ce(body,steel,x,sight-.006,z,.008,.012,'x',14)
+    Ce(body,dark,x+s*.006,sight-.006,z,.004,.002,'x',6)
+   }
+  }
   if(ring||id===8)Dd(body,0,sight,-front,.027,.004,steel)
   else if(!small)for(const s of sides)Qs(body,steel,[s*.007,sight-.031,-front],[s*.025,sight+.013,-front],.004)
  }
@@ -16345,11 +16360,14 @@ function gloveRig(parent,side){
  const wrist=xt(parent),palm=xt(wrist),fingers=[],thumb=xt(wrist),arm=xt(wrist),upper=xt(parent),tips=[]
  const fabric=tu(0x676448),pad=ru(0x3c413b),black=ru(0x292e29),seam=tu(0xaa9d79)
  Mn(palm,fabric,-.046,-.044,.014,.035,.054,.072,.64,-.17,.23)
+ // Reinforcement connects the thumb web and wrist cuff even during the open pose.
+ Mn(palm,fabric,-.045,-.036,.043,.034,.044,.047,.39,.22,.17)
  Mn(palm,pad,-.067,-.043,.021,.013,.04,.059,.46,-.23,.24)
  for(let k=0;k<4;k++){
   const z=.04-k*.024,knuckle=xt(wrist,-.031,-.057,z)
   ai(knuckle,fabric,[-.015,.002,0],[.047,-.011,-.006],.014,.012)
   ai(knuckle,pad,[.047,-.011,-.006],[.076,.008,-.009],.012,.011)
+  Qs(knuckle,seam,[-.014,.013,.007],[.028,.004,.003],.00145,5)
   Mn(knuckle,pad,.048,-.01,-.006,.014,.014,.013)
   const tip=xt(null,.076,.008,-.009)
   Mn(tip,black,0,.013,-.002,.012,.023,.011,.06,0,.04)
@@ -16373,6 +16391,10 @@ function gloveRig(parent,side){
   Qs(arm,seam,[-.058-a*.11,.04,-.125-a],[-.059-a*.11,.04,-.137-a],.0011,5)
  }
  for(const z of [.035,.011,-.013,-.037])Qs(palm,seam,[-.083,-.047,z],[-.073,-.025,z-.012],.0013,5)
+ for(let j=0;j<14;j++){
+  const a=j*.19+.28
+  Qs(arm,seam,[Math.cos(a)*.057,Math.sin(a)*.057,-.061],[Math.cos(a+.118)*.057,Math.sin(a+.118)*.057,-.061],.00135,4)
+ }
  for(const piece of [palm,thumb,arm])yu(piece)
  wrist.scale.x=side
  contour(upper,tu(0x4c5546),[[-.028,-.073,.074,.078],[.016,-.102,.093,.086],[.079,-.089,.089,.091],[.124,-.106,.112,.105],[.193,-.092,.09,.098],[.338,-.106,.135,.118]],.94,14)
@@ -16533,7 +16555,7 @@ function surfaceMap(material,tint){
 }
 function drawHand(p,w,h,pixels,depth){
  uy(p)
- const rig=$a[catalog[p.kit].rig],root=rig.root
+ const rig=$a.find(v=>v.root.visible)||$a[catalog[p.kit].rig],root=rig.root
  const fov=(w/h<1?71:58)-(catalog[p.kit].rig===2?21:5)*p.zoom
  const scale=.5*h/Math.tan(fov*$e/360)
  const lightX=-.59*Math.cos(p.yaw)+.31*Math.sin(p.yaw),lightZ=.44*Math.cos(p.yaw)+.35*Math.sin(p.yaw)
@@ -17268,8 +17290,10 @@ function sleeve(p,rig,hand,left,reach){
 }
 const lastPose=new WeakMap()
 function look(p,rig){
- dress(p,rig)
- const id=p.kit,g=catalog[id],type=g.type,model=rig.cover
+ const previous=lastPose.get(p)
+ const hold=previous?.rig===rig&&previous.outfit===rig.outfit&&p.swap>(part(p,12)?.24:.38)*.57&&p.castEnd<=Vt
+ if(!hold)dress(p,rig)
+ const id=hold?previous.id:p.kit,g=catalog[id],type=g.type,model=rig.cover
  const trim=[16,17,18,19].find(i=>part(p,i))
  const tint=p.load.camo[p.slot]||(trim?[24,26,5,25][trim-16]:0)
  rig.tint=tint
@@ -17345,7 +17369,7 @@ function look(p,rig){
  }
  if(!swapLeft&&rig.root.visible){
   const state=old||{pos:Lt(),rot:rig.root.quaternion.clone()}
-  state.rig=rig;state.outfit=rig.outfit;state.pos.copy(rig.root.position);state.rot.copy(rig.root.quaternion)
+  state.id=id;state.rig=rig;state.outfit=rig.outfit;state.pos.copy(rig.root.position);state.rot.copy(rig.root.quaternion)
   lastPose.set(p,state)
  }
  const flash=rig.flash
