@@ -12244,10 +12244,21 @@ craftPos=position;`), i.fragmentShader = `varying vec3 craftPos;uniform sampler2
     let o = xt(et, n, 0, e, t), l = r === Gr;
     const garage=a && Port.bay(o,i,s);
     if(!garage){ F(o, ze("wall", l ? 15658714 : 16774885), 0, s / 2, -0.46, i, s, 0.9), F(o, ze("brick", 11709593), 0, 0.58, 0.012, i, 1.16, 0.055); } F(o, ze("rib", l ? 12701905 : 15196365), 0, s - 1.45, 0.013, i, 2.86, 0.08);
-    for (let c of [1.17, s - 2.86, s - 0.1]) F(o, Re(c === 1.17 ? r : 6579813), 0, c, 0.097, i, 0.162, 0.22);
+    // Keep the facade plinth and intermediate pillars clear of doors and overhead signs.
+    const openings=a?[-12.15,0,12.15]:[-17,17],halfDoor=a?2.51:2.18
+    let edge=-i/2
+    for(const x of openings){
+      const end=x-halfDoor
+      if(end>edge)F(o,Re(r),(end+edge)/2,1.17,.097,end-edge,.162,.22)
+      edge=x+halfDoor
+    }
+    if(edge<i/2)F(o,Re(r),(edge+i/2)/2,1.17,.097,i/2-edge,.162,.22)
+    for(const y of [s-2.86,s-.1])F(o,Re(6579813),0,y,.097,i,.162,.22)
     for (let c = 0; c < i; c += 6.08) {
       let h = Math.min(6.08, i - c), u = -i / 2 + c + h / 2;
-      if (F(o, ze("wall", 14671570), u - h / 2, 0.5 * s, 0.11, 0.39, s, 0.42), !(h < 3)) {
+      const post=u-h/2,lower=openings.some(x=>Math.abs(post-x)<halfDoor+.2)?s-2.82:0
+      F(o,ze("wall",14671570),post,(s+lower)/2,.11,.39,s-lower,.42)
+      if (h>=3) {
         F(o, Re(Yt), u, s - 1.53, 0.091, h - 0.62, 1.945, 0.097), F(o, ze("glass", 13099246), u, s - 1.536, 0.146, h - 0.75, 1.79, 0.05);
         for (let f of [-1, 0, 1]) F(o, Re(5923681), u + f * h * 0.216, s - 1.53, 0.181, 0.055, 1.83, 0.08);
         F(o, Re(6579297), u, s - 1.532, 0.17, h - 0.72, 0.074, 0.095), F(o, Re(9210752), u, s - 2.52, 0.181, h - 0.47, 0.115, 0.29), !a && c % 2 !== 0 && c > 1 && (Xa(o, u, 3.84), bc(o, u, 4.86));
